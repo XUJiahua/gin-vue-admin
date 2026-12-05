@@ -1,0 +1,39 @@
+package config
+
+import (
+	"fmt"
+	"strings"
+)
+
+// Starter controls the downstream application boundary. The zero value is production.
+type Starter struct {
+	Environment      string `mapstructure:"environment" json:"environment" yaml:"environment"`
+	DevelopmentTools bool   `mapstructure:"development-tools" json:"development-tools" yaml:"development-tools"`
+	Bootstrap        bool   `mapstructure:"bootstrap" json:"bootstrap" yaml:"bootstrap"`
+	Projects         bool   `mapstructure:"projects" json:"projects" yaml:"projects"`
+}
+
+func (s Starter) IsProduction() bool     { return s.Environment == "" || s.Environment == "production" }
+func (s Starter) ToolsEnabled() bool     { return s.Environment == "development" && s.DevelopmentTools }
+func (s Starter) BootstrapEnabled() bool { return s.Environment == "development" && s.Bootstrap }
+
+func (s Server) ValidateStarter() error {
+	if s.Starter.Environment != "" && s.Starter.Environment != "development" && s.Starter.Environment != "production" {
+		return fmt.Errorf("starter.environment must be development or production")
+	}
+	if s.Starter.IsProduction() {
+		if s.Starter.DevelopmentTools || s.Starter.Bootstrap {
+			return fmt.Errorf("production forbids development-tools and bootstrap")
+		}
+		if len(strings.TrimSpace(s.JWT.SigningKey)) < 32 || s.JWT.SigningKey == "qmPlus" {
+			return fmt.Errorf("production requires a private JWT signing key of at least 32 bytes")
+		}
+		if !s.System.DisableAutoMigrate {
+			return fmt.Errorf("production requires system.disable-auto-migrate: true")
+		}
+	}
+	if s.Starter.Projects && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
+		return fmt.Errorf("starter projects currently support pgsql and sqlite only")
+	}
+	return nil
+}

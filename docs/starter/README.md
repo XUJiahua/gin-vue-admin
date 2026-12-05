@@ -1,0 +1,30 @@
+# Agent-native Enterprise Starter
+
+这是 XUJiahua/gin-vue-admin 的下游企业应用 Starter。沿用 Go/Gin/GORM、Vue 3/
+Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可验证的业务开发契约。
+基线：上游 main `dcac232a`。版权和上游标识保留。
+
+本次完成第一阶段：开发与生产入口分离；身份与租户数据权限参考实现；可审查的迁移和
+授权种子；Vue 项目 CRUD 页面；可重复运行的 Go/浏览器测试及 PR gate。
+
+| 能力 | 当前状态与边界 |
+| --- | --- |
+| Principal | GVA JWT 验证后查询启用中的账号，生成 `gva:<uuid>`；业务服务只读 context |
+| 租户与数据范围 | 新 `/starter` 模块使用实时 membership；读写分别为 none/own/tenant |
+| 业务参考模块 | 项目创建、列表、读取、修改、删除；所有者隔离、版本冲突、事务审计 |
+| 迁移与 seed | PostgreSQL / SQLite；离线 CLI、校验和、事务、重复执行安全 |
+| 开发工具 | 默认关闭；开发显式启用；旧公开生成器入口改为 JWT + Casbin |
+| MCP | 独立开发进程，显式开启，仅监听 loopback；不能作为生产 Agent 工具服务 |
+| 验证 | 全量 Go test/race/vet/build；PostgreSQL 集成测试；新前端模块 lint/build；浏览器 E2E |
+| Git-first | worktree → 生成/编辑 → migration/seed → verifier → PR → CI → review；见 AGENTS.md |
+| 现有管理模块 | 仍是上游管理域，未改造成多租户；不得向租户用户授予管理权限 |
+| OIDC / Keycloak | 后续阶段；本次未实现外部 token 校验或身份绑定 |
+| 生成器模板 | 仍是旧模板，尚不自动生成 Starter 业务契约；需按参考模块补齐后验收 |
+
+业务入口：登录后打开 `/#/starter/projects`。此页面通过实时 membership 读取可访问租户，
+不要求加载上游管理员菜单；API 始终执行身份、租户和数据范围验证。
+没有 membership 的账号默认没有租户业务权限，即使其 GVA AuthorityId 为管理员。
+
+- [架构与边界](architecture.md)
+- [启动、迁移、授权及验证](operations.md)
+- [验收与后续路线](roadmap.md)

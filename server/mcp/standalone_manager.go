@@ -60,7 +60,7 @@ func ResolveMCPListenAddr() string {
 	if addr <= 0 {
 		addr = 8889
 	}
-	return fmt.Sprintf(":%d", addr)
+	return fmt.Sprintf("127.0.0.1:%d", addr)
 }
 
 func ResolveMCPPath() string {
@@ -77,7 +77,7 @@ func ResolveMCPPath() string {
 func ResolveMCPHealthURL() string {
 	baseURL, err := url.Parse(ResolveMCPServiceURL())
 	if err != nil || baseURL.Scheme == "" || baseURL.Host == "" {
-		return fmt.Sprintf("http://127.0.0.1%s/health", ResolveMCPListenAddr())
+		return fmt.Sprintf("http://%s/health", ResolveMCPListenAddr())
 	}
 	baseURL.Path = "/health"
 	baseURL.RawQuery = ""

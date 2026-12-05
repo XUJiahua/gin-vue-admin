@@ -1,3 +1,7 @@
+> **下游改造：Agent-native Enterprise Starter**
+> 保留 Go + Vue 3，加入身份/租户参考模块、显式迁移和 Agent 开发验证流程。
+> 从 [Starter 文档](docs/starter/README.md) 开始；本阶段边界与后续路线见文档。
+
 <div align="center">
   <img src="http://qmplusimg.henrongyi.top/gvalogo.jpg" width="300" height="300" />
 </div>

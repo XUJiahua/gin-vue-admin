@@ -12,6 +12,9 @@ func Router(engine *gin.Engine) {
 }
 
 func InitializeRouter(engine *gin.Engine) {
+	if !global.GVA_CONFIG.Starter.ToolsEnabled() {
+		return
+	}
 	public := engine.Group(global.GVA_CONFIG.System.RouterPrefix).Group("")
 	private := engine.Group(global.GVA_CONFIG.System.RouterPrefix).Group("")
 	private.Use(middleware.JWTAuth()).Use(middleware.CasbinHandler())

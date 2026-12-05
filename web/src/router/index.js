@@ -2,6 +2,12 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   {
+    path: '/starter/projects',
+    name: 'StarterProjects',
+    meta: { title: '项目管理' },
+    component: () => import('@/view/starter/projects.vue')
+  },
+  {
     path: '/',
     redirect: '/login'
   },

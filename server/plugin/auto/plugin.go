@@ -2,6 +2,7 @@ package auto
 
 import (
 	"context"
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/plugin/auto/initialize"
 	interfaces "github.com/flipped-aurora/gin-vue-admin/server/utils/plugin/v2"
@@ -17,6 +18,9 @@ func init() {
 }
 
 func (p *plugin) Register(engine *gin.Engine) {
+	if !global.GVA_CONFIG.Starter.ToolsEnabled() {
+		return
+	}
 	ctx := context.Background()
 	initialize.Api(ctx)
 	initialize.Menu(ctx)

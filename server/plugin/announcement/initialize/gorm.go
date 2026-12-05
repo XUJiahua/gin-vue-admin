@@ -10,6 +10,9 @@ import (
 )
 
 func Gorm(ctx context.Context) {
+	if global.GVA_CONFIG.System.DisableAutoMigrate {
+		return
+	}
 	err := global.GVA_DB.WithContext(ctx).AutoMigrate(
 		new(model.Info),
 	)

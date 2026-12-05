@@ -76,6 +76,13 @@ export const useUserStore = defineStore('user', () => {
       setUserInfo(res.data.user)
       setToken(res.data.token)
 
+      // Business users may enter Starter without permission to load admin menus.
+      const redirect = router.currentRoute.value.query.redirect
+      if (typeof redirect === 'string' && redirect.split('?')[0] === '/starter/projects') {
+        await router.replace(redirect)
+        return true
+      }
+
       // 初始化路由信息
       const routerStore = useRouterStore()
       await routerStore.SetAsyncRouter()

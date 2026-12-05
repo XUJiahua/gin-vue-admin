@@ -43,3 +43,6 @@ web/pnpm-lock.yaml
 *.sqlite
 *.sqlite3
 worktrees/
+
+/web/test-results/
+/web/playwright-report/

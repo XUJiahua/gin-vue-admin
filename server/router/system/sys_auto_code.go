@@ -1,12 +1,18 @@
 package system
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/gin-gonic/gin"
+)
 
 type AutoCodeRouter struct{}
 
 func (s *AutoCodeRouter) InitAutoCodeRouter(Router *gin.RouterGroup, RouterPublic *gin.RouterGroup) {
+	if !global.GVA_CONFIG.Starter.ToolsEnabled() {
+		return
+	}
 	autoCodeRouter := Router.Group("autoCode")
-	publicAutoCodeRouter := RouterPublic.Group("autoCode")
+	publicAutoCodeRouter := Router.Group("autoCode")
 	{
 		autoCodeRouter.GET("getDB", autoCodeApi.GetDB)
 		autoCodeRouter.GET("getTables", autoCodeApi.GetTables)

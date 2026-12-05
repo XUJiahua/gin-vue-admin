@@ -1,6 +1,7 @@
 package config
 
 type Server struct {
+	Starter   Starter `mapstructure:"starter" json:"starter" yaml:"starter"`
 	JWT       JWT     `mapstructure:"jwt" json:"jwt" yaml:"jwt"`
 	Zap       Zap     `mapstructure:"zap" json:"zap" yaml:"zap"`
 	Redis     Redis   `mapstructure:"redis" json:"redis" yaml:"redis"`

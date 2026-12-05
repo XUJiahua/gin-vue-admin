@@ -1,0 +1,83 @@
+// starterctl is an offline operator tool. It is never exposed by the application API.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/glebarez/sqlite"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+)
+
+func run() error {
+	if len(os.Args) < 2 {
+		return fmt.Errorf("usage: starterctl migrate|check|grant -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+	}
+	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
+	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
+	tenant := flags.String("tenant", "", "tenant slug (grant only)")
+	subject := flags.String("subject", "", "gva:<user UUID> (grant only)")
+	read := flags.String("read", "own", "none, own or tenant")
+	write := flags.String("write", "none", "none, own or tenant")
+	if err := flags.Parse(os.Args[2:]); err != nil {
+		return err
+	}
+	command := os.Args[1]
+	if command != "migrate" && command != "check" && command != "grant" {
+		return fmt.Errorf("unknown command")
+	}
+	if flags.NArg() != 0 {
+		return fmt.Errorf("unexpected arguments")
+	}
+	dsn := os.Getenv("STARTER_DATABASE_DSN")
+	if dsn == "" {
+		return fmt.Errorf("STARTER_DATABASE_DSN is required")
+	}
+	var dialect gorm.Dialector
+	switch *driver {
+	case "pgsql":
+		dialect = postgres.Open(dsn)
+	case "sqlite":
+		dialect = sqlite.Open(dsn)
+	default:
+		return fmt.Errorf("unsupported driver")
+	}
+	// Do not log a connection string or credentials on connection failures.
+	db, err := gorm.Open(dialect, &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	if err != nil {
+		return fmt.Errorf("database connection failed (check driver and STARTER_DATABASE_DSN)")
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+	defer sqlDB.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	switch command {
+	case "migrate":
+		return migrate.Apply(ctx, db)
+	case "check":
+		return migrate.Check(ctx, db)
+	case "grant":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		return projects.Grant(ctx, db, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
+	}
+	return nil
+}
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fmt.Println("starter operation completed")
+}

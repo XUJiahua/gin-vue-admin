@@ -169,6 +169,12 @@ router.beforeEach(async (to, from) => {
     return true
   }
 
+  // Starter business access is decided by its authenticated API and live tenant
+  // memberships; it does not require permission to load the legacy admin menus.
+  if (to.name === 'StarterProjects') {
+    return token ? true : { name: 'Login', query: { redirect: to.fullPath } }
+  }
+
   // 白名单路由处理
   if (WHITE_LIST.includes(to.name)) {
     if (token) {

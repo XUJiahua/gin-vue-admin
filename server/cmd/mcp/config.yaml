@@ -1,3 +1,7 @@
+starter:
+  environment: development
+  development-tools: true
+
 mcp:
   name: GVA_MCP
   version: v1.0.0

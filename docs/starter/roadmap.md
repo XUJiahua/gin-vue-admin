@@ -1,0 +1,31 @@
+# 验收与后续路线
+
+第一阶段以可运行的 Starter 基础和参考业务模块为交付范围。完整企业底座仍有后续工作。
+
+| AC | 验收 | 自动证据 |
+| --- | --- | --- |
+| 01 | 生产无生成器、Skills、Swagger、bootstrap 写入口或远程配置入口 | initialize/starter_test.go，含 /api 前缀 |
+| 02 | 显式开发下旧公开工具必须认证 | TestFormerlyPublicToolsRequireAuthentication |
+| 03 | token 方法/issuer/audience/expiry 正确且账号有效 | TestStarterAuthenticatedHTTPBoundary |
+| 04 | 跨租户与同租户其他 owner 不可读/写 | TestTenantAndOwnerIsolation + HTTP 测试 |
+| 05 | 只读拒绝写入；撤权后下次操作拒绝 | TestTenantAndOwnerIsolation |
+| 06 | DTO 禁止 owner/tenant 注入；分页有界 | HTTP boundary + TestValidationAndPagination |
+| 07 | 修改/删除版本冲突；审计失败回滚 | TestCRUDVersionAndAtomicAudit |
+| 08 | 迁移可重放、校验篡改、失败无部分 DDL | migrate 测试；SQLite + PostgreSQL |
+| 09 | 浏览器 CRUD、租户切换、只读按钮、匿名跳转 | web/tests/starter.spec.js |
+| 10 | 仓库可重复验证，不被生成器测试改写 | 全量 Go test/race/vet/build、CI git diff |
+
+上游测试修复属于基础设施范围：AST 注入/回滚改用临时副本并补齐缺失插件 fixture；
+MCP client 改用 httptest 协议服务；生成器的未初始化数据库示例改为隔离的来源生成测试；
+JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖外部服务来得到绿灯。
+
+| 后续阶段 | 内容 | 完成条件 |
+| --- | --- | --- |
+| P1 外部身份 | OIDC/Keycloak adapter、账号绑定、多 issuer、撤销/session 策略 | 真 Keycloak 集成与错误 audience/issuer/跨账号绑定测试 |
+| P2 生成闭环 | 独立 CLI、模块 manifest、Starter 模板、隔离输出、migration/seed 一起生成 | 从业务任务全新生成第二个模块，通过固定验收矩阵；记录手改量 |
+| P3 迁移管理域 | legacy schema/seed 离线化、公开路由/附件/导出逐项治理、成员管理 UI | 新库重放及已有数据 backfill；业务用户不能触达管理域 |
+| P4 生产交付 | 独立 DB roles、部署/备份恢复、readiness、request ID/metrics/trace、审计检索 | staging E2E、备份恢复演练、发布回退、负载与故障测试 |
+| P5 Starter 演进 | 下游模块契约版本、上游升级策略、脚手架复制与升级验证 | 两个独立应用验证底座更新可传播，且业务代码改动可控 |
+
+后续任务同样走 worktree/PR/CI/review。不要将上游生成器有 MCP 接口等同于生产 Agent
+有受控执行能力；也不要将新业务模块的权限保证外推为所有 legacy 路由的保证。

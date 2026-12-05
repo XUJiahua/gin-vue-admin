@@ -19,7 +19,7 @@ func main() {
 		panic(err)
 	}
 
-	addr := fmt.Sprintf(":%d", global.GVA_CONFIG.MCP.Addr)
+	addr := fmt.Sprintf("127.0.0.1:%d", global.GVA_CONFIG.MCP.Addr)
 	server := mcpTool.NewStreamableHTTPServer()
 
 	global.GVA_LOG.Info("mcp独立服务启动",
