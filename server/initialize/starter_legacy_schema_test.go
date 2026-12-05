@@ -37,6 +37,12 @@ func TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift(t *testing.T) {
 			mustAdmin(t, f.db.Callback().Update().Before("gorm:update").Register("test:no-schema-update", fail))
 			mustAdmin(t, f.db.Callback().Delete().Before("gorm:delete").Register("test:no-schema-delete", fail))
 			mustAdmin(t, f.db.Callback().Raw().Before("gorm:raw").Register("test:no-schema-exec", fail))
+			// Remove guards before testutil's PostgreSQL DROP SCHEMA cleanup, while
+			// keeping all startup assertions and read-only enforcement intact.
+			defer f.db.Callback().Create().Remove("test:no-schema-create")
+			defer f.db.Callback().Update().Remove("test:no-schema-update")
+			defer f.db.Callback().Delete().Remove("test:no-schema-delete")
+			defer f.db.Callback().Raw().Remove("test:no-schema-exec")
 			setting, reset := "PRAGMA query_only=ON", "PRAGMA query_only=OFF"
 			if f.db.Dialector.Name() == "postgres" {
 				setting = "SET default_transaction_read_only=on"

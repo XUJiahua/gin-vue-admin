@@ -3,9 +3,14 @@ package legacyschema
 import (
 	"context"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -137,6 +142,70 @@ func TestModelsMatchReviewedSQL(t *testing.T) {
 			if string(expected) != actual {
 				t.Fatal(fmt.Sprintf("models changed: review an append-only migration; baseline %s must remain immutable", path))
 			}
+		})
+	}
+}
+
+// Registry additions must not silently escape the reviewed schema inventory.
+func TestRegisteredModelsAreCovered(t *testing.T) {
+	const module = "github.com/flipped-aurora/gin-vue-admin/server/"
+	covered := map[string]bool{}
+	for _, value := range append(models(), &auto.SysAutoCodeHistory{}, &auto.SysAutoCodePackage{}, &auto.SysAIWorkflowSession{}) {
+		typ := reflect.TypeOf(value).Elem()
+		covered[typ.PkgPath()+"."+typ.Name()] = true
+	}
+	files := []string{"../../../initialize/gorm.go", "../../../initialize/ensure_tables.go"}
+	registered, err := parser.ParseFile(token.NewFileSet(), "../../../plugin/register.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, imp := range registered.Imports {
+		pkg, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.HasPrefix(pkg, module+"plugin/") {
+			path := filepath.Join("../../..", strings.TrimPrefix(pkg, module), "initialize/gorm.go")
+			if _, err = os.Stat(path); err == nil {
+				files = append(files, path)
+			} else if !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+		}
+	}
+	for _, path := range files {
+		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		imports := map[string]string{}
+		for _, imp := range file.Imports {
+			pkg, err := strconv.Unquote(imp.Path.Value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			name := filepath.Base(pkg)
+			if imp.Name != nil {
+				name = imp.Name.Name
+			}
+			imports[name] = pkg
+		}
+		ast.Inspect(file, func(node ast.Node) bool {
+			selector, ok := node.(*ast.SelectorExpr)
+			if !ok {
+				return true
+			}
+			alias, ok := selector.X.(*ast.Ident)
+			if !ok {
+				return true
+			}
+			pkg := imports[alias.Name]
+			if strings.HasPrefix(pkg, module+"model/") || (strings.HasPrefix(pkg, module+"plugin/") && strings.HasSuffix(pkg, "/model")) || pkg == "github.com/casbin/gorm-adapter/v3" {
+				if !covered[pkg+"."+selector.Sel.Name] {
+					t.Errorf("registered legacy model %s.%s in %s is outside the reviewed baseline", pkg, selector.Sel.Name, path)
+				}
+			}
+			return true
 		})
 	}
 }
