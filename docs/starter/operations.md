@@ -97,5 +97,6 @@ go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/st
 legacy离线建表、已有库接管和只读启动检查见 [schema基线](legacy-schema.md)。
 
 CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning / customers / delivery / evolution / dependencies，汇总检查名称为 `starter-gate`。
-仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
+2026-12-05 已核实 main 将 `starter-gate` 设为 GitHub Actions 必需检查，管理员同样受约束，
+禁止 force push 和删除分支。工作流文件本身不等于已配置分支保护，复制到新仓库时仍须单独配置。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

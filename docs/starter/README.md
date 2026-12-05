@@ -1,11 +1,18 @@
 # Agent-native Enterprise Starter
 
-这是 XUJiahua/gin-vue-admin 的下游企业应用 Starter。沿用 Go/Gin/GORM、Vue 3/
-Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可验证的业务开发契约。
-基线：上游 main `dcac232a`。版权和上游标识保留。
+这是 XUJiahua/gin-vue-admin-v2 的企业应用 Starter，使用 Go/Gin/GORM、Vue 3/
+Element Plus 与显式业务权限契约。历史代码基线为 `dcac232a`，现按本项目需求独立演进。
 
-当前已实现 P0 业务边界与项目参考模块、P1 外部身份、P2 Git-first 生成与独立验收，以及 P3-A 管理域隔离、P3-B1 成员管理和 P3-B2a 私有业务附件/显式 legacy 附件导入，以及 P3-B2b1 legacy SQL 基线与接管、P3-B2b2a 离线业务账号配置。
-每个阶段通过单独 PR 交付。P3含客户显式迁移；P4提供专用生产交付包和隔离恢复演练，真实staging/容量仍需部署验证。
+P0–P5、依赖整改、迁移锁完整性修复和 pnpm/嵌入式交付统一已集成到 main。
+2026-12-05 的运行时验收基线为 `12779c4e232f8fb4a732ef59607e8bf438cf8b3f`，
+通过累计 [PR #16](https://github.com/XUJiahua/gin-vue-admin-v2/pull/16) 一次合入，
+15 个阶段 PR 的原始提交均保留为祖先。
+[main CI](https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47526107640) 14/14 通过，
+`starter-gate` 已设为 main 必需检查，管理员同样受约束。
+
+新工作区直接从 `origin/main` 开始。工具链为 Go 1.26.10+、Node 24、pnpm 10.34.8；
+开发使用 Vite + Go API，生产由 `starterd` 嵌入 Vue dist。旧 CentOS7/Nginx/分离部署模板已退役。
+目前完成的是代码与隔离验收，真实业务试点和 staging 尚未执行；剩余工作见[后续路线](roadmap.md#当前待办)。
 
 | 能力 | 当前状态与边界 |
 | --- | --- |

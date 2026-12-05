@@ -2,7 +2,9 @@
 
 本轮完成可委派的成员管理 UI/API。权限分为三件独立的事：业务数据的 membership、
 成员管理员能力、legacy 平台管理员能力。它们不互相授予，也不根据 GVA/OIDC 角色自动推断。
-完整 legacy DDL、旧业务数据 tenant backfill、业务附件迁移与生产交付仍在后续阶段。
+后续已交付 legacy SQL 基线、显式客户/附件导入和专用生产运行时，见
+[legacy schema](legacy-schema.md)、[附件](attachments.md)及[生产交付](production-delivery.md)。
+真实旧数据归属、映射及 staging 切换仍需按实际需求执行。
 
 ## 启用与初始化
 
@@ -107,4 +109,5 @@ GVA 成员写入必须显式携带 x-token，拒绝仅凭自动携带的 GVA 登
 - PostgreSQL job 运行同一矩阵；五组浏览器、全量 Go race/vet/build、前端 lint/build、生成重放都进入 starter-gate。
 
 本地命令见 operations.md；新增浏览器可用 `STARTER_E2E_MEMBERS=1 pnpm run test:e2e`。
-既有 65 项前端依赖审计告警未在本轮升级处理，分支保护仍需仓库管理员单独配置。
+初始成员管理阶段的 65 项 npm 告警是历史快照；当前依赖审计见
+[依赖说明](runtime-dependencies.md)。main 已要求 starter-gate，新仓库仍须独立配置分支保护。
