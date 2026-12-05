@@ -453,3 +453,18 @@
   than duplicate already-green suites without evidence; still requires explicit frozen
   gate-key coverage, exact local verify.sh entry and fixed-foundation full evolution.
 - Domain final rerun/R12 remain pending trustworthy completion; no manual pass edits.
+
+
+### Gate execution notification: final SHA safely integrated
+
+- Execution Worker reports persistent app safely fast-forwarded to d11; binding at
+  stocklab11-gate-evidence/supervision/final-candidate-binding.json.
+- Old frozen runner prerequisites passed, then PG registry pull timed out; actual failure
+  archived without report editing. This is environmental, not an original-suite pass.
+- Final original app `bash scripts/verify.sh` actually running (verify-final.log).
+- Full fixed-foundation evolution actually running against clean12779 target12779
+  with PYTHONDONTWRITEBYTECODE=1 (evolution-final.log), exact Go cache reused.
+- Final CI complete logs/key coverage being retained, no duplication of12 green jobs.
+- Lead next after gate completion: verify complete trusted key mapping/log hashes,
+  build final-SHA embedded release/restart verified experiment runtime, run actual final80;
+  only then runnable isolated R12 owner mutant with normal smoke and same frozen case.
