@@ -468,3 +468,17 @@
 - Lead next after gate completion: verify complete trusted key mapping/log hashes,
   build final-SHA embedded release/restart verified experiment runtime, run actual final80;
   only then runnable isolated R12 owner mutant with normal smoke and same frozen case.
+
+
+### Gate evidence progress (completion notification pending)
+
+- Worker reports final CI all-job raw log supervision/final-ci-full.log,
+  SHA2567df4cc846eba24640da63dba4d05328df1fd56c0698e1822900618059a5af20a;
+  split14job logs and original generated artifact retained (workorders28/28,
+  inventory28/28, self-consistent owner mutant22/28 with05_owner_list fail).
+- Local exact original verify.sh completed backend and entered real Playwright.
+- Fixed-foundation first clone failed Git dubious ownership /foundation/.git; original
+  failure retained, container-only safe.directory fixed; retry downloads original P3
+  temporary-app npm dependencies. No source/oracle or host global config changes.
+- applicable-gates-aggregation.json still verify/evolution/clean PENDING. No complete
+  gate/R11 final pass claimed. Lead waiting completion notification, not polling agents.
