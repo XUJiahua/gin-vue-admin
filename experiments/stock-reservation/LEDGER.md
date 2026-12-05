@@ -300,3 +300,17 @@
   progresses; full original gate result remains pending, not a CI green claim.
 - Next: preserve repaired actual results and independent review, bounded second repair
   only if actual requirement failures remain. No original tests weakened.
+
+
+### REPAIR1 independent review approved / gates delegated for environment supervision
+
+- Reviewer811c03ba approved round1 code fix; both prior defects closed, no new blocker.
+  CANDIDATE-REVIEW-02.md saves full review; actual oracle execution remains Lead-owned.
+- Lead actual domain progress43/80 pass, remaining pending; not final success.
+- Original preparation Workeraf245bf9 now assigned execution-only gate environment
+  supervision, notifyOnFinish=true. No frozen file/business source/test changes allowed.
+  It observes already-running stocklab11-gates, retains failures, may recover reversible
+  environment issues and execute unchanged original commands without weakening checks.
+  Does not implement business and does not consume extra business repair rounds.
+- Next: actual domain completion and gate completion notifications; R12 only after normal
+  all-pass. Original full gate remains pending, no GitHub CI claim.
