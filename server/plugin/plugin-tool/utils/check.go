@@ -136,3 +136,12 @@ func GetPluginData(pluginName string) ([]system.SysApi, []system.SysBaseMenu, []
 	return ApiMap[pluginName], MenuMap[pluginName], DictMap[pluginName]
 }
 
+// RememberPluginData preserves legacy plugin inspection/removal metadata without
+// provisioning database rows. It is safe during route registration with no DB.
+func RememberPluginData(name string, apis []system.SysApi, menus []system.SysBaseMenu, dictionaries []system.SysDictionary) {
+	rw.Lock()
+	defer rw.Unlock()
+	ApiMap[name] = append([]system.SysApi(nil), apis...)
+	MenuMap[name] = append([]system.SysBaseMenu(nil), menus...)
+	DictMap[name] = append([]system.SysDictionary(nil), dictionaries...)
+}

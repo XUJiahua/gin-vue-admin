@@ -17,6 +17,8 @@ func fixture(t *testing.T) *gorm.DB {
 	if err := migrate.Apply(context.Background(), db); err != nil {
 		t.Fatal(err)
 	}
+	// Legacy production config disables association-derived FK migration.
+	db.Config.DisableForeignKeyConstraintWhenMigrating = true
 	if err := db.AutoMigrate(&system.SysApi{}, &system.SysBaseMenu{}); err != nil {
 		t.Fatal(err)
 	}

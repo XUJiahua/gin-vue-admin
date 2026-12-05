@@ -92,7 +92,8 @@ system:
 
 ## 插件 metadata 的离线计划
 
-auto/announcement 的 Register 只注册路由，不调用 API/menu/dictionary/Gorm 初始化。
+auto/announcement 的 Register 只注册路由并登记纯内存工具目录，不调用 API/menu/dictionary/Gorm 初始化。
+旧插件查询/移除所需的 API/menu 内存目录仍然登记，不依赖 DB。
 旧 helper 保留给上游开发兼容，不作为运行时初始化入口；旧 core DDL 仍需后续迁移。
 Casbin 的旧 policy editor adapter 也关闭自动建表，且克隆 DB handle 后再配置，避免并发修改共享句柄。
 

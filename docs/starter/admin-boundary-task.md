@@ -14,7 +14,7 @@
 | P3A-04 | cookie/外部会话/伪造 header/失效账号/撤销管理员均不得访问；下次请求撤销立即生效 |
 | P3A-05 | 管理员 grant/revoke 仅离线 CLI；授予目标必须为启用账号（撤销不依赖目标启用状态），变更与审计同事务，审计失败回滚 |
 | P3A-06 | 原公开接口移入统一鉴权；静态附件无匿名读取、列目录、路径逃逸或目录外符号链接 |
-| P3A-07 | 已安装插件 Register 只注册路由；不执行 AutoMigrate 或菜单/API/dictionary seed；用禁止写入的 DB 验证真实 Routers 启动 |
+| P3A-07 | 已安装插件 Register 只注册路由并登记纯内存工具目录；不执行 AutoMigrate 或菜单/API/dictionary seed；用禁止写入的 DB 验证真实 Routers 启动 |
 | P3A-08 | 插件 metadata 为显式版本化离线 seed；动态解析菜单父项，无固定 DB ID；事务、幂等、校验和、失败回滚；不自动授权角色 |
 | P3A-09 | 新 migration 追加且旧文件不改；升级保留已有数据和权限，CLI/grant 有实际回放验证 |
 | P3A-10 | 独立路由矩阵、SQLite/PostgreSQL、GVA/OIDC/工单浏览器与生成重放共同通过 CI gate |

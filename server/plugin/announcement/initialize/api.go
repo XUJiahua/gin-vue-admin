@@ -6,8 +6,11 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/plugin/plugin-tool/utils"
 )
 
-func Api(ctx context.Context) {
-	entities := []model.SysApi{
+func Api(ctx context.Context) { utils.RegisterApis(APIs()...) }
+
+// APIs returns the static plugin catalog without touching a database.
+func APIs() []model.SysApi {
+	return []model.SysApi{
 		{
 			Path:        "/info/createInfo",
 			Description: "新建公告",
@@ -45,5 +48,4 @@ func Api(ctx context.Context) {
 			Method:      "GET",
 		},
 	}
-	utils.RegisterApis(entities...)
 }

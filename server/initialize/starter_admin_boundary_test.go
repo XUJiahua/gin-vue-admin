@@ -19,6 +19,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
+	pluginUtils "github.com/flipped-aurora/gin-vue-admin/server/plugin/plugin-tool/utils"
 	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -201,6 +202,10 @@ func TestStarterRoutersStartWithDatabaseWritesForbidden(t *testing.T) {
 	engine := Routers()
 	engine.GET("/read-only-probe", func(c *gin.Context) { c.Status(200) })
 	adminCall(t, engine, "GET", "/read-only-probe", f.token, 200)
+	apis, menus, _ := pluginUtils.GetPluginData("auto")
+	if len(apis) == 0 || len(menus) == 0 {
+		t.Fatal("legacy tooling catalog lost while removing startup seed")
+	}
 	if attempts.Load() != 0 {
 		t.Fatalf("startup/authorization attempted %d DB writes", attempts.Load())
 	}
