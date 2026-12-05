@@ -364,3 +364,9 @@
 - Frozen applicable foundation evolution still must execute from clean pinned12779c4e
   with explicit fixed target. Its local result is separate from failed downstream CI.
 - Other jobs/isolated local checks continue; no changes to oracle/core tests/workflow.
+
+
+- Actual PR18 run47537874926 complete:11/14 success; failed generated/evolution/
+  starter-gate. True green jobs: backend/postgres/frontend/keycloak/admin-boundary/
+  members/attachments/provisioning/customers/delivery/dependencies. Exact run-state.json
+  retained with CI logs. This is not an overall green starter-gate.
