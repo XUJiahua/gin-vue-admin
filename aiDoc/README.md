@@ -23,8 +23,10 @@
 - `relations/development-workflow.md`: GVA 开发流程、分支与提交规范
 - `relations/licensing-and-branding.md`: 版权、授权与品牌相关任务的协作边界
 - `modules/backend-layer-rules.md`: 后端分层、`enter.go`、统一响应、Swagger 约束
+- `modules/starter-boundary.md`: Starter 独立分层、认证/授权与离线操作边界
 - `modules/plugin-development.md`: 前后端插件结构与开发流程
 - `frontend-backend/boundary.md`: 前后端契约与字段类型约束
+- `frontend-backend/starter-contract.md`: Starter 分页、响应与接口说明维护规范
 - `frontend-backend/frontend-rules.md`: 前端代码、状态、路由、样式规范
 - `frontend-backend/frontend-utils.md`: `src/utils/` 工具库的强制复用规则
 - `examples/README.md`: 示例层总入口

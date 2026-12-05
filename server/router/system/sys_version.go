@@ -1,6 +1,7 @@
 package system
 
 import (
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -9,6 +10,10 @@ type SysVersionRouter struct{}
 
 // InitSysVersionRouter 初始化 版本管理 路由信息
 func (s *SysVersionRouter) InitSysVersionRouter(Router *gin.RouterGroup) {
+	if !global.GVA_CONFIG.Starter.LegacyToolsEnabled() {
+		return
+	}
+
 	sysVersionRouter := Router.Group("sysVersion").Use(middleware.OperationRecord())
 	sysVersionRouterWithoutRecord := Router.Group("sysVersion")
 	{

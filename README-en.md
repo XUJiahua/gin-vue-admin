@@ -9,6 +9,7 @@
 <img src="https://img.shields.io/badge/element--plus-2.3.8-green"/>
 <img src="https://img.shields.io/badge/gorm-1.25.2-red"/>
 </div>
+> Current delivery: Node24 + pnpm10.34.8 + Go1.26.10+. `make build` embeds Vue dist into starterd; `make image` builds one Starter image. Development uses Vite + Go API; no Nginx is required. Legacy combined and separate frontend/server deployment templates are retired; see [deployment entry](deploy/README.md).
 
 English | [简体中文](./README.md)
 
@@ -109,10 +110,11 @@ go build -o server main.go (windows the compile command is go build -o server.ex
 cd web
 
 # install dependency
-npm install
+corepack enable
+pnpm install --frozen-lockfile
 
 # develop
-npm run serve
+pnpm run serve
 ```
 
 ### 2.2 Server

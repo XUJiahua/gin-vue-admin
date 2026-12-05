@@ -1,12 +1,18 @@
 package system
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/gin-gonic/gin"
+)
 
 type SkillsRouter struct{}
 
 func (s *SkillsRouter) InitSkillsRouter(Router *gin.RouterGroup, pubRouter *gin.RouterGroup) {
+	if !global.GVA_CONFIG.Starter.ToolsEnabled() {
+		return
+	}
 	skillsRouter := Router.Group("skills")
-	skillsRouterPub := pubRouter.Group("skills")
+	skillsRouterPub := Router.Group("skills")
 	{
 		skillsRouter.GET("getTools", skillsApi.GetTools)
 		skillsRouter.POST("getSkillList", skillsApi.GetSkillList)

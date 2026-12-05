@@ -89,6 +89,12 @@
                 >
               </el-form-item>
             </el-form>
+            <div v-if="starterProviders.length" class="flex flex-col gap-3 mb-4">
+              <el-divider>企业统一登录</el-divider>
+              <el-button v-for="provider in starterProviders" :key="provider.id" @click="startSSO(provider)">
+                使用 {{ provider.label }} 登录
+              </el-button>
+            </div>
           </div>
         </div>
       </div>
@@ -127,7 +133,8 @@
   import { captcha } from '@/api/user'
   import { checkDB } from '@/api/initdb'
   import BottomInfo from '@/components/bottomInfo/bottomInfo.vue'
-  import { reactive, ref } from 'vue'
+  import { reactive, ref, onMounted } from 'vue'
+  import { getStarterProviders } from '@/api/starter/auth'
   import { ElMessage } from 'element-plus'
   import { useRouter } from 'vue-router'
   import { useUserStore } from '@/pinia/modules/user'
@@ -139,6 +146,12 @@
   })
 
   const router = useRouter()
+  const starterProviders = ref([])
+  onMounted(async () => {
+    try { const result = await getStarterProviders(); starterProviders.value = result.data || [] }
+    catch { starterProviders.value = [] }
+  })
+  const startSSO = (provider) => { window.location.assign(provider.loginUrl) }
   const captchaRequiredLength = ref(6)
   // 验证函数
   const checkUsername = (rule, value, callback) => {

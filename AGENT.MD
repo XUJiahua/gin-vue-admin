@@ -2,7 +2,7 @@
 
 ## 目的
 
-本文件是本仓库内 AI 协作规则的唯一真源。
+本文件是本仓库内 AI 协作规则与适用范围的总入口。`AGENTS.md` 补充 Starter 交付与安全约束。
 
 `.codex/`、`.claude/`、`.cursor/`、`.trae/` 下的规则文件仅作为兼容适配层，不能再次演变成各自独立维护的 project rule 副本。
 
@@ -21,6 +21,15 @@
 4. 仅在当前工具确实依赖时，再读取工具目录下的适配文件
 
 若内容冲突，以 `AGENT.MD` 为准。
+
+### legacy 与 Starter 的适用范围
+
+下文既有分层、`enter.go`、全局服务注册、分页和 Swagger 约定默认适用于 legacy。
+`server/internal/starter/`、`server/cmd/starter*`、`web/src/api/starter/`、`web/src/view/starter/`
+及其离线生成模板按 `AGENTS.md` 和 `docs/starter/` 的显式契约实现。
+Starter 使用构造注入、context Principal、离线迁移、`limit/offset` 和 data 数组；接口说明维护规则见
+`aiDoc/frontend-backend/starter-contract.md`。不得机械引入 legacy 全局数据库/服务或运行时 AutoMigrate。
+公共约束（版权、服务不依赖 HTTP、字段一致性、记忆与文档维护等）适用于两者。
 
 ## 仓库概览
 
@@ -100,8 +109,10 @@
 - `aiDoc/relations/system-map.md`
 - `aiDoc/modules/module-index.md`
 - `aiDoc/modules/backend-layer-rules.md`
+- `aiDoc/modules/starter-boundary.md`
 - `aiDoc/modules/plugin-development.md`
 - `aiDoc/frontend-backend/boundary.md`
+- `aiDoc/frontend-backend/starter-contract.md`
 - `aiDoc/frontend-backend/frontend-rules.md`
 - `aiDoc/frontend-backend/frontend-utils.md`
 - `aiDoc/examples/README.md`

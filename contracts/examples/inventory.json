@@ -1,0 +1,16 @@
+{
+  "contract": "starter-crud/v1",
+  "name": "inventory",
+  "version": 1,
+  "label": "库存",
+  "policy": "tenant-membership-v1",
+  "migration": "0010_inventory",
+  "fields": [
+    { "name": "stock", "label": "库存量", "type": "integer", "minimum": 0, "maximum": 100 },
+    { "name": "enabled", "label": "启用", "type": "boolean" }
+  ],
+  "acceptance": {
+    "create": { "stock": 0, "enabled": false },
+    "update": { "stock": 3, "enabled": true }
+  }
+}

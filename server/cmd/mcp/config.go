@@ -16,6 +16,7 @@ import (
 )
 
 type standaloneConfig struct {
+	Starter  config.Starter  `yaml:"starter"`
 	MCP      config.MCP      `yaml:"mcp"`
 	AutoCode config.Autocode `yaml:"autocode"`
 }
@@ -36,6 +37,9 @@ func loadStandaloneConfig() (string, error) {
 		return "", fmt.Errorf("解析 MCP 配置失败: %w", err)
 	}
 
+	if !cfg.Starter.ToolsEnabled() {
+		return "", errors.New("MCP requires starter.environment: development and starter.development-tools: true")
+	}
 	applyStandaloneDefaults(configPath, &cfg)
 
 	global.GVA_CONFIG.MCP = cfg.MCP

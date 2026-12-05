@@ -1,0 +1,147 @@
+{
+  "format": "starter-production-dependency-audit/v1",
+  "date": "2026-12-05",
+  "baseCommit": "357f96c2e64d5d048aaad235be64774405bfad4d",
+  "command": "npm audit --omit=dev --json",
+  "baselineCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 36,
+    "high": 7,
+    "critical": 0,
+    "total": 43
+  },
+  "currentCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 14,
+    "high": 0,
+    "critical": 0,
+    "total": 14
+  },
+  "packageLockSha256": "4fa14c8ae407962bf820f504faa9b41d1f0abf76a944eb11bed3ebc722083a3d",
+  "changes": {
+    "axios": {
+      "from": "1.8.2",
+      "to": "1.22.0"
+    },
+    "removedUnusedApplicationDependencies": [
+      "npm",
+      "install",
+      "path"
+    ],
+    "removedUnusedDevelopmentDependencies": [
+      "@vue/cli-plugin-babel",
+      "@vue/cli-plugin-eslint",
+      "@vue/cli-plugin-router",
+      "@vue/cli-plugin-vuex",
+      "@vue/cli-service",
+      "babel-plugin-import"
+    ],
+    "removedRetiredToolDependencies": [
+      "@form-create/designer",
+      "@form-create/element-ui",
+      "vue3-sfc-loader"
+    ]
+  },
+  "status": "passed: zero production high/critical; full moderate findings retained",
+  "limits": [
+    "counts are package/meta-vulnerability entries, not unique exploitable issues",
+    "no audit fix --force or downgrade",
+    "moderate findings remain and must be reevaluated before release"
+  ],
+  "fullCurrentCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 18,
+    "high": 0,
+    "critical": 0,
+    "total": 18
+  },
+  "compatibleAuditFixDryRun": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "fullBaselineCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 49,
+    "high": 14,
+    "critical": 2,
+    "total": 65
+  },
+  "intermediateRemainingHigh": {
+    "@form-create/component-wangeditor": {
+      "severity": "high",
+      "range": "*",
+      "nodes": [
+        "node_modules/@form-create/component-wangeditor"
+      ],
+      "via": [
+        "wangeditor"
+      ]
+    },
+    "@form-create/designer": {
+      "severity": "high",
+      "range": "*",
+      "nodes": [
+        "node_modules/@form-create/designer"
+      ],
+      "via": [
+        "@form-create/component-wangeditor",
+        "js-beautify"
+      ]
+    },
+    "postcss": {
+      "severity": "high",
+      "range": "<=8.5.22",
+      "nodes": [
+        "node_modules/@vue/component-compiler-utils/node_modules/postcss"
+      ],
+      "via": [
+        {
+          "title": "PostCSS line return parsing error",
+          "url": "https://github.com/advisories/GHSA-7fh5-64p2-3v2j",
+          "range": "<8.4.31"
+        },
+        {
+          "title": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+          "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93",
+          "range": "<8.5.10"
+        },
+        {
+          "title": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+          "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q",
+          "range": "<=8.5.11"
+        },
+        {
+          "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q \u2014 attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+          "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp",
+          "range": "<=8.5.22"
+        },
+        {
+          "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure",
+          "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849",
+          "range": "<=8.5.17"
+        }
+      ]
+    },
+    "wangeditor": {
+      "severity": "high",
+      "range": "*",
+      "nodes": [
+        "node_modules/wangeditor"
+      ],
+      "via": [
+        {
+          "title": "Cross-Site Scripting in wangeditor",
+          "url": "https://github.com/advisories/GHSA-g7mw-5cq6-fv82",
+          "range": ">=0"
+        }
+      ]
+    }
+  },
+  "remainingHigh": {},
+  "authorization": "User explicitly chose to remove both old online tools and keep offline generation/business modules"
+}

@@ -1,12 +1,17 @@
 package initialize
 
 import (
+	"github.com/flipped-aurora/gin-vue-admin/server/config"
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"testing"
 
 	"github.com/gin-gonic/gin"
 )
 
 func TestInitializeRouterRegistersAutoCompatibilityPrefixes(t *testing.T) {
+	previous := global.GVA_CONFIG
+	t.Cleanup(func() { global.GVA_CONFIG = previous })
+	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", DevelopmentTools: true}
 	gin.SetMode(gin.TestMode)
 	engine := gin.New()
 

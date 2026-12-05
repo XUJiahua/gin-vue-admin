@@ -1,33 +1,38 @@
 # gin-vue-admin web
 
+使用 Node 24 与 package.json 固定的 pnpm 10.34.8。从 web/ 目录运行；先执行 `corepack enable`。
+仅维护 pnpm-lock.yaml，不混用 npm install 或另建 package-lock.json。
+生产产物通过 scripts/build-starter-release.sh 嵌入 starterd；不发布独立前端镜像。开发时 Vite 代理 API，无需 Nginx。
+
 ## Project setup
 
 ```
-npm install
+pnpm install --frozen-lockfile
 ```
 
 ### Compiles and hot-reloads for development
 
 ```
-npm run serve
+pnpm run serve
 ```
 
 ### Compiles and minifies for production
 
 ```
-npm run build
+pnpm run build
 ```
 
 ### Run your tests
 
 ```
-npm run test
+pnpm exec playwright install chromium
+pnpm run test:e2e
 ```
 
 ### Lints and fixes files
 
 ```
-npm run lint
+pnpm run lint:starter
 ```
 
 整理代码结构
@@ -35,7 +40,6 @@ npm run lint
 ```lua
 web
  ├── babel.config.js
- ├── Dockerfile
  ├── favicon.ico
  ├── index.html                 -- 主页面
  ├── limit.js                   -- 助手代码
@@ -101,6 +105,6 @@ web
  |   |   ├── systemTools        -- 系统配置相关页面
  |   |   └── routerHolder.vue   -- page 入口页面
  ├── vite.config.js             -- vite 配置文件
- └── yarn.lock
+ └── pnpm-lock.yaml
 
 ```

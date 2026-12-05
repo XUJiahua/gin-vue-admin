@@ -49,15 +49,33 @@ func (userService *UserService) Login(u *system.SysUser) (userInter *system.SysU
 		return nil, fmt.Errorf("db not init")
 	}
 
-	var user system.SysUser
-	err = global.GVA_DB.Where("username = ?", u.Username).Preload("Authorities").Preload("Authority").First(&user).Error
-	if err == nil {
-		if ok := utils.BcryptCheck(u.Password, user.Password); !ok {
-			return nil, errors.New("密码错误")
-		}
-		MenuServiceApp.UserAuthorityDefaultRouter(&user)
+	var users []system.SysUser
+	err = global.GVA_DB.Where("username = ?", u.Username).Preload("Authorities").Preload("Authority").Limit(2).Find(&users).Error
+	if err != nil {
+		return nil, err
 	}
-	return &user, err
+	if len(users) != 1 {
+		return nil, errors.New("用户名不存在或存在歧义")
+	}
+	user := users[0]
+	// Starter migrations are checked before these application profiles register
+	// routes. An external-only proof also prevents an accidental legacy password
+	// reset from silently enabling a local-password fallback.
+	if global.GVA_CONFIG.Starter.Projects || global.GVA_CONFIG.Starter.LegacyAdmin {
+		var provision struct{ Mode string }
+		lookup := global.GVA_DB.Table("starter_account_provisions").Select("mode").Where("user_id = ?", user.ID).Take(&provision).Error
+		if lookup != nil && !errors.Is(lookup, gorm.ErrRecordNotFound) {
+			return nil, errors.New("账号凭据策略不可用")
+		}
+		if lookup == nil && provision.Mode != "local-password" {
+			return nil, errors.New("账号不允许本地密码登录")
+		}
+	}
+	if !utils.BcryptCheck(u.Password, user.Password) {
+		return nil, errors.New("密码错误")
+	}
+	MenuServiceApp.UserAuthorityDefaultRouter(&user)
+	return &user, nil
 }
 
 //@author: [piexlmax](https://github.com/piexlmax)

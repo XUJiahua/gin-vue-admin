@@ -1,3 +1,9 @@
+> **下游改造：Agent-native Enterprise Starter**
+> 保留 Go + Vue 3，加入身份/租户参考模块、显式迁移和 Agent 开发验证流程。
+> 从 [Starter 文档](docs/starter/README.md) 开始；本阶段边界与后续路线见文档。
+> 当前工具链：Node 24、pnpm 10.34.8、Go 1.26.10+。`make build` 将前端产物嵌入 Go；`make image` 构建单一 Starter 镜像。
+> 开发使用 Vite + Go API，不需要 Nginx。旧二合一/前后端分离部署模板已退役，见[部署入口](deploy/README.md)。
+
 <div align="center">
   <img src="http://qmplusimg.henrongyi.top/gvalogo.jpg" width="300" height="300" />
 </div>
@@ -128,10 +134,11 @@ go run .
 cd web
 
 # 安装依赖
-npm install
+corepack enable
+pnpm install --frozen-lockfile
 
 # 启动web项目
-npm run serve
+pnpm run serve
 ```
 
 ### 2.3 swagger自动化API文档

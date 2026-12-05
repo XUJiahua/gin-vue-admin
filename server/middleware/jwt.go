@@ -2,6 +2,9 @@ package middleware
 
 import (
 	"errors"
+	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 	"strconv"
 	"time"
 
@@ -15,12 +18,27 @@ import (
 
 func JWTAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if c.GetBool(starterAdminVerified) {
+			c.Next()
+			return
+		}
 		// 我们这里jwt鉴权取头部信息 x-token 登录时回返回token信息 这里前端需要把token存储到cookie或者本地localStorage中 不过需要跟后端协商过期时间 可以约定刷新令牌或者重新登录
 		token := utils.GetToken(c)
 		if token == "" {
 			response.NoAuth("未登录或非法访问，请登录", c)
 			c.Abort()
 			return
+		}
+		if global.GVA_CONFIG.Starter.HeaderOnly {
+			var count int64
+			if err := global.GVA_DB.WithContext(c.Request.Context()).Session(&gorm.Session{Logger: logger.Discard}).Model(&system.JwtBlacklist{}).Where("jwt = ?", token).Count(&count).Error; err != nil {
+				c.AbortWithStatusJSON(503, gin.H{"code": 503, "msg": "session validation unavailable"})
+				return
+			}
+			if count > 0 {
+				c.AbortWithStatusJSON(401, gin.H{"code": 401, "msg": "session revoked"})
+				return
+			}
 		}
 		if isBlacklist(token) {
 			response.NoAuth("您的帐户异地登陆或令牌失效", c)

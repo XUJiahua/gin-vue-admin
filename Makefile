@@ -1,67 +1,29 @@
 SHELL = /bin/bash
 
 #SCRIPT_DIR         = $(shell pwd)/etc/script
-#请选择golang版本
-BUILD_IMAGE_SERVER  = golang:1.26.10
-#请选择node版本
-BUILD_IMAGE_WEB     = node:20
-#项目名称
-PROJECT_NAME        = github.com/flipped-aurora/gin-vue-admin/server
-#配置文件目录
-CONFIG_FILE         = config.yaml
-#镜像仓库命名空间
-IMAGE_NAME          = gva
-#镜像地址
-REPOSITORY          = registry.cn-hangzhou.aliyuncs.com/${IMAGE_NAME}
-#镜像版本
-TAGS_OPT           ?= latest
-PLUGIN             ?= email
+# Canonical Starter artifacts: embedded Vue dist + starterd/starterctl.
+IMAGE_NAME          ?= starter
+TAGS_OPT            ?= review
+STARTER_RELEASE_DIR ?= $(CURDIR)/starter-release
+PLUGIN              ?= email
 
-#容器环境前后端共同打包
-build: build-web build-server
-	docker run --name build-local --rm -v $(shell pwd):/go/src/${PROJECT_NAME} -w /go/src/${PROJECT_NAME} ${BUILD_IMAGE_SERVER} make build-local
+.PHONY: build image images build-web-local build-local build-image-starter
 
-#容器环境打包前端
-build-web:
-	docker run --name build-web-local --rm -v $(shell pwd):/go/src/${PROJECT_NAME} -w /go/src/${PROJECT_NAME} ${BUILD_IMAGE_WEB} make build-web-local
+build:
+	cd web && corepack pnpm install --frozen-lockfile
+	STARTER_RELEASE_DIR="$(STARTER_RELEASE_DIR)" bash scripts/build-starter-release.sh
 
-#容器环境打包后端
-build-server:
-	docker run --name build-server-local --rm -v $(shell pwd):/go/src/${PROJECT_NAME} -w /go/src/${PROJECT_NAME} ${BUILD_IMAGE_SERVER} make build-server-local
-
-#构建web镜像
-build-image-web:
-	@cd web/ && docker build -t ${REPOSITORY}/web:${TAGS_OPT} .
-
-#构建server镜像
-build-image-server:
-	@cd server/ && docker build -t ${REPOSITORY}/server:${TAGS_OPT} .
-
-#本地环境打包前后端
-build-local:
-	if [ -d "build" ];then rm -rf build; else echo "OK!"; fi \
-	&& if [ -f "/.dockerenv" ];then echo "OK!"; else  make build-web-local && make build-server-local; fi \
-	&& mkdir build && cp -r web/dist build/ && cp server/server build/ && cp -r server/resource build/resource
-
-#本地环境打包前端
+# Development-only frontend compilation. Production always embeds dist in starterd.
 build-web-local:
-	@cd web/ && if [ -d "dist" ];then rm -rf dist; else echo "OK!"; fi \
-	&& yarn config set registry http://mirrors.cloud.tencent.com/npm/ && yarn install && yarn build
+	cd web && corepack pnpm install --frozen-lockfile && corepack pnpm run build
 
-#本地环境打包后端
-build-server-local:
-	@cd server/ && if [ -f "server" ];then rm -rf server; else echo "OK!"; fi \
-	&& go env -w GO111MODULE=on && go env -w GOPROXY=https://goproxy.cn,direct \
-	&& go env -w CGO_ENABLED=0 && go env  && go mod tidy \
-	&& go build -ldflags "-B 0x$(shell head -c20 /dev/urandom|od -An -tx1|tr -d ' \n') -X main.Version=${TAGS_OPT}" -v
+build-local: build
 
-#打包前后端二合一镜像
-image: build
-	docker build -t ${REPOSITORY}/gin-vue-admin:${TAGS_OPT} -f deploy/docker/Dockerfile .
+build-image-starter: build
+	docker build -t ${IMAGE_NAME}:${TAGS_OPT} "$(STARTER_RELEASE_DIR)"
 
-#尝鲜版
-images: build build-image-web build-image-server
-	docker build -t ${REPOSITORY}/all:${TAGS_OPT} -f deploy/docker/Dockerfile .
+image: build-image-starter
+images: build-image-starter
 
 #swagger 文档生成
 doc:

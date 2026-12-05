@@ -1,0 +1,31 @@
+{
+  "format": "starter-pnpm-migration/v1",
+  "sourceCommit": "133ccfa09de67fb05368f54a93ce24108a55dbcd",
+  "packageManager": "pnpm@10.34.8",
+  "sourceLockSha256": "4fa14c8ae407962bf820f504faa9b41d1f0abf76a944eb11bed3ebc722083a3d",
+  "targetLockSha256": "d9eac967236d26f3ea5a6f006622c2b0a2776f8a5b6200fa6cef066d575d9cd0",
+  "uniquePackageVersionsBefore": 466,
+  "uniquePackageVersionsAfter": 466,
+  "allPackageVersionsAndIntegritiesPreserved": true,
+  "aliasNormalization": "npm node_modules/@popperjs/core already resolved to @sxzz/popperjs-es@2.11.8; same integrity in pnpm",
+  "productionAuditCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 3,
+    "high": 0,
+    "critical": 0,
+    "total": 3
+  },
+  "fullAuditCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 4,
+    "high": 0,
+    "critical": 0,
+    "total": 4
+  },
+  "limits": [
+    "initial 2026-12-05 registry snapshot; CI artifacts retain current raw audit reports",
+    "pnpm advisory counts are not directly comparable to historical npm package counts"
+  ]
+}

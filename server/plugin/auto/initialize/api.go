@@ -7,9 +7,11 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/plugin/plugin-tool/utils"
 )
 
-func Api(ctx context.Context) {
-	_ = ctx
-	entities := []model.SysApi{
+func Api(ctx context.Context) { utils.RegisterApis(APIs()...) }
+
+// APIs returns the static plugin catalog without touching a database.
+func APIs() []model.SysApi {
+	return []model.SysApi{
 		// 代码生成器
 		{Path: "/autoCode/getDB", Description: "获取数据库列表", ApiGroup: "代码生成器", Method: "GET"},
 		{Path: "/autoCode/getTables", Description: "获取数据表列表", ApiGroup: "代码生成器", Method: "GET"},
@@ -69,5 +71,4 @@ func Api(ctx context.Context) {
 		{Path: "/skills/packageSkill", Description: "打包技能", ApiGroup: "skills", Method: "POST"},
 		{Path: "/skills/downloadOnlineSkill", Description: "下载在线技能", ApiGroup: "skills", Method: "POST"},
 	}
-	utils.RegisterApis(entities...)
 }

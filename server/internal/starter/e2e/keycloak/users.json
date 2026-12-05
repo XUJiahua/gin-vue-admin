@@ -1,0 +1,23 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "username": "oidc-alice",
+    "enabled": true,
+    "email": "oidc-alice@example.com",
+    "emailVerified": true,
+    "firstName": "OIDC",
+    "lastName": "Alice",
+    "credentials": [{ "type": "password", "value": "starter-oidc-password", "temporary": false }]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "username": "oidc-unbound",
+    "enabled": true,
+    "email": "alice@example.com",
+    "emailVerified": true,
+    "firstName": "Unbound",
+    "lastName": "Admin",
+    "realmRoles": ["starter-admin"],
+    "credentials": [{ "type": "password", "value": "starter-oidc-password", "temporary": false }]
+  }
+]

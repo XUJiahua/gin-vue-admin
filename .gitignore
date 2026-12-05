@@ -32,7 +32,6 @@ server/uploads/
 
 *.iml
 web/.pnpm-debug.log
-web/pnpm-lock.yaml
 
 # binary files
 *.exe
@@ -43,3 +42,12 @@ web/pnpm-lock.yaml
 *.sqlite
 *.sqlite3
 worktrees/
+
+/web/test-results/
+/web/playwright-report/
+
+# Release embeds are built from tracked frontend sources, never committed.
+/server/internal/starter/webui/assets/*
+!/server/internal/starter/webui/assets/README.txt
+/starter-release/
+/starter-evolution-reports/

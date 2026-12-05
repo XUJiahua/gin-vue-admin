@@ -1,3 +1,17 @@
+# Explicit local development profile. Production: follow docs/starter/operations.md.
+# Development tools remain opt-in and require JWT + Casbin even in development.
+starter:
+    environment: development
+    legacy-admin: false
+    development-tools: false
+    bootstrap: false
+    projects: false
+    legacy-schema-check: false
+    customers: false
+    attachments: false
+    member-management: false
+    modules: []
+
 # github.com/flipped-aurora/gin-vue-admin/server Global Configuration
 
 # jwt configuration

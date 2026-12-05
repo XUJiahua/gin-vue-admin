@@ -6,8 +6,11 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/plugin/plugin-tool/utils"
 )
 
-func Menu(ctx context.Context) {
-	entities := []model.SysBaseMenu{
+func Menu(ctx context.Context) { utils.RegisterMenus(Menus()...) }
+
+// Menus returns the static plugin catalog without touching a database.
+func Menus() []model.SysBaseMenu {
+	return []model.SysBaseMenu{
 		{
 			ParentId:  9,
 			Path:      "anInfo",
@@ -18,5 +21,4 @@ func Menu(ctx context.Context) {
 			Meta:      model.Meta{Title: "公告管理", Icon: "box"},
 		},
 	}
-	utils.RegisterMenus(entities...)
 }

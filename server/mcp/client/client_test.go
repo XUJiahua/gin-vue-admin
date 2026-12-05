@@ -4,25 +4,28 @@ import (
 	"context"
 	"fmt"
 	"github.com/mark3labs/mcp-go/mcp"
+	"github.com/mark3labs/mcp-go/server"
+	"net/http/httptest"
+	"os"
 	"testing"
 )
 
 // 测试 MCP 客户端连接
 func TestMcpClientConnection(t *testing.T) {
-	c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "gin-vue-admin MCP服务")
-	defer c.Close()
+	c, err := NewClient(testMCPURL, "test-client", "1.0.0", "gin-vue-admin MCP服务")
 	if err != nil {
-		t.Fatalf(err.Error())
+		t.Fatal(err)
 	}
+	defer c.Close()
 }
 
 func TestTools(t *testing.T) {
 	t.Run("currentTime", func(t *testing.T) {
-		c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "gin-vue-admin MCP服务")
-		defer c.Close()
+		c, err := NewClient(testMCPURL, "test-client", "1.0.0", "gin-vue-admin MCP服务")
 		if err != nil {
 			t.Fatalf("Failed to create client: %v", err)
 		}
+		defer c.Close()
 		ctx := context.Background()
 
 		request := mcp.CallToolRequest{}
@@ -48,11 +51,11 @@ func TestTools(t *testing.T) {
 
 	t.Run("getNickname", func(t *testing.T) {
 
-		c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "gin-vue-admin MCP服务")
-		defer c.Close()
+		c, err := NewClient(testMCPURL, "test-client", "1.0.0", "gin-vue-admin MCP服务")
 		if err != nil {
 			t.Fatalf("Failed to create client: %v", err)
 		}
+		defer c.Close()
 		ctx := context.Background()
 
 		// Initialize
@@ -91,11 +94,11 @@ func TestTools(t *testing.T) {
 }
 
 func TestGetTools(t *testing.T) {
-	c, err := NewClient("http://localhost:8888/sse", "test-client", "1.0.0", "gin-vue-admin MCP服务")
-	defer c.Close()
+	c, err := NewClient(testMCPURL, "test-client", "1.0.0", "gin-vue-admin MCP服务")
 	if err != nil {
 		t.Fatalf("Failed to create client: %v", err)
 	}
+	defer c.Close()
 	ctx := context.Background()
 
 	toolsRequest := mcp.ListToolsRequest{}
@@ -129,4 +132,20 @@ func TestGetTools(t *testing.T) {
 		}
 		fmt.Println("-------------------")
 	}
+}
+
+var testMCPURL string
+
+func TestMain(m *testing.M) {
+	s := server.NewMCPServer("gin-vue-admin MCP服务", "1.0.0", server.WithToolCapabilities(false))
+	for _, name := range []string{"currentTime", "getNickname"} {
+		s.AddTool(mcp.NewTool(name), func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			return mcp.NewToolResultText("fixture"), nil
+		})
+	}
+	host := httptest.NewServer(server.NewStreamableHTTPServer(s))
+	testMCPURL = host.URL + "/mcp"
+	code := m.Run()
+	host.Close()
+	os.Exit(code)
 }
