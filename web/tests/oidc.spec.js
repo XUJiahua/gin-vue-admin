@@ -27,6 +27,20 @@ test('Keycloak browser login, scoped CRUD, CSRF rejection and logout', async ({ 
     data: { title: 'forged' }, headers: { Origin: 'https://foreign.example' }
   })
   expect(csrf.status()).toBe(403)
+  await page.getByRole('link', { name: '成员管理', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '成员管理' })).toBeVisible()
+  const memberCsrf = await page.request.post('/api/starter/tenants/alpha/members', {
+    data: { subject: 'gva:00000000-0000-0000-0000-000000000010', readScope: 'own', writeScope: 'none', ackSharedPolicy: true },
+    headers: { Origin: 'https://foreign.example' }
+  })
+  expect(memberCsrf.status()).toBe(403)
+  await page.getByRole('button', { name: '添加成员' }).click()
+  await page.getByRole('dialog').getByRole('textbox', { name: '账号标识' }).fill('gva:00000000-0000-0000-0000-000000000010')
+  await page.getByRole('dialog').getByText('我确认本次变更影响该租户所有业务模块', { exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(page.getByRole('cell', { name: 'gva:00000000-0000-0000-0000-000000000010', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '返回项目管理' }).click()
   await page.getByRole('button', { name: '新建项目' }).click()
   await page.getByRole('dialog').getByRole('textbox').fill('OIDC project')
   await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/i }).click()

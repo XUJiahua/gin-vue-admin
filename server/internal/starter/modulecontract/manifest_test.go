@@ -30,16 +30,17 @@ func TestContractRejectsAmbiguousAndUnsafeInput(t *testing.T) {
 		})
 	}
 	tests := map[string]func(*Manifest){
-		"path traversal":     func(m *Manifest) { m.Name = "../escape" },
-		"signed migration":   func(m *Manifest) { m.Migration = "+003_workorders" },
-		"reserved field":     func(m *Manifest) { m.Fields[0].Name = "owner_id" },
-		"sql field":          func(m *Manifest) { m.Fields[0].Name = `title);DROP TABLE x` },
-		"vue interpolation":  func(m *Manifest) { m.Label = "{{globalThis}}" },
-		"invalid enum":       func(m *Manifest) { m.Fields[1].Enum = []string{"open' OR '1'='1"} },
-		"empty range":        func(m *Manifest) { n := int64(100); m.Fields[2].Minimum = &n },
-		"duplicate Go field": func(m *Manifest) { m.Fields[0].Name = "a1"; m.Fields[1].Name = "a_1" },
-		"duplicate field":    func(m *Manifest) { m.Fields[1].Name = m.Fields[0].Name },
-		"missing value":      func(m *Manifest) { m.Acceptance.Create = json.RawMessage(`{}`) },
+		"membership namespace": func(m *Manifest) { m.Name = "members"; m.Migration = "0006_members" },
+		"path traversal":       func(m *Manifest) { m.Name = "../escape" },
+		"signed migration":     func(m *Manifest) { m.Migration = "+003_workorders" },
+		"reserved field":       func(m *Manifest) { m.Fields[0].Name = "owner_id" },
+		"sql field":            func(m *Manifest) { m.Fields[0].Name = `title);DROP TABLE x` },
+		"vue interpolation":    func(m *Manifest) { m.Label = "{{globalThis}}" },
+		"invalid enum":         func(m *Manifest) { m.Fields[1].Enum = []string{"open' OR '1'='1"} },
+		"empty range":          func(m *Manifest) { n := int64(100); m.Fields[2].Minimum = &n },
+		"duplicate Go field":   func(m *Manifest) { m.Fields[0].Name = "a1"; m.Fields[1].Name = "a_1" },
+		"duplicate field":      func(m *Manifest) { m.Fields[1].Name = m.Fields[0].Name },
+		"missing value":        func(m *Manifest) { m.Acceptance.Create = json.RawMessage(`{}`) },
 		"null bool": func(m *Manifest) {
 			m.Acceptance.Create = json.RawMessage(strings.Replace(string(m.Acceptance.Create), "false", "null", 1))
 		},

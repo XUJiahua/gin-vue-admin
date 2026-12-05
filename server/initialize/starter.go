@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
@@ -29,6 +30,7 @@ func registerStarter(engine *gin.Engine) {
 	group := engine.Group(global.GVA_CONFIG.System.RouterPrefix + "/starter")
 	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, projects.New(global.GVA_DB))
+	members.Register(group, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)
 	if err := modules.Register(group, global.GVA_DB, global.GVA_CONFIG.Starter.Modules); err != nil {
 		panic(err)
 	}

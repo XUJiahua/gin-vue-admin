@@ -10,5 +10,6 @@ bash scripts/verify-backend.sh
   npm run test:e2e
   STARTER_E2E_MODULE=workorders npm run test:e2e
   STARTER_E2E_ADMIN_BOUNDARY=1 npm run test:e2e
+  STARTER_E2E_MEMBERS=1 npm run test:e2e
 )
 bash scripts/verify-generated.sh

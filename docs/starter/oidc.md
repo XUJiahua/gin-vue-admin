@@ -10,6 +10,7 @@ legacy 管理域默认关闭，显式开启后要求 GVA header JWT、独立平�
 issuer 必须来自配置列表，邮箱、姓名与外部 admin 角色不参与绑定。多个 provider/issuer
 可配置，同一个 sub 在不同 issuer 下是不同身份。无绑定不会自动开户或自动授予任何权限。
 本地账号重复 UUID、禁用或软删除都会拒绝登录/会话。
+成员管理同样基于绑定后的 GVA Principal，必须单独逐租户授予 manager，不能从外部角色提升。
 
 使用成熟的 go-oidc + oauth2 完成 discovery、签名验证和授权码交换。应用额外检查 nonce、
 精确 issuer、azp（存在时必须是本 client，多 audience 时必需）、iat、可选 at_hash。

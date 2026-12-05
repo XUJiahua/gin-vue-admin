@@ -107,7 +107,7 @@ func (m Manifest) Validate() error {
 	if m.Contract != Version || m.Version != 1 || m.Policy != Policy || !ValidName(m.Name) || !validLabel(m.Label) {
 		return fmt.Errorf("unsupported module contract, policy, version or name/label")
 	}
-	for _, reserved := range []string{"projects", "auth", "me", "tenants", "modules", "generated"} {
+	for _, reserved := range []string{"projects", "auth", "me", "tenants", "modules", "generated", "members", "capabilities"} {
 		if m.Name == reserved {
 			return fmt.Errorf("reserved module name")
 		}

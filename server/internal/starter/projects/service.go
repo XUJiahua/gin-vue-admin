@@ -26,6 +26,7 @@ var (
 )
 
 type Membership struct {
+	Version    int64  `json:"version" gorm:"default:1"`
 	TenantID   string `json:"tenantId" gorm:"primaryKey"`
 	Subject    string `json:"-" gorm:"primaryKey"`
 	ReadScope  string `json:"readScope"`
@@ -238,8 +239,9 @@ func Grant(ctx context.Context, db *gorm.DB, m Membership) error {
 	if err != nil || parsed == uuid.Nil || m.Subject != "gva:"+parsed.String() {
 		return fmt.Errorf("invalid GVA subject")
 	}
+	m.Version = 1
 	return db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "tenant_id"}, {Name: "subject"}}, DoUpdates: clause.AssignmentColumns([]string{"read_scope", "write_scope"})}).Create(&m).Error; err != nil {
+		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "tenant_id"}, {Name: "subject"}}, DoUpdates: clause.Assignments(map[string]interface{}{"read_scope": m.ReadScope, "write_scope": m.WriteScope, "version": gorm.Expr("starter_memberships.version + 1")})}).Create(&m).Error; err != nil {
 			return err
 		}
 		return audit(tx, m.TenantID, "operator:starterctl", "membership.grant", m.Subject)

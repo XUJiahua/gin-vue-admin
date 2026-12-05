@@ -4,6 +4,7 @@
       <h1>项目管理</h1>
       <p>选择租户，管理你有权限访问的项目。</p>
       <router-link to="/">返回工作台</router-link>
+      <router-link v-if="canManageMembers" to="/starter/members">成员管理</router-link>
       <el-button link @click="signOut">退出登录</el-button>
     </header>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
@@ -40,6 +41,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/pinia/modules/user'
+import { getMemberCapabilities } from '@/api/starter/members'
 import { endStarterSession } from '@/api/starter/auth'
 import { createProject, deleteProject, getMemberships, listProjects, updateProject } from '@/api/starter/projects'
 
@@ -52,6 +54,7 @@ async function signOut() {
     await router.replace({ name: 'Login' })
   } catch (err) { error.value = errorText(err) }
 }
+const canManageMembers = ref(false)
 const memberships = ref([])
 const subject = ref('')
 const tenant = ref('')
@@ -124,6 +127,10 @@ onMounted(async () => {
     subject.value = result.data.principal.subject
     tenant.value = memberships.value[0]?.tenantId || ''
     await load()
+    try {
+      const capabilities = await getMemberCapabilities()
+      canManageMembers.value = capabilities.data.memberManagement && capabilities.data.managedTenants.length > 0
+    } catch { canManageMembers.value = false }
   } catch (err) { error.value = errorText(err) }
   finally { loading.value = false }
 })

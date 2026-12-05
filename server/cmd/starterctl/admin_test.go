@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -57,6 +58,20 @@ func TestAdminCommandsAgainstDisposableDatabase(t *testing.T) {
 	if err := db.First(&row).Error; err != nil || row.Enabled {
 		t.Fatal("CLI revoke not persisted", err)
 	}
+	if err := invoke("member-manager-grant", "-tenant", "alpha", "-subject", subject); err != nil {
+		t.Fatal(err)
+	}
+	var manager members.Manager
+	if err := db.Where("tenant_id = ? AND subject = ?", "alpha", subject).First(&manager).Error; err != nil || !manager.Enabled {
+		t.Fatal("CLI manager grant failed", err)
+	}
+	if err := invoke("member-manager-revoke", "-tenant", "alpha", "-subject", subject); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Where("tenant_id = ? AND subject = ?", "alpha", subject).First(&manager).Error; err != nil || manager.Enabled || manager.Version != 2 {
+		t.Fatal("CLI manager revoke failed", err)
+	}
+
 	if err := invoke("legacy-plugins"); err == nil {
 		t.Fatal("CLI seed accepted without acknowledgement")
 	}

@@ -18,6 +18,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
@@ -52,7 +53,7 @@ func main() {
 	must(db.Exec("CREATE TABLE casbin_rule (id INTEGER PRIMARY KEY,ptype TEXT,v0 TEXT,v1 TEXT,v2 TEXT)").Error)
 	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
 	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
-	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", Projects: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", Projects: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
 	global.GVA_CONFIG.System.DbType = "sqlite"
 	global.GVA_CONFIG.System.DisableAutoMigrate = true
 	global.GVA_CONFIG.Local.StorePath = filepath.Join(root, "files")
@@ -62,10 +63,16 @@ func main() {
 	service := projects.New(db)
 	orders := workorders.New(db)
 	var aliceUUID string
-	for _, name := range []string{"alice", "bob", "reader", "operator"} {
+	for _, name := range []string{"alice", "bob", "reader", "operator", "newmember"} {
 		user := system.SysUser{UUID: uuid.New(), Username: name, Password: utils.BcryptHash("starter-e2e-password"), Enable: 1, AuthorityId: 888}
+		if name == "newmember" {
+			user.UUID = uuid.MustParse("00000000-0000-0000-0000-000000000010")
+		}
 		must(db.Create(&user).Error)
 		p := identity.GVA(user.UUID.String())
+		if name == "newmember" {
+			continue
+		}
 		if name == "operator" {
 			must(adminaccess.Set(context.Background(), db, p.Subject, true))
 			continue
@@ -86,6 +93,7 @@ func main() {
 		}
 		if name == "alice" {
 			aliceUUID = user.UUID.String()
+			must(members.SetManager(context.Background(), db, "alpha", p.Subject, true))
 			must(db.Model(&user).Update("email", "alice@example.com").Error)
 			must(projects.Grant(ctx, db, projects.Membership{TenantID: "beta", Subject: p.Subject, ReadScope: "own", WriteScope: "own"}))
 			title, status, priority, urgent := "Beta private order", "open", int64(2), false

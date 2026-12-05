@@ -2,6 +2,12 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   {
+    path: '/starter/members',
+    name: 'StarterMembers',
+    meta: { title: '成员管理', starterBusiness: true },
+    component: () => import('@/view/starter/members.vue')
+  },
+  {
     path: '/starter/workorders',
     name: 'StarterWorkorders',
     meta: { title: '工单管理', starterBusiness: true },

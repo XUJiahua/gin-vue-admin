@@ -11,6 +11,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyseed"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/glebarez/sqlite"
@@ -21,12 +22,12 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
-	tenant := flags.String("tenant", "", "tenant slug (grant only)")
-	subject := flags.String("subject", "", "gva:<user UUID> (grant only)")
+	tenant := flags.String("tenant", "", "tenant slug for membership/manager commands")
+	subject := flags.String("subject", "", "gva:<user UUID> for grant/bind commands")
 	read := flags.String("read", "own", "none, own or tenant")
 	write := flags.String("write", "none", "none, own or tenant")
 	issuer := flags.String("issuer", "", "exact OIDC issuer (bind/unbind)")
@@ -39,7 +40,7 @@ func run() error {
 		return err
 	}
 	command := os.Args[1]
-	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" {
+	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
@@ -104,6 +105,11 @@ func run() error {
 			return nil
 		}
 		return adminaccess.Set(ctx, db, *subject, command == "admin-grant")
+	case "member-manager-grant", "member-manager-revoke":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		return members.SetManager(ctx, db, *tenant, *subject, command == "member-manager-grant")
 	case "grant":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err

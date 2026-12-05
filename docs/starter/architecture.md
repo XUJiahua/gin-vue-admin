@@ -46,5 +46,8 @@ legacy-admin 默认关闭。显式开启时，每个旧路由（含原 public �
 生产 profile 在省略时默认生效，拒绝 development-tools/bootstrap、短 JWT key 和自动迁移。
 仓库 config.yaml/config.docker.yaml 明确标为本地 development，不能直接用于生产。
 配置变更需进程重启，不再热修改全局配置。生产不注册远程配置读取/写入/重载接口。
+成员授权管理另用逐租户的独立 manager 能力，不由 membership scope、GVA role 或 platform grant 推断。
+成员 UI/API 使用现有业务认证域，版本化条件写入与 actor 审计同事务，撤权保留版本记录；见 [成员管理](members.md)。
+
 管理门禁隔离不等于整个上游系统完成安全审计：legacy 导出/URL 导入、Casbin 角色分配等
 仍属于高信任平台管理能力，不得作为租户业务功能开放。

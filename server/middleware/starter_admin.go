@@ -29,6 +29,14 @@ func StarterBoundary(db *gorm.DB, cfg config.Server) []gin.HandlerFunc {
 	}
 	add("POST", "/starter/auth/logout")
 	add("GET", "/starter/me")
+	add("GET", "/starter/capabilities")
+	if cfg.Starter.MemberManagement {
+		path := "/starter/tenants/:tenantID/members"
+		add("GET", path)
+		add("POST", path)
+		add("PATCH", path+"/:subject")
+		add("DELETE", path+"/:subject")
+	}
 	if cfg.Starter.LegacyAdmin && cfg.Starter.BootstrapEnabled() {
 		add("POST", "/init/initdb")
 	}
