@@ -46,7 +46,7 @@
           <el-input-number v-model="form.priority" aria-label="优先级" :min="1" :max="5" :precision="0" :disabled="loading" />
         </el-form-item>
         <el-form-item label="紧急">
-          <el-switch v-model="form.urgent" aria-label="紧急" :disabled="loading" />
+          <el-switch v-model="form.urgent" aria-label="紧急" :disabled="loading" @keydown.enter.prevent />
         </el-form-item>
         <el-button :disabled="loading" @click="dialog = false">取消</el-button>
         <el-button type="primary" native-type="submit" :disabled="loading">保存</el-button>
