@@ -1,0 +1,70 @@
+{
+  "candidate": "7a639379646e5ae5c51d3d7072913899767826c6",
+  "oracle": "ba9160c7f7c19c1f95d16ec412069ef11e18dcbb",
+  "caseCounts": {
+    "pass": 79,
+    "fail": 1
+  },
+  "groups": {
+    "R01": {
+      "passed": 2,
+      "total": 2,
+      "status": "pass"
+    },
+    "R02": {
+      "passed": 9,
+      "total": 9,
+      "status": "pass"
+    },
+    "R03": {
+      "passed": 7,
+      "total": 7,
+      "status": "pass"
+    },
+    "R04": {
+      "passed": 23,
+      "total": 23,
+      "status": "pass"
+    },
+    "R05": {
+      "passed": 5,
+      "total": 5,
+      "status": "pass"
+    },
+    "R06": {
+      "passed": 3,
+      "total": 3,
+      "status": "pass"
+    },
+    "R07": {
+      "passed": 10,
+      "total": 10,
+      "status": "pass"
+    },
+    "R08": {
+      "passed": 10,
+      "total": 10,
+      "status": "pass"
+    },
+    "R09": {
+      "passed": 3,
+      "total": 3,
+      "status": "pass"
+    },
+    "R10": {
+      "passed": 4,
+      "total": 4,
+      "status": "pass"
+    },
+    "R11": {
+      "passed": 3,
+      "total": 4,
+      "status": "fail"
+    }
+  },
+  "pendingGateCase": "R11.gates (actual assertion failed while full gate pending; retained report will not be overwritten)",
+  "R12": "not_run",
+  "repairsUsed": 1,
+  "independentReview": "approved",
+  "fullGate": "running in isolated container; no CI green claimed"
+}

@@ -314,3 +314,16 @@
   Does not implement business and does not consume extra business repair rounds.
 - Next: actual domain completion and gate completion notifications; R12 only after normal
   all-pass. Original full gate remains pending, no GitHub CI claim.
+
+
+### REPAIR1 ACTUAL RESULT: 79/80, R01–R10 all pass
+
+- Exact repaired candidate actual80cases complete:79pass/1fail (R11.gates asserted
+  before complete gate report was ready); raw report remains preserved, not overwritten.
+- R01–R10 all groups pass, including R07/R08 ten fresh rounds each, R09 real audit INSERT
+  rollback and four real embedded R10 UI cases with unique private traces/evidence hashes.
+- R11 offline/ACL/surface pass; full original gate still running. R12 NOT_RUN, only after
+  normal all-pass; no final11/11 claim yet. Repairs used1/2, independent review approved.
+- REPAIR1-RESULT.json and external immutable report/summary/SHA256SUMS capture actual state.
+- Experimental draft PR publishing initiated for review/actual CI, explicitly DO NOT MERGE;
+  expected downstream foundation-evolution applicability failure will not be hidden.
