@@ -558,3 +558,21 @@
   FAIL; affected original mode now has actual pass usable in explicit composite coverage.
 - Lead accepts resolution of this specific local failure, not by CI override. Full verify
   composite/generated/fixedfoundation evolution/clean still pending final evidence review.
+
+
+### Lead formal applicable-gate adjudication: accepted complete recovered coverage
+
+- Lead read full supervision report/aggregation, verified104/104 delivery hashes, final
+  SHA bindings/exit-code records, local7exact+28+28+mutant22, fixedfoundation112/112 with
+  two apps/businessFilesChanged0 and747.06s actual complete run.
+- All original verify.sh component commands passed after strictly reversible environment
+  recovery;24/24 browser denominator, no assertion changes. Earlier locale cause and
+  affected original4/4 rerun directly reviewed. No unresolved failure covered by CI alone.
+- LEAD-GATE-DECISION.json records formal accepted10-key coverage and detailed origins;
+  external lead-adjudicated-gates.json is NEW trusted decision input to frozen R11.
+  Does NOT rewrite original failed runner/full-entry reports or failedGitHub gate.
+- Genuine finalCI12/14 and local entryfail remain disclosed; fixedfoundation evolution
+  exception was frozen upfront, not a new exclusion. No acceptance denominator change.
+- Final release build encountered root-owned ignored web/dist from container; failure
+  preserved, only this experiment ignored output chowned back; final rebuild underway.
+- Next actual80-case full final rerun against final-SHA embedded build, conditionalR12.

@@ -1,0 +1,39 @@
+{
+  "format": "stocklab11-lead-gate-adjudication/v1",
+  "candidate": "d11dcc41c66443851b85d6460d5dff55b65f35c8",
+  "checks": {
+    "prerequisites": "pass",
+    "postgres": "pass",
+    "keycloak-prepare": "pass",
+    "keycloak": "pass",
+    "delivery": "pass",
+    "dependencies": "pass",
+    "python-tests": "pass",
+    "evolution": "pass",
+    "clean": "pass",
+    "verify": "pass"
+  },
+  "decision": "Applicable original gate coverage accepted after review of unchanged command outcomes and precise reversible environment recovery.",
+  "decidedAtUTC": "2026-12-05T16:16:50.526606+00:00",
+  "lead": "098251a2-fae2-425b-b4f1-82ea8be3e843",
+  "sourceAggregation": {
+    "path": "/home/jiahua/.paseo/experiments/stock-reservation-11my3o3u/stocklab11-gate-evidence/supervision/applicable-gates-aggregation.json",
+    "sha256": "cb942634a2f9eb07d688af43f90048ce589dc46085ad59c9b78bc86b01d12d1a"
+  },
+  "preservedActualStatuses": {
+    "localOriginalVerifyEntry": "fail (Vite zombie lock / locale; original logs unchanged)",
+    "recoveredOriginalComponents": "pass: backend/lint/build/24browser/generated with original assertions",
+    "GitHubFinal": "12/14 success; evolution and starter-gate failure",
+    "frozenOriginalRunner": "incomplete after environmental PG registry failure"
+  },
+  "rationale": [
+    "No assertions/scripts or test denominator changed; all original verify.sh subcommands have actual successful outcomes on final SHA.",
+    "Attachments failure proved environment-only by same-binary pureBlob locale A/B and corrected locale original mode4/4; no unresolved local failure covered by CI alone.",
+    "PG/Keycloak/delivery/dependencies/python original commands have actual final-SHA GitHub step success evidence with logs/hashes.",
+    "Foundation-only evolution executed unchanged with fixed clean12779 target12779 and112/112; this exception was frozen before business implementation."
+  ],
+  "limits": [
+    "Not a green GitHub starter-gate or a locally successful whole verify.sh invocation.",
+    "Original failed reports are preserved; this newly authored decision does not rewrite prior actual results."
+  ]
+}
