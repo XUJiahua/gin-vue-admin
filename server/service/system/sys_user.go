@@ -49,15 +49,20 @@ func (userService *UserService) Login(u *system.SysUser) (userInter *system.SysU
 		return nil, fmt.Errorf("db not init")
 	}
 
-	var user system.SysUser
-	err = global.GVA_DB.Where("username = ?", u.Username).Preload("Authorities").Preload("Authority").First(&user).Error
-	if err == nil {
-		if ok := utils.BcryptCheck(u.Password, user.Password); !ok {
-			return nil, errors.New("密码错误")
-		}
-		MenuServiceApp.UserAuthorityDefaultRouter(&user)
+	var users []system.SysUser
+	err = global.GVA_DB.Where("username = ?", u.Username).Preload("Authorities").Preload("Authority").Limit(2).Find(&users).Error
+	if err != nil {
+		return nil, err
 	}
-	return &user, err
+	if len(users) != 1 {
+		return nil, errors.New("用户名不存在或存在歧义")
+	}
+	user := users[0]
+	if !utils.BcryptCheck(u.Password, user.Password) {
+		return nil, errors.New("密码错误")
+	}
+	MenuServiceApp.UserAuthorityDefaultRouter(&user)
+	return &user, nil
 }
 
 //@author: [piexlmax](https://github.com/piexlmax)

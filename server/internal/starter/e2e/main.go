@@ -16,6 +16,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/initialize"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
@@ -55,6 +56,21 @@ func main() {
 	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
 	_, err = legacyschema.Apply(context.Background(), db)
 	must(err)
+	if statePath := os.Getenv("STARTER_E2E_PROVISIONING_STATE"); statePath != "" {
+		// Start an empty business DB in the real production profile. Browser tests
+		// invoke the operator CLI as a separate process; no test-only HTTP seed exists.
+		global.GVA_CONFIG.Starter = config.Starter{Environment: "production", LegacySchemaCheck: true, Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}}
+		global.GVA_CONFIG.System.DbType = "sqlite"
+		global.GVA_CONFIG.System.DisableAutoMigrate = true
+		must(migrate.Apply(context.Background(), db))
+		must(global.GVA_CONFIG.ValidateStarter())
+		state, err := json.Marshal(map[string]string{"dsn": filepath.Join(root, "fixture.sqlite"), "root": root})
+		must(err)
+		must(os.WriteFile(statePath, state, 0600))
+		gin.SetMode(gin.TestMode)
+		log.Fatal(http.ListenAndServe("127.0.0.1:18888", initialize.Routers()))
+		return
+	}
 	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
 	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
 	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
@@ -72,7 +88,20 @@ func main() {
 		if name == "newmember" {
 			user.UUID = uuid.MustParse("00000000-0000-0000-0000-000000000010")
 		}
-		must(db.Create(&user).Error)
+		if name == "alice" && os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER") != "" {
+			plan := accountprovision.Plan{Format: accountprovision.Format, UUID: user.UUID.String(), Username: name, Nickname: "External Alice", Mode: accountprovision.ExternalOnly}
+			raw, err := json.Marshal(plan)
+			must(err)
+			path := filepath.Join(root, "external-account.json")
+			must(os.WriteFile(path, raw, 0600))
+			checked, err := accountprovision.Run(context.Background(), db, path, "", nil, false)
+			must(err)
+			_, err = accountprovision.Run(context.Background(), db, path, checked.PlanSHA256, nil, true)
+			must(err)
+			must(db.Where("uuid=?", plan.UUID).First(&user).Error)
+		} else {
+			must(db.Create(&user).Error)
+		}
 		p := identity.GVA(user.UUID.String())
 		if name == "newmember" {
 			continue

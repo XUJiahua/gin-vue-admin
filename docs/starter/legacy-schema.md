@@ -40,8 +40,8 @@ PG使用current_schema/search_path定位目标schema，操作员必须固定正�
 任一基线表或同名view已存在时apply拒绝，不跳过它继续建其余表。
 已有受管基线重放apply是no-op；未知/篡改/空ledger拒绝，不自动修复历史。
 
-此步骤完成schema，不完成首次账号/业务数据配置。已有GVA库保留原账号；全新应用需要另行审阅的显式账号/
-基础数据配置。当前上游初始化数据流程仍仅在隔离development/bootstrap中可用，生产不开放该HTTP入口。
+此步骤完成schema，不创建账号。已有GVA库保留原账号；全新应用使用后续[离线业务账号计划](account-provision.md)
+显式开户并独立授权。上游legacy基础数据初始化仍仅在隔离development/bootstrap中可用，生产不开放该HTTP入口。
 不把DDL完成解释为默认管理员已可登录。
 
 ### 已有库：先检查，再确认接管
@@ -106,4 +106,4 @@ DDL、全部索引与ledger同事务，任何失败整批回滚；同名索引�
 所有六组浏览器fixture使用本基线SQL和启动check，保留真实GVA/Keycloak/成员/附件/工单验收；PG16重跑集成测试。
 
 本阶段没有对实际用户数据库执行建表、接管或数据迁移。其余旧业务显式tenant backfill、高风险legacy功能裁剪及
-生产首次账号/数据配置流程仍待后续实现；P3-B2整体尚未完成。
+其余legacy基础数据配置与凭据生命周期流程仍待后续实现；P3-B2整体尚未完成。

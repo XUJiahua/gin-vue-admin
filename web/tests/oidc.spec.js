@@ -14,7 +14,11 @@ async function oidcSignIn(page, username) {
   await page.getByRole('button', { name: /sign in/i }).click()
 }
 
-test('Keycloak browser login, scoped CRUD, CSRF rejection and logout', async ({ page }) => {
+test('external-only Keycloak browser login, scoped CRUD, CSRF rejection and logout', async ({ page }) => {
+  const local = await page.request.post('/api/base/login', { data: { username: 'alice', password: 'starter-e2e-password' } })
+  const denied = await local.json()
+  expect(denied.code).not.toBe(0)
+  expect(denied.data?.token).toBeFalsy()
   await oidcSignIn(page, 'oidc-alice')
   await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
   await expect(page.getByText('暂无可访问的项目')).toBeVisible()

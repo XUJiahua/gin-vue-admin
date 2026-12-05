@@ -1,7 +1,7 @@
 # 启动与操作
 
 工具链：Go 1.26.10、Node 24、npm 11。从仓库根目录执行文中的命令。
-先选择 pgsql/sqlite 连接，使用 [legacy SQL 基线](legacy-schema.md) 创建或显式接管结构，再独立准备账号与基础数据。
+先选择 pgsql/sqlite 连接，使用 [legacy SQL 基线](legacy-schema.md) 创建或显式接管结构，再用 [离线账号计划](account-provision.md) 显式准备业务身份与独立授权。
 管理域和插件离线 seed 的切换步骤见 [管理域隔离](admin-boundary.md)。默认配置明确选择 development，
 legacy-admin/bootstrap/development-tools 均默认 false。上游初始化仅在隔离的 development 配置
 中显式开启 legacy-admin 与 bootstrap；初始化后离线迁移并授予选定的平台管理员。需要生成器时显式设为 true，
@@ -9,7 +9,7 @@ legacy-admin/bootstrap/development-tools 均默认 false。上游初始化仅在
 
 ## 启用业务参考模块
 
-1. 先准备同一个 PostgreSQL 或 SQLite 数据库和 GVA 用户。
+1. 先准备同一个 PostgreSQL 或 SQLite 数据库；已有GVA用户直接使用，新用户用离线account-check/apply显式创建。
 2. 用 operator 凭据执行迁移和授权，不要使用生产应用的日常凭据。
 3. 设置 `starter.projects: true`，确认 `system.db-type` 是 pgsql 或 sqlite，重启应用。
 4. 登录后访问 `/#/starter/projects`；空 membership 不会自动授权。
@@ -107,6 +107,6 @@ go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/st
 业务附件启用、限制与显式归属导入见 [私有附件](attachments.md)。
 legacy离线建表、已有库接管和只读启动检查见 [schema基线](legacy-schema.md)。
 
-CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments，汇总检查名称为 `starter-gate`。
+CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

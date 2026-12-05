@@ -1,8 +1,15 @@
 import { defineConfig } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+if (process.env.STARTER_E2E_PROVISIONING === '1') {
+  process.env.STARTER_E2E_PROVISIONING_STATE ||= join(tmpdir(), `starter-provision-${randomUUID()}.json`)
+}
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: process.env.STARTER_E2E_ATTACHMENTS === '1' ? '**/attachments.spec.js' : process.env.STARTER_E2E_MEMBERS === '1' ? '**/members.spec.js' : process.env.STARTER_E2E_ADMIN_BOUNDARY === '1' ? '**/admin-boundary.spec.js' : process.env.STARTER_E2E_MODULE === 'workorders' ? '**/generated.spec.js' : process.env.STARTER_E2E_KEYCLOAK_ISSUER ? '**/oidc.spec.js' : '**/starter.spec.js',
+  testMatch: process.env.STARTER_E2E_PROVISIONING === '1' ? '**/provisioning.spec.js' : process.env.STARTER_E2E_ATTACHMENTS === '1' ? '**/attachments.spec.js' : process.env.STARTER_E2E_MEMBERS === '1' ? '**/members.spec.js' : process.env.STARTER_E2E_ADMIN_BOUNDARY === '1' ? '**/admin-boundary.spec.js' : process.env.STARTER_E2E_MODULE === 'workorders' ? '**/generated.spec.js' : process.env.STARTER_E2E_KEYCLOAK_ISSUER ? '**/oidc.spec.js' : '**/starter.spec.js',
   fullyParallel: false,
   workers: 1,
   use: {
