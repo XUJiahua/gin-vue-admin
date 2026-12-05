@@ -145,3 +145,19 @@
   correction, no denominator change, no original test/gate changes, no business code.
 - Preparation correction round 2; business repairs remain 0/2. Oracle UNFROZEN.
 - Next: corrected SHA and independent review. All 80 business cases/full gate still NOT_RUN.
+
+
+### P01 narrow mapping correction submitted / P02 review 03 running
+
+- New preparation SHA `a25aabc45515f5f25caecb0e7ddaaacbf0fa400b`.
+- Lead verified SHA256SUMS self hash
+  `b5a7f3af27876691a54deb6fbef8c40f9f15cb87ff0cfe8ab5e614f500d53697`, 47/47 entries pass.
+- cases.json unchanged at `091c4b897aba409cbcec9960f4b461c606d01a119b8271fb5fb810a8311a19de`;
+  fixed 80 cases remain, R07/R08 ten rounds each.
+- Mapping allowlist selfcheck actually run by Lead: legal 2 and invalid 10 behaved as
+  expected; no app/business mutation. Candidate must commit exact generated mapping.
+- Independent Reviewer b3c101af resumed targeted final preparation rereview, read-only,
+  notifyOnFinish=true. No additional scope/denominator expansion requested.
+- UNFROZEN pending review. No implementation Agent; business repairs 0/2.
+- Next: independent approval, formal freeze record, downstream implementation worktree
+  and the one business Worker. Domain/full gate/R12 still NOT_RUN.
