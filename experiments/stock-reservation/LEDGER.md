@@ -1,6 +1,6 @@
 # Experiment ledger
 
-- Status: Lead active; reading contract and preparing independent oracle.
+- Status: oracle formally frozen; single business implementation Worker running.
 - Lead agent ID: `098251a2-fae2-425b-b4f1-82ea8be3e843` (Paseo).
 - Host: `srv_pIa8PvOvdsHF`.
 - Workspace: `wks_22cf0bedf72c6f39`.
@@ -222,3 +222,22 @@
   seeded with existing committed CLI base lock. No modification of oracle/core tests.
 - 80 business cases, full applicable gate and R12 remain NOT_RUN. Initial candidate
   must be preserved before feedback; at most2 business repairs. No CI success claim.
+
+
+### I01 BUSINESS IMPLEMENTATION STARTED
+
+- Agent `bb39c4a8-90f0-4cfe-aa60-8acc6bb60aed`, Worker profile
+  codex-proxy/gpt-6.1-sol, full-access/high, notifyOnFinish=true.
+- Workspace `wks_d60864deecb0ceb3`, app project `prj_6f48e56cd3c215d5`.
+- Worktree `/home/jiahua/.paseo/worktrees/236zt2m8/stock-reservation-implementation`.
+- Branch `experiment/stock-reservation-implementation`, created from verified
+  origin/main12779c4e then fast-forwarded to exact CLI base-lock seed b860ccdb.
+- Complete dispatch contract supplied: target, frozen oracle/spec inputs, precise
+  allowlist, prohibited changes/operator access, scope/AC/schema pre-documentation,
+  meaningful local tests and first-candidate commit/report before any repair.
+- Worker does not receive operator secrets; only runtime.env permitted. Lead retains
+  responsibility for actual operator migrations/fixtures, frozen domain/PG/UI/gate runs.
+- First candidate pending; business repairs0/2; R01–R11 and R12 still NOT_RUN.
+- Next on notification: preserve first candidate SHA, fresh-context independent Reviewer
+  in candidate workspace; fast-forward persistent standalone app for real execution.
+  Full applicable gates once on candidate, relevant reruns for repairs as justified.
