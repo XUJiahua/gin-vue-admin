@@ -70,7 +70,7 @@ CLI 发出一个仅包含 import/注册的测试 harness，由独立 acceptance 
 
 ## 工单启用与授权
 
-工单模块安装在本 PR，默认关闭。先备份并执行全部追加迁移，再配置：
+工单模块已安装在 main，开发配置默认关闭。先备份并执行全部追加迁移，再配置：
 
 ```yaml
 starter:
@@ -111,8 +111,9 @@ STARTER_VERIFICATION_REPORT_DIR=/tmp/starter-reports bash scripts/verify-generat
 最后故意删除库存 owner scope 并重新计算 bundle 哈希，要求独立验收报告实际失败，不能只因哈希或文件冲突失败。
 这证明该缺陷能被当前矩阵检出，不意味着任意错误都一定能检出。
 PostgreSQL job 也执行同一个工单 28 项矩阵。generated job 保存三个 JSON 报告并运行工单浏览器 E2E；
-它与 backend/postgres/frontend/keycloak 一起进入 starter-gate。分支保护仍需仓库管理员独立配置。
+它与其他验证 job 一起进入 starter-gate。当前 main 已要求此检查，复制到新仓库时须独立配置分支保护。
 
 工单生成文件手工修改 **0**；模板之外的集成变更是静态 registry/config/startup、Vue 路由与登录守卫、
 离线 seed 命令、测试 fixture/验收/CI。精确范围以 PR diff 为准。本文不将这些集成改动计为自动生成成果。
-原前端 dependency audit 的 65 项历史告警未在本轮升级处理，legacy 管理域治理和生产交付仍在后续阶段。
+后续已完成 legacy 管理域治理、专用生产交付和依赖整改，见 [后续路线](roadmap.md)及
+[当前依赖说明](runtime-dependencies.md)。初始生成阶段的 65 项 npm 告警属于历史快照。

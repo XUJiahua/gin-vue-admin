@@ -1,6 +1,26 @@
 # 验收与后续路线
 
-第一阶段以可运行的 Starter 基础和参考业务模块为交付范围。完整企业底座仍有后续工作。
+P0–P5 及交接整改已集成 main，运行时验收基线为 `12779c4e`，
+[main CI 14/14 通过](https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47526107640)。
+main 已要求 `starter-gate`，原 15 个阶段 PR 均已合并。下一步优先检验具体业务开发能力。
+
+## 当前待办
+
+| 优先级 | 工作 | 完成条件与当前边界 |
+| --- | --- | --- |
+| 1 | 验证业务开发实验 | 由一个 subagent 设计合成场景，检验 Agent 完成超出模板 CRUD 的领域规则、权限、事务与交付；方案见 [验证实验](validation-experiment.md)。设计不计为执行结果或真实产品验收 |
+| 2 | 真实业务试点 | 明确使用者、核心流程与业务验收；完成业务实现和端到端验证。现有项目/工单/客户及升级样例仍为参考或合成数据 |
+| 3 | 最小 staging | 确定 starterd + PostgreSQL 的目标、域名/TLS、secret 引用和备份目的地，执行离线建库/授权并验证部署、撤权、注销、恢复与回退；尚无真实目标或执行结果 |
+| 4 | moderate 告警评估 | pnpm 迁移审计快照生产/完整树 moderate=3/4、high/critical=0；按真实依赖路径评估，发布前重跑；历史 npm 计数不能直接比较 |
+| 5 | 公共授权与审计边界 | Membership/AuditEvent 依附 projects，多模块校验重复；先明确 adapter/服务保证，再提取稳定公共契约，保持租户/owner 和事务回归 |
+| 6 | 上线运行保障 | 日志/指标接入、外部告警、入口限流、RPO/RTO 与容量/故障测试；目前仅有隔离 CI 证据，trace 只关联 ID、验证码计数为单实例内存 |
+
+高可用、对象存储、模块/字段细粒度权限和旧数据迁移按真实需求另立任务；当前无需为无人使用的项目提前铺开。
+本项目底座演进继续保留应用 base lock 与迁移兼容验证；不承担外部项目任意版本的兼容维护。
+当前交接入口为 [Issue #14](https://github.com/XUJiahua/gin-vue-admin-v2/issues/14)，
+初次审查保留在 [固定基线报告](handoff-review-2026-12-05.md)。
+
+## 已交付能力与验收
 
 | AC | 验收 | 自动证据 |
 | --- | --- | --- |
@@ -19,7 +39,7 @@
 MCP client 改用 httptest 协议服务；生成器的未初始化数据库示例改为隔离的来源生成测试；
 JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖外部服务来得到绿灯。
 
-| 后续阶段 | 内容 | 完成条件 |
+| 已交付阶段 | 内容 | 验收与剩余边界 |
 | --- | --- | --- |
 | P1 外部身份 | 已实现：Code/PKCE、显式绑定、多 issuer、加密会话及逐次 introspection | 见 oidc-task.md、oidc.md 与 keycloak CI job |
 | P2 生成闭环 | 已实现：独立 CLI、manifest、隔离输出、迁移/seed、工单与库存候选、故障注入 | 见 generator-task.md、generator.md 与 generated CI；工单生成源码手改 0 |
