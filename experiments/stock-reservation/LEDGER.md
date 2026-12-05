@@ -544,3 +544,17 @@
   actual rerun result pending, not counted pass yet. No source/test/criterion changes.
 - Local provisioning2/2 and customers4/4 pass; original generated executing.
   Fixedfoundation first app fullGo race started. Complete gate still pending.
+
+
+### Lead evidence review: attachments locale failure resolved by affected original-mode rerun
+
+- Lead directly inspected A/B script/log/JSON, original trace response headers, unchanged
+  affected-mode command record/log, and verified log hashes8020e95e... andec18159a....
+- Actual original GET200 correctly encodedContent-Disposition; sameChromium149 pureBlob
+  reproduces Unicode downgrade underoriginal/POSIX andC, succeeds onlyC.UTF-8. This is
+  independent of businessHTTP and establishes reversible environment cause.
+- Actual command STARTER_E2E_ATTACHMENTS=1 pnpm run test:e2e with onlyLANG/LC_ALL C.UTF-8
+  passed4/4 on finald11; no source/assertion change. Local failed full-entry record stays
+  FAIL; affected original mode now has actual pass usable in explicit composite coverage.
+- Lead accepts resolution of this specific local failure, not by CI override. Full verify
+  composite/generated/fixedfoundation evolution/clean still pending final evidence review.
