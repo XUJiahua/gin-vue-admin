@@ -8,7 +8,9 @@ import (
 	"os"
 	"time"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyseed"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/glebarez/sqlite"
@@ -19,7 +21,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
@@ -31,16 +33,20 @@ func run() error {
 	externalSubject := flags.String("external-subject", "", "OIDC sub, never email (bind/unbind)")
 	plan := flags.String("plan", "", "checked-in seed plan (seed only)")
 	ack := flags.Bool("ack-shared-policy", false, "acknowledge membership affects all Starter modules")
+	ackLegacy := flags.Bool("ack-legacy-metadata", false, "apply reviewed plugin metadata to an already initialized legacy schema, without role grants")
 	replace := flags.Bool("replace", false, "explicitly replace an existing binding with another local account")
 	if err := flags.Parse(os.Args[2:]); err != nil {
 		return err
 	}
 	command := os.Args[1]
-	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" {
+	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected arguments")
+	}
+	if command == "legacy-plugins" && !*ackLegacy {
+		return fmt.Errorf("legacy-plugins requires -ack-legacy-metadata")
 	}
 	dsn := os.Getenv("STARTER_DATABASE_DSN")
 	if dsn == "" {
@@ -85,6 +91,19 @@ func run() error {
 			return err
 		}
 		return seed(ctx, db, *plan, *ack, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
+	case "admin-grant", "admin-revoke", "legacy-plugins":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		if command == "legacy-plugins" {
+			result, err := legacyseed.Apply(ctx, db)
+			if err != nil {
+				return err
+			}
+			fmt.Printf("plugin metadata: APIs=%d menus=%d already-applied=%t\n", result.APIs, result.Menus, result.AlreadyApplied)
+			return nil
+		}
+		return adminaccess.Set(ctx, db, *subject, command == "admin-grant")
 	case "grant":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err

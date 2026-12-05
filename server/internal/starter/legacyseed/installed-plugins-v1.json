@@ -1,0 +1,515 @@
+{
+  "format": "starter-legacy-metadata/v1",
+  "version": "installed-plugins/v1",
+  "apis": [
+    {
+      "path": "/autoCode/getDB",
+      "description": "获取数据库列表",
+      "group": "代码生成器",
+      "method": "GET"
+    },
+    {
+      "path": "/autoCode/getTables",
+      "description": "获取数据表列表",
+      "group": "代码生成器",
+      "method": "GET"
+    },
+    {
+      "path": "/autoCode/getColumn",
+      "description": "获取字段列表",
+      "group": "代码生成器",
+      "method": "GET"
+    },
+    {
+      "path": "/autoCode/preview",
+      "description": "预览自动代码",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/createTemp",
+      "description": "生成自动代码",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcp",
+      "description": "生成 MCP 工具",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcpStatus",
+      "description": "获取 MCP 状态",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcpStart",
+      "description": "启动 MCP",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcpStop",
+      "description": "停止 MCP",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcpList",
+      "description": "获取 MCP 工具列表",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcpRoutes",
+      "description": "获取 MCP 路由",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/mcpTest",
+      "description": "测试 MCP 调用",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/pubPlug",
+      "description": "打包插件",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/installPlugin",
+      "description": "安装插件",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/removePlugin",
+      "description": "移除插件",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/getPluginList",
+      "description": "获取插件列表",
+      "group": "代码生成器",
+      "method": "GET"
+    },
+    {
+      "path": "/autoCode/saveAIWorkflowSession",
+      "description": "保存 AI 工作流会话",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/getAIWorkflowSessionList",
+      "description": "获取 AI 工作流列表",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/getAIWorkflowSessionDetail",
+      "description": "获取 AI 工作流详情",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/deleteAIWorkflowSession",
+      "description": "删除 AI 工作流会话",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/dumpAIWorkflowMarkdown",
+      "description": "导出 AI 工作流 Markdown",
+      "group": "代码生成器",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/getPackage",
+      "description": "获取自动化包列表",
+      "group": "模板配置",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/delPackage",
+      "description": "删除自动化包",
+      "group": "模板配置",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/createPackage",
+      "description": "创建自动化包",
+      "group": "模板配置",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/getTemplates",
+      "description": "获取模板列表",
+      "group": "模板配置",
+      "method": "GET"
+    },
+    {
+      "path": "/autoCode/getMeta",
+      "description": "获取自动代码历史元数据",
+      "group": "代码生成器历史",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/rollback",
+      "description": "回滚自动代码历史",
+      "group": "代码生成器历史",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/delSysHistory",
+      "description": "删除自动代码历史",
+      "group": "代码生成器历史",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/getSysHistory",
+      "description": "获取自动代码历史列表",
+      "group": "代码生成器历史",
+      "method": "POST"
+    },
+    {
+      "path": "/autoCode/addFunc",
+      "description": "追加自动代码方法",
+      "group": "代码生成器历史",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getTools",
+      "description": "获取 AI 工具列表",
+      "group": "skills",
+      "method": "GET"
+    },
+    {
+      "path": "/skills/getSkillList",
+      "description": "获取技能列表",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getSkillDetail",
+      "description": "获取技能详情",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/saveSkill",
+      "description": "保存技能",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/deleteSkill",
+      "description": "删除技能",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/createScript",
+      "description": "创建脚本",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getScript",
+      "description": "获取脚本",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/saveScript",
+      "description": "保存脚本",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/createResource",
+      "description": "创建资源",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getResource",
+      "description": "获取资源",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/saveResource",
+      "description": "保存资源",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/createReference",
+      "description": "创建参考资料",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getReference",
+      "description": "获取参考资料",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/saveReference",
+      "description": "保存参考资料",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/createTemplate",
+      "description": "创建模板",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getTemplate",
+      "description": "获取模板",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/saveTemplate",
+      "description": "保存模板",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/getGlobalConstraint",
+      "description": "获取全局约束",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/saveGlobalConstraint",
+      "description": "保存全局约束",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/packageSkill",
+      "description": "打包技能",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/skills/downloadOnlineSkill",
+      "description": "下载在线技能",
+      "group": "skills",
+      "method": "POST"
+    },
+    {
+      "path": "/info/createInfo",
+      "description": "新建公告",
+      "group": "公告",
+      "method": "POST"
+    },
+    {
+      "path": "/info/deleteInfo",
+      "description": "删除公告",
+      "group": "公告",
+      "method": "DELETE"
+    },
+    {
+      "path": "/info/deleteInfoByIds",
+      "description": "批量删除公告",
+      "group": "公告",
+      "method": "DELETE"
+    },
+    {
+      "path": "/info/updateInfo",
+      "description": "更新公告",
+      "group": "公告",
+      "method": "PUT"
+    },
+    {
+      "path": "/info/findInfo",
+      "description": "根据ID获取公告",
+      "group": "公告",
+      "method": "GET"
+    },
+    {
+      "path": "/info/getInfoList",
+      "description": "获取公告列表",
+      "group": "公告",
+      "method": "GET"
+    }
+  ],
+  "menus": [
+    {
+      "path": "programmingAssistant",
+      "name": "AutoRoot",
+      "component": "view/routerHolder.vue",
+      "title": "编程辅助",
+      "icon": "cpu",
+      "sort": 91,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": ""
+    },
+    {
+      "path": "autoCode",
+      "name": "AutoCode",
+      "component": "plugin/auto/view/autoCode/index.vue",
+      "title": "自动代码",
+      "icon": "magic-stick",
+      "sort": 1,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "autoPkg",
+      "name": "AutoPkg",
+      "component": "plugin/auto/view/autoPkg/autoPkg.vue",
+      "title": "自动化包",
+      "icon": "files",
+      "sort": 2,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "formCreate",
+      "name": "formCreate",
+      "component": "view/systemTools/formCreate/index.vue",
+      "title": "表单生成器",
+      "icon": "magic-stick",
+      "sort": 3,
+      "hidden": false,
+      "keepAlive": true,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "aiWorkflow",
+      "name": "AIWorkflow",
+      "component": "plugin/auto/view/aiWorkflow/index.vue",
+      "title": "AI 工作流",
+      "icon": "memo",
+      "sort": 4,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "autoCodeEdit/:id",
+      "name": "autoCodeEdit",
+      "component": "view/systemTools/autoCode/index.vue",
+      "title": "自动化代码-${id}",
+      "icon": "magic-stick",
+      "sort": 0,
+      "hidden": true,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "exportTemplate",
+      "name": "exportTemplate",
+      "component": "view/systemTools/exportTemplate/exportTemplate.vue",
+      "title": "导出模板",
+      "icon": "reading",
+      "sort": 5,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "mcp",
+      "name": "MCP",
+      "component": "plugin/auto/view/autoCode/mcp.vue",
+      "title": "MCP 工具",
+      "icon": "monitor",
+      "sort": 6,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "mcpTest",
+      "name": "MCPTest",
+      "component": "plugin/auto/view/autoCode/mcpTest.vue",
+      "title": "MCP 测试",
+      "icon": "connection",
+      "sort": 5,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "installPlugin",
+      "name": "AutoInstallPlugin",
+      "component": "plugin/auto/view/installPlugin/index.vue",
+      "title": "插件安装",
+      "icon": "upload-filled",
+      "sort": 6,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "pubPlug",
+      "name": "PubPlug",
+      "component": "plugin/auto/view/pubPlug/pubPlug.vue",
+      "title": "插件打包",
+      "icon": "box",
+      "sort": 7,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "skills",
+      "name": "Skills",
+      "component": "plugin/auto/view/skills/index.vue",
+      "title": "技能管理",
+      "icon": "edit-pen",
+      "sort": 8,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "picture",
+      "name": "picture",
+      "component": "view/systemTools/autoCode/picture.vue",
+      "title": "AI页面绘制",
+      "icon": "picture-filled",
+      "sort": 10,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "autoCodeAdmin",
+      "name": "AutoCodeAdmin",
+      "component": "plugin/auto/view/autoCodeAdmin/index.vue",
+      "title": "自动代码管理",
+      "icon": "setting",
+      "sort": 9,
+      "hidden": true,
+      "keepAlive": false,
+      "parentName": "AutoRoot"
+    },
+    {
+      "path": "anInfo",
+      "name": "anInfo",
+      "component": "plugin/announcement/view/info.vue",
+      "title": "公告管理",
+      "icon": "box",
+      "sort": 5,
+      "hidden": false,
+      "keepAlive": false,
+      "parentName": "plugin"
+    }
+  ]
+}

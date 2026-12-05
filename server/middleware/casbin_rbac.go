@@ -12,6 +12,10 @@ import (
 // CasbinHandler 拦截器
 func CasbinHandler() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if c.GetBool(starterAdminVerified) {
+			c.Next()
+			return
+		}
 		waitUse, _ := utils.GetClaims(c)
 		//获取请求的PATH
 		path := c.Request.URL.Path

@@ -6,6 +6,9 @@ import (
 )
 
 func InstallPlugin(PrivateGroup *gin.RouterGroup, PublicRouter *gin.RouterGroup, engine *gin.Engine) {
+	if !global.GVA_CONFIG.Starter.LegacyAdmin {
+		return
+	}
 	notifier := GetDBReadyNotifier()
 
 	// 保存插件初始化参数

@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"fmt"
 	"sync"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 	gormadapter "github.com/casbin/gorm-adapter/v3"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 var (
@@ -19,7 +21,7 @@ var (
 // GetCasbin 获取casbin实例
 func GetCasbin() *casbin.SyncedCachedEnforcer {
 	once.Do(func() {
-		a, err := gormadapter.NewAdapterByDB(global.GVA_DB)
+		a, err := newCasbinAdapter(global.GVA_DB)
 		if err != nil {
 			zap.L().Error("适配数据库失败请检查 casbin 配置和数据表", zap.Error(err))
 			return
@@ -58,4 +60,16 @@ func GetCasbin() *casbin.SyncedCachedEnforcer {
 		syncedCachedEnforcer = enforcer
 	})
 	return syncedCachedEnforcer
+}
+
+// The legacy policy editor may persist policies, but must never create schema
+// inside an HTTP request. Clone before setting adapter context to avoid mutating
+// the shared database handle used by concurrent business requests.
+func newCasbinAdapter(db *gorm.DB) (*gormadapter.Adapter, error) {
+	if db == nil {
+		return nil, fmt.Errorf("Casbin database unavailable")
+	}
+	isolated := db.Session(&gorm.Session{NewDB: true})
+	gormadapter.TurnOffAutoMigrate(isolated)
+	return gormadapter.NewAdapterByDB(isolated)
 }

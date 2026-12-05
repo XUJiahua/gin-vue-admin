@@ -2,8 +2,9 @@
 # Development tools remain opt-in and require JWT + Casbin even in development.
 starter:
     environment: development
+    legacy-admin: false
     development-tools: false
-    bootstrap: true
+    bootstrap: false
     projects: false
     modules: []
 

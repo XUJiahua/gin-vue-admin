@@ -1,8 +1,8 @@
 # OIDC / Keycloak
 
 本阶段把企业登录接入 Starter 业务域，复用 GVA 本地账号和已存在的租户授权。
-legacy 管理域仍使用原 GVA JWT/Casbin；不会把外部角色、ID token 或 access token 直接当作
-管理接口凭据。密码登录保留作渐进迁移/恢复入口，部署方需要限制谁拥有本地密码。
+legacy 管理域默认关闭，显式开启后要求 GVA header JWT、独立平台授权与实时角色/Casbin；
+不会把外部角色、ID token 或 access token 直接当作管理接口凭据。见 [管理域隔离](admin-boundary.md)。密码登录保留作渐进迁移/恢复入口，部署方需要限制谁拥有本地密码。
 
 ## 身份与权限
 

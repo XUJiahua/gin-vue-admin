@@ -7,6 +7,7 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
+	LegacyAdmin      bool        `mapstructure:"legacy-admin" json:"legacy-admin" yaml:"legacy-admin"`
 	Modules          []string    `mapstructure:"modules" json:"modules" yaml:"modules"`
 	OIDC             StarterOIDC `mapstructure:"oidc" json:"oidc" yaml:"oidc"`
 	Environment      string      `mapstructure:"environment" json:"environment" yaml:"environment"`
@@ -37,8 +38,8 @@ func (s Server) ValidateStarter() error {
 			return fmt.Errorf("production requires system.disable-auto-migrate: true")
 		}
 	}
-	if s.Starter.Projects && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
-		return fmt.Errorf("starter projects currently support pgsql and sqlite only")
+	if (s.Starter.Projects || s.Starter.LegacyAdmin) && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
+		return fmt.Errorf("Starter business and platform schema support pgsql and sqlite only")
 	}
 	if len(s.Starter.Modules) > 0 && !s.Starter.Projects {
 		return fmt.Errorf("starter.modules requires starter.projects for shared membership discovery")
@@ -49,6 +50,9 @@ func (s Server) ValidateStarter() error {
 			return fmt.Errorf("unknown or duplicate starter module: %s", name)
 		}
 		seen[name] = true
+	}
+	if (s.Starter.DevelopmentTools || s.Starter.Bootstrap) && !s.Starter.LegacyAdmin {
+		return fmt.Errorf("development-tools/bootstrap require explicit starter.legacy-admin: true")
 	}
 	return s.validateOIDC()
 }

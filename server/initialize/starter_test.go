@@ -39,7 +39,7 @@ func TestFormerlyPublicToolsRequireAuthentication(t *testing.T) {
 	oldConfig, oldDB, oldLog := global.GVA_CONFIG, global.GVA_DB, global.GVA_LOG
 	t.Cleanup(func() { global.GVA_CONFIG = oldConfig; global.GVA_DB = oldDB; global.GVA_LOG = oldLog })
 	gin.SetMode(gin.TestMode)
-	global.GVA_CONFIG = config.Server{Starter: config.Starter{Environment: "development", DevelopmentTools: true}, Local: config.Local{StorePath: "uploads"}}
+	global.GVA_CONFIG = config.Server{Starter: config.Starter{Environment: "development", DevelopmentTools: true, LegacyAdmin: true}, Local: config.Local{StorePath: "uploads"}}
 	global.GVA_DB = nil
 	global.GVA_LOG = zap.NewNop()
 	engine := Routers()

@@ -35,12 +35,16 @@ SQLite 使用单独 migrator 进程。ledger 记录文件名、SHA-256、时间�
 应用只检查 schema ledger；不会自动迁移。Check 不是全库 DDL 漂移检测。
 本阶段支持 PostgreSQL 和 SQLite；不声称支持其余上游数据库方言。
 
-上游 AutoMigrate 禁止开关同时约束已安装的 auto/announcement 插件。插件的 API/menu seed
-仍遵循上游启动行为，尚未全部改为离线 migration。严格只读启动和最小 DB 权限还需下一阶段
-迁移这些 legacy seed。新 Starter 表由独立迁移独立管理。
+已安装 auto/announcement 插件不再于 Register 中执行 DDL 或 API/menu/dictionary seed。
+插件 metadata 使用显式、事务化的离线计划补齐，旧 Casbin adapter 同样禁止自动建表。
+legacy core schema 全量版本化仍需下一阶段；见 [管理域隔离](admin-boundary.md)。
+
+legacy-admin 默认关闭。显式开启时，每个旧路由（含原 public 与静态附件）都需 header JWT、
+实时账号与独立平台管理员授权、数据库当前角色和当前 Casbin 策略；没有租户/管理员角色隐式提升。
+平台权限和 tenant membership 不相互授予，外部业务 Cookie 不能作为管理凭据。
 
 生产 profile 在省略时默认生效，拒绝 development-tools/bootstrap、短 JWT key 和自动迁移。
 仓库 config.yaml/config.docker.yaml 明确标为本地 development，不能直接用于生产。
 配置变更需进程重启，不再热修改全局配置。生产不注册远程配置读取/写入/重载接口。
-生产入口隔离不等于整个上游系统已完成安全审计：旧公开上传/业务接口、静态附件、管理导出、
-Casbin 角色分配等必须独立评估后才能向租户开放。
+管理门禁隔离不等于整个上游系统完成安全审计：legacy 导出/URL 导入、Casbin 角色分配等
+仍属于高信任平台管理能力，不得作为租户业务功能开放。

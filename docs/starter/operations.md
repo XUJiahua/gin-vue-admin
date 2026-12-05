@@ -1,8 +1,10 @@
 # 启动与操作
 
 工具链：Go 1.26.10、Node 24、npm 11。从仓库根目录执行文中的命令。
-先依照上游安装步骤在本地初始化 GVA 登录数据库。默认配置明确选择 development，
-bootstrap 只用于本地初始化；development-tools 默认 false。需要生成器时显式设为 true，
+先选择 pgsql/sqlite 连接并依照上游安装步骤在隔离环境初始化 GVA 登录数据库。
+管理域和插件离线 seed 的切换步骤见 [管理域隔离](admin-boundary.md)。默认配置明确选择 development，
+legacy-admin/bootstrap/development-tools 均默认 false。上游初始化仅在隔离的 development 配置
+中显式开启 legacy-admin 与 bootstrap；初始化后离线迁移并授予选定的平台管理员。需要生成器时显式设为 true，
 重启后按 JWT + Casbin 授权使用。原先公开的生成初始化调用现在也需要权限策略。
 
 ## 启用业务参考模块
@@ -52,6 +54,7 @@ go build -o /tmp/starterctl ./cmd/starterctl
 ```yaml
 starter:
   environment: production
+  legacy-admin: false
   development-tools: false
   bootstrap: false
   projects: true
@@ -98,6 +101,6 @@ go test -race -count=1 ./internal/starter/... ./middleware
 
 生成新模块与启用工单见 [Git-first 生成与验收](generator.md)。
 
-CI 必须同时通过 backend / postgres / frontend / keycloak / generated，汇总检查名称为 `starter-gate`。
+CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

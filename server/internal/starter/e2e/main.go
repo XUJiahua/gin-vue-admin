@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"log"
 	"net/http"
 	"os"
@@ -13,14 +14,14 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/flipped-aurora/gin-vue-admin/server/initialize"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
-	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
-	"github.com/flipped-aurora/gin-vue-admin/server/router"
 	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
@@ -47,15 +48,28 @@ func main() {
 	global.GVA_CONFIG.JWT = config.JWT{SigningKey: "browser-fixture-test-only-key-32-bytes", Issuer: "fixture", ExpiresTime: "1h", BufferTime: "0s"}
 	global.GVA_CONFIG.Captcha = config.Captcha{OpenCaptcha: 99999, OpenCaptchaTimeOut: 60, KeyLong: 6, ImgWidth: 240, ImgHeight: 80}
 	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
-	must(db.AutoMigrate(&system.SysUser{}, &system.SysBaseMenu{}, &system.SysLoginLog{}))
+	must(db.AutoMigrate(&system.SysUser{}, &system.SysBaseMenu{}, &system.SysLoginLog{}, &system.SysParams{}))
+	must(db.Exec("CREATE TABLE casbin_rule (id INTEGER PRIMARY KEY,ptype TEXT,v0 TEXT,v1 TEXT,v2 TEXT)").Error)
+	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
+	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
+	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", Projects: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	global.GVA_CONFIG.System.DbType = "sqlite"
+	global.GVA_CONFIG.System.DisableAutoMigrate = true
+	global.GVA_CONFIG.Local.StorePath = filepath.Join(root, "files")
+	must(os.Mkdir(global.GVA_CONFIG.Local.StorePath, 0700))
+	must(os.WriteFile(filepath.Join(global.GVA_CONFIG.Local.StorePath, "private.html"), []byte("fixture-private"), 0600))
 	must(migrate.Apply(context.Background(), db))
 	service := projects.New(db)
 	orders := workorders.New(db)
 	var aliceUUID string
-	for _, name := range []string{"alice", "bob", "reader"} {
-		user := system.SysUser{UUID: uuid.New(), Username: name, Password: utils.BcryptHash("starter-e2e-password"), Enable: 1}
+	for _, name := range []string{"alice", "bob", "reader", "operator"} {
+		user := system.SysUser{UUID: uuid.New(), Username: name, Password: utils.BcryptHash("starter-e2e-password"), Enable: 1, AuthorityId: 888}
 		must(db.Create(&user).Error)
 		p := identity.GVA(user.UUID.String())
+		if name == "operator" {
+			must(adminaccess.Set(context.Background(), db, p.Subject, true))
+			continue
+		}
 		read, write := "own", "own"
 		if name == "reader" {
 			read = "tenant"
@@ -81,23 +95,14 @@ func main() {
 			must(err)
 		}
 	}
-	opts := externalauth.Options{DB: db, PublicBaseURL: "http://127.0.0.1:18080/api", EncryptionKey: []byte("0123456789abcdef0123456789abcdef")}
 	if issuer := os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER"); issuer != "" {
-		opts.Providers = []externalauth.ProviderConfig{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecret: "starter-e2e-client-secret"}}
+		must(os.Setenv("STARTER_E2E_OIDC_KEY", base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))))
+		must(os.Setenv("STARTER_E2E_OIDC_SECRET", "starter-e2e-client-secret"))
+		global.GVA_CONFIG.Starter.OIDC = config.StarterOIDC{PublicBaseURL: "http://127.0.0.1:18080/api", SessionKeyEnv: "STARTER_E2E_OIDC_KEY", Providers: []config.StarterOIDCProvider{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecretEnv: "STARTER_E2E_OIDC_SECRET"}}}
 		must(externalauth.Bind(context.Background(), db, issuer, "00000000-0000-0000-0000-000000000001", "gva:"+aliceUUID, false))
 	}
-	auth, err := externalauth.New(context.Background(), opts)
-	must(err)
+	must(global.GVA_CONFIG.ValidateStarter())
 	gin.SetMode(gin.TestMode)
-	engine := gin.New()
-	engine.Use(gin.Recovery())
-	router.RouterGroupApp.System.InitBaseRouter(engine.Group(""))
-	router.RouterGroupApp.System.InitInitRouter(engine.Group(""))
-	auth.Register(engine.Group("/starter/auth"))
-	group := engine.Group("/starter")
-	group.Use(middleware.StarterAuthentication(auth)...)
-	projects.Register(group, service)
-	workorders.Register(group, orders)
-	engine.GET("/health", func(c *gin.Context) { c.String(200, "ok") })
+	engine := initialize.Routers()
 	log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))
 }

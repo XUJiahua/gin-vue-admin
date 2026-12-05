@@ -1,7 +1,6 @@
 package auto
 
 import (
-	"context"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/plugin/auto/initialize"
@@ -17,14 +16,10 @@ func init() {
 	interfaces.Register(Plugin)
 }
 
+// Register only mounts routes; schema and metadata are provisioned offline.
 func (p *plugin) Register(engine *gin.Engine) {
 	if !global.GVA_CONFIG.Starter.ToolsEnabled() {
 		return
 	}
-	ctx := context.Background()
-	initialize.Api(ctx)
-	initialize.Menu(ctx)
-	initialize.Dictionary(ctx)
-	initialize.Gorm(ctx)
 	initialize.Router(engine)
 }

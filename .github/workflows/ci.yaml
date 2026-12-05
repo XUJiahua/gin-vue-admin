@@ -47,7 +47,7 @@ jobs:
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
-      - run: go test -race -count=1 ./internal/starter/... ./middleware
+      - run: go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/starterctl ./utils
         working-directory: server
 
   frontend:
@@ -156,9 +156,36 @@ jobs:
             ${{ runner.temp }}/starter-verification
             web/test-results
 
+  admin-boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run test:e2e
+        working-directory: web
+        env:
+          STARTER_E2E_ADMIN_BOUNDARY: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: admin-boundary-browser-results
+          path: web/test-results
+
   starter-gate:
     if: always()
-    needs: [backend, postgres, frontend, keycloak, generated]
+    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary]
     runs-on: ubuntu-latest
     steps:
       - name: Require all verification jobs
@@ -168,4 +195,5 @@ jobs:
           FRONTEND: ${{ needs.frontend.result }}
           KEYCLOAK: ${{ needs.keycloak.result }}
           GENERATED: ${{ needs.generated.result }}
-        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success
+          ADMIN_BOUNDARY: ${{ needs.admin-boundary.result }}
+        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success

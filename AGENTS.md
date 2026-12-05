@@ -12,7 +12,8 @@ Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framew
 - Generate only in that worktree, with a disposable development database. Commit generated
   sources, migration files and explicit seed commands. Never point development tooling at production.
 - Use `server/internal/starter/projects` and `web/src/view/starter` as the business example.
-  The upstream generator templates are still legacy and do not automatically supply these safeguards.
+  The offline startergen templates and fixed verifier implement the Starter contract;
+  upstream templates remain legacy and do not automatically supply these safeguards.
 - Run `bash scripts/verify.sh` (Go 1.26.10+, Node 24, npm, Playwright Chromium installed).
   Run PostgreSQL tests via `STARTER_TEST_POSTGRES_DSN` as described in operations.md.
 - Report commit SHA, commands/results, CI links, uncovered criteria and risks. A green
@@ -39,6 +40,9 @@ Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framew
 Check success, unauthenticated access, foreign tenant IDs, same-tenant foreign owners,
 read-only writes, revocation, forged owner/tenant inputs, stale versions and audit rollback.
 Keep verification fixtures disposable and local. No external credentials are needed by CI.
+For legacy routes/plugins, read docs/starter/admin-boundary.md: register the engine-wide
+boundary before all routes, keep public/business exceptions explicit, never seed in Register,
+and verify live platform grants + current DB role + Casbin independently of tenant membership.
 For identity changes, also read docs/starter/oidc.md and run the disposable Keycloak job.
 Never automatically bind on email/username, trust external roles, accept direct external tokens
 on business APIs, skip introspection, or fall back to GVA when an external cookie is invalid.
