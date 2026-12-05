@@ -15,6 +15,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacytools"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
@@ -121,6 +122,11 @@ func TestStarterEveryLegacyRouteNeedsIndependentPlatformGrant(t *testing.T) {
 	// A real tenant-wide membership plus unrestricted legacy role policies is still insufficient.
 	mustAdmin(t, f.db.Exec("INSERT INTO starter_memberships (tenant_id,subject,read_scope,write_scope) VALUES ('alpha',?,'tenant','tenant')", f.subject).Error)
 	for _, tc := range legacyCanaries {
+		if legacytools.Contains(strings.SplitN(tc.path, "?", 2)[0]) {
+			adminCall(t, engine, tc.method, tc.path, f.token, 404)
+			adminCall(t, engine, tc.method, tc.path, "", 404)
+			continue
+		}
 		adminCall(t, engine, tc.method, tc.path, f.token, 403)
 		adminCall(t, engine, tc.method, tc.path, "", 401)
 	}

@@ -2,6 +2,7 @@ package system
 
 import (
 	"github.com/flipped-aurora/gin-vue-admin/server/api/v1"
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -9,6 +10,10 @@ import (
 type ApiTokenRouter struct{}
 
 func (s *ApiTokenRouter) InitApiTokenRouter(Router *gin.RouterGroup) {
+	if !global.GVA_CONFIG.Starter.LegacyToolsEnabled() {
+		return
+	}
+
 	apiTokenRouter := Router.Group("sysApiToken").Use(middleware.OperationRecord())
 	apiTokenApi := v1.ApiGroupApp.SystemApiGroup.ApiTokenApi
 	{

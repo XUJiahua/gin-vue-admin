@@ -28,7 +28,8 @@ JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖�
 | P3-B2a 业务附件 | 已实现：私有附件 API/UI、同库内容/metadata/审计、显式计划导入旧本地附件 | 见 attachments-task.md、attachments.md 与 attachments / keycloak / postgres CI |
 | P3-B2b1 legacy schema | 已实现：33表PG/SQLite SQL基线、离线预检/创建/显式接管、只读启动检查 | 见 legacy-schema-task.md、legacy-schema.md 与 backend/postgres/六组浏览器CI |
 | P3-B2b2a 业务账号配置 | 已实现：显式计划/审阅SHA、本地密码或external-only、无默认grant、首次登录/独立授权闭环 | 见 account-provision-task.md、account-provision.md、provisioning与Keycloak/PG CI |
-| P3-B2b2b 其余数据与裁剪 | 其余已有业务显式tenant backfill、高风险legacy功能裁剪 | 逐模块数据/权限验收、显式离线配置与迁移重放 |
+| P3-B2b2b legacy数据工具 | 已实现：六个高风险namespace生产不注册，Engine防漏；仅显式开发工具域可用 | 见 legacy-tool-trim-task.md、legacy-tool-trim.md 与 PG/admin-boundary CI |
+| P3-B2c 客户数据迁移 | 现有客户显式tenant/owner映射、新租户CRUD与重放 | 逐模块数据/权限验收、显式离线配置与迁移重放 |
 | P4 生产交付 | 独立 DB roles、部署/备份恢复、readiness、request ID/metrics/trace、审计检索 | staging E2E、备份恢复演练、发布回退、负载与故障测试 |
 | P5 Starter 演进 | 下游模块契约版本、上游升级策略、脚手架复制与升级验证 | 两个独立应用验证底座更新可传播，且业务代码改动可控 |
 

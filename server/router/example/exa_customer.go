@@ -1,6 +1,7 @@
 package example
 
 import (
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -8,6 +9,10 @@ import (
 type CustomerRouter struct{}
 
 func (e *CustomerRouter) InitCustomerRouter(Router *gin.RouterGroup) {
+	if !global.GVA_CONFIG.Starter.LegacyToolsEnabled() {
+		return
+	}
+
 	customerRouter := Router.Group("customer").Use(middleware.OperationRecord())
 	customerRouterWithoutRecord := Router.Group("customer")
 	{

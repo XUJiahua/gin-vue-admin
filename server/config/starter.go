@@ -19,9 +19,10 @@ type Starter struct {
 	Projects          bool        `mapstructure:"projects" json:"projects" yaml:"projects"`
 }
 
-func (s Starter) IsProduction() bool     { return s.Environment == "" || s.Environment == "production" }
-func (s Starter) ToolsEnabled() bool     { return s.Environment == "development" && s.DevelopmentTools }
-func (s Starter) BootstrapEnabled() bool { return s.Environment == "development" && s.Bootstrap }
+func (s Starter) IsProduction() bool       { return s.Environment == "" || s.Environment == "production" }
+func (s Starter) ToolsEnabled() bool       { return s.Environment == "development" && s.DevelopmentTools }
+func (s Starter) LegacyToolsEnabled() bool { return s.LegacyAdmin && s.ToolsEnabled() }
+func (s Starter) BootstrapEnabled() bool   { return s.Environment == "development" && s.Bootstrap }
 
 func (s Server) ValidateStarter() error {
 	if s.Starter.Environment != "" && s.Starter.Environment != "development" && s.Starter.Environment != "production" {

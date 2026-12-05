@@ -1,12 +1,17 @@
 package example
 
 import (
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/gin-gonic/gin"
 )
 
 type AttachmentCategoryRouter struct{}
 
 func (r *AttachmentCategoryRouter) InitAttachmentCategoryRouterRouter(Router *gin.RouterGroup) {
+	if !global.GVA_CONFIG.Starter.LegacyToolsEnabled() {
+		return
+	}
+
 	router := Router.Group("attachmentCategory")
 	{
 		router.GET("getCategoryList", attachmentCategoryApi.GetCategoryList) // 分类列表

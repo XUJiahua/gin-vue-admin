@@ -21,7 +21,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | Git-first | worktree → 生成/编辑 → migration/seed → verifier → PR → CI → review；见 AGENTS.md |
 | 业务附件 | 默认关闭；小文件同库事务、tenant/owner隔离、强制下载；离线显式归属导入，见 attachments.md |
 | 成员管理 | 默认关闭；离线委派逐租户 manager；静态 UI/API、共享策略确认、版本与事务审计 |
-| 现有管理模块 | 默认关闭；显式开启后需 header JWT + 实时平台授权/角色/Casbin；仍不是多租户模块 |
+| 现有管理模块 | 默认关闭；危险数据工具仅显式development/tools/legacy-admin可用；显式开启后需 header JWT + 实时平台授权/角色/Casbin；仍不是多租户模块 |
 | OIDC / Keycloak | 服务端授权码 + PKCE、显式绑定、加密短会话、逐次 introspection；仅 Starter 业务域 |
 | Starter 生成器 | 离线 manifest → Go/Vue/SQL/seed；工单 0 手改重放，独立固定 28 项验收；见 generator.md |
 
@@ -34,6 +34,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 - [OIDC / Keycloak 配置与会话策略](oidc.md)
 - [Git-first 生成、验收与工单启用](generator.md)
 - [管理域门禁与离线插件 seed](admin-boundary.md)
+- [生产legacy数据工具裁剪](legacy-tool-trim.md)
 - [租户成员管理](members.md)
 - [业务附件与 legacy 显式导入](attachments.md)
 - [legacy SQL 基线与显式接管](legacy-schema.md)

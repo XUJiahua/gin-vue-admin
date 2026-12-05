@@ -1,5 +1,7 @@
 # 管理域隔离与离线插件初始化（P3-A）
 
+生产legacy数据工具已进一步裁剪，见[legacy-tool-trim.md](legacy-tool-trim.md)。
+
 后续能力：成员管理见[members.md](members.md)，私有业务附件见[attachments.md](attachments.md)，
 完整legacy SQL基线/已有库显式接管见[legacy-schema.md](legacy-schema.md)。下文的待办描述为P3-A当时范围。
 

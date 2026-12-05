@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacytools"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -60,6 +61,10 @@ func StarterBoundary(db *gorm.DB, cfg config.Server) []gin.HandlerFunc {
 	}
 	result := []gin.HandlerFunc{func(c *gin.Context) {
 		if c.FullPath() == "" {
+			c.AbortWithStatus(http.StatusNotFound)
+			return
+		}
+		if !cfg.Starter.LegacyToolsEnabled() && legacytools.Contains(strings.TrimPrefix(c.FullPath(), prefix)) {
 			c.AbortWithStatus(http.StatusNotFound)
 			return
 		}

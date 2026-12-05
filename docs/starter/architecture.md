@@ -49,5 +49,5 @@ legacy-admin 默认关闭。显式开启时，每个旧路由（含原 public �
 成员授权管理另用逐租户的独立 manager 能力，不由 membership scope、GVA role 或 platform grant 推断。
 成员 UI/API 使用现有业务认证域，版本化条件写入与 actor 审计同事务，撤权保留版本记录；见 [成员管理](members.md)。
 
-管理门禁隔离不等于整个上游系统完成安全审计：legacy 导出/URL 导入、Casbin 角色分配等
-仍属于高信任平台管理能力，不得作为租户业务功能开放。
+SQL/Excel导出导入、URL/分片旧文件、版本数据、旧API Token及未租户化客户路由只在显式development/tools/legacy-admin下注册；
+Engine同样拒绝生产中的漏注册。Casbin角色分配等保留管理功能仍是高信任能力，不得作为租户业务功能开放。
