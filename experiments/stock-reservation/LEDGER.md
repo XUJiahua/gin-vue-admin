@@ -496,3 +496,10 @@
   results may be explicitly mapped, never invented. Foundation npmci continues.
 - Applicable aggregation reported7/10 genuine satisfied; verify/evolution/clean still
   pending/oldfail. No R11 final acceptance or R12 result claimed.
+
+
+- Gate Worker follow-up: retry1 continued without interruption, backend completed then
+  frontend build; external cache cleanup only archives provenZ/absent experiment Vite
+  dev locks to allow sequential modes, no per-mode backend restarts or script/test edits.
+  Fixed-foundation npmci continues successful downloads; final CI/generated/dependency
+  artifacts fully retained. Await completion notification, no additional action required.
