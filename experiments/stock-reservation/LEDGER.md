@@ -110,3 +110,25 @@
   in original SHA; preparation may add coverage before freeze, must never drop old cases.
 - Preparation correction round 1; business first candidate absent, business repairs 0/2.
 - Next: review corrected preparation SHA and independent rereview; no human decision needed.
+
+
+### P01 corrected preparation submitted / P02 rereview running
+
+- Corrected oracle SHA `c79e8da7b4ad7926365daafe5669fa5674d94f83`, clean oracle worktree.
+- Lead verified all 45 SHA256SUMS entries; self hash
+  `7d811debe4b573213558f6f811e38eaa191a52be2874a45942ea5b0bf1a5ac98`;
+  cases.json hash `091c4b897aba409cbcec9960f4b461c606d01a119b8271fb5fb810a8311a19de`.
+- Original 77 IDs retained; 3 pre-freeze R04 matrix/body-limit cases added: 80 total,
+  R01–R11 counts 2/9/7/23/5/3/10/10/3/4/4. R12 unchanged reuse case.
+- Lead read REVIEW-RESPONSE-01, shared schema/transition checker, revised allowlist,
+  Dockerfile, nested preflight and gate runner. Validator selfcheck and diff check run.
+- Worker reports actual scoped preflights: gate image build, 8-goroutine race smoke,
+  nested PG16 SQL, exact-ACL rejection probes, strict validator fault injection,
+  trace deadline/save-path probe and baseline login checks. These are preparation
+  checks, not domain acceptance/full gate/CI success.
+- Original independent Reviewer b3c101af resumed read-only for c79e8da7, checking
+  closure of all ten findings and regressions; notifyOnFinish=true, no polling.
+- Still NOT_RUN: 80 business cases, R12, candidate-domain grants replay, full original
+  gates/Python tests/foundation evolution/Keycloak. Business implementation absent.
+- State remains UNFROZEN; business repair count 0/2; no user decision required.
+- Next: receive rereview; freeze only on acceptable complete contract/assertions/evidence.
