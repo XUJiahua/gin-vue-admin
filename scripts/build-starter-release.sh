@@ -6,6 +6,8 @@ revision=$(git rev-parse HEAD)
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git show -s --format=%ct HEAD)}
 export GOOS=linux GOARCH=amd64 CGO_ENABLED=0
 out=${STARTER_RELEASE_DIR:-$PWD/starter-release}
+# Both Go builds run from server/, so anchor relative output paths first.
+case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 mkdir -p "$out"
 (cd web && VITE_STARTER_ENTRY=1 pnpm run build)
 python3 - <<'PY'

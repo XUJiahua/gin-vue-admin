@@ -11,7 +11,7 @@ PLUGIN              ?= email
 
 build:
 	cd web && corepack pnpm install --frozen-lockfile
-	STARTER_RELEASE_DIR="$(abspath $(STARTER_RELEASE_DIR))" bash scripts/build-starter-release.sh
+	STARTER_RELEASE_DIR="$(STARTER_RELEASE_DIR)" bash scripts/build-starter-release.sh
 
 # Development-only frontend compilation. Production always embeds dist in starterd.
 build-web-local:
@@ -20,7 +20,7 @@ build-web-local:
 build-local: build
 
 build-image-starter: build
-	docker build -t ${IMAGE_NAME}:${TAGS_OPT} "$(abspath $(STARTER_RELEASE_DIR))"
+	docker build -t ${IMAGE_NAME}:${TAGS_OPT} "$(STARTER_RELEASE_DIR)"
 
 image: build-image-starter
 images: build-image-starter
