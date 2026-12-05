@@ -35,3 +35,6 @@ JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖�
 
 后续任务同样走 worktree/PR/CI/review。不要将上游生成器有 MCP 接口等同于生产 Agent
 有受控执行能力；也不要将新业务模块的权限保证外推为所有 legacy 路由的保证。
+
+收尾依赖整改：Axios兼容升级、未使用npm/Vue CLI工具链移除；经用户授权退役旧在线表单设计/动态Vue预览，
+保留离线生成/验收与业务模块。dependencies job要求生产high/critical=0、无例外，完整audit持续输出；见runtime-dependencies.md。

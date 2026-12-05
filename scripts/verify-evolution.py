@@ -69,8 +69,10 @@ def application(tmp, reports, generator, verifier, setup, config):
     name, module = setup['name'], setup['module']
     repo = tmp / name
     app.create(ROOT, config['baseCommit'], name, repo)
-    deps = ROOT / 'web/node_modules'
-    (repo / 'web/node_modules').symlink_to(deps, target_is_directory=True)
+    # Each application installs its own pinned dependencies; foundation dependency
+    # upgrades must not silently replace an older application's dependency tree.
+    run(['npm','ci'],cwd=repo / 'web')
+    dependency_lock=hashlib.sha256((repo / 'web/package-lock.json').read_bytes()).hexdigest()
     manifest = json.loads((ROOT / ('contracts/examples/inventory.json' if setup['shape']=='inventory' else 'contracts/modules/workorders.json')).read_text())
     manifest.update(name=module,label=name,migration=setup['migration'])
     manifest_path = tmp / (name+'-manifest.json');manifest_path.write_text(json.dumps(manifest))
@@ -112,6 +114,9 @@ def application(tmp, reports, generator, verifier, setup, config):
     # This merge is confined to the disposable application. No external branch is changed.
     app.git(repo,'-c','user.name=Starter CI','-c','user.email=starter-ci@example.invalid','merge','--no-edit',config['targetCommit'])
     after_commit=app.text(repo,'rev-parse','HEAD')
+    upgraded_dependency_lock=hashlib.sha256((repo / 'web/package-lock.json').read_bytes()).hexdigest()
+    if upgraded_dependency_lock!=dependency_lock:
+        run(['npm','ci'],cwd=repo / 'web')
     for path,sha in business.items():
         assert hashlib.sha256((repo/path).read_bytes()).hexdigest()==sha, 'business file changed during upgrade'
     after=verify_candidate(verifier,repo,candidate,reports / (name+'-after.json'))
@@ -137,7 +142,7 @@ def application(tmp, reports, generator, verifier, setup, config):
     app.git(repo,'restore','--','web/src/pathInfo.json')
     app.record(repo,config['targetCommit']);lock_commit=commit(repo,'Record reviewed and verified Starter base')
     app.clean(repo)
-    return {'application':name,'module':module,'baseCommit':config['baseCommit'],'targetCommit':config['targetCommit'],'beforeCommit':before_commit,'afterMergeCommit':after_commit,'lockCommit':lock_commit,'before':before,'after':after,'businessFileHashes':business,'businessFilesChanged':0,'database':'independent SQLite; old row/audits/ledger preserved; new correlated audit verified','checks':['full Go vet/race/test/build','Vue production build','starterd compile','explicit static registry/config/router integration retained'],'productionModuleActivation':'requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled'}
+    return {'application':name,'module':module,'baseCommit':config['baseCommit'],'targetCommit':config['targetCommit'],'beforeCommit':before_commit,'afterMergeCommit':after_commit,'lockCommit':lock_commit,'before':before,'after':after,'dependencyLocks':{'before':dependency_lock,'after':upgraded_dependency_lock,'independentInstall':True},'businessFileHashes':business,'businessFilesChanged':0,'database':'independent SQLite; old row/audits/ledger preserved; new correlated audit verified','checks':['full Go vet/race/test/build','Vue production build','starterd compile','explicit static registry/config/router integration retained'],'productionModuleActivation':'requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled'}
 
 
 def main():
