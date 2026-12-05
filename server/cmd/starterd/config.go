@@ -80,7 +80,7 @@ func readConfig(env func(string) string) (runtimeConfig, error) {
 	if len(key) < 32 || len(key) > 256 || len(ops) < 32 || len(ops) > 256 || key == ops {
 		return r, fmt.Errorf("independent JWT and observe secrets of 32..256 bytes are required")
 	}
-	r.Server = config.Server{System: config.System{DbType: "pgsql", RouterPrefix: "/api", DisableAutoMigrate: true}, JWT: config.JWT{SigningKey: key, Issuer: r.PublicURL, ExpiresTime: "1h", BufferTime: "0s"}, Captcha: config.Captcha{KeyLong: 6, ImgWidth: 240, ImgHeight: 80, OpenCaptcha: 5, OpenCaptchaTimeOut: 900}, Starter: config.Starter{Environment: "production", Projects: true, LegacySchemaCheck: true, Operations: true, ObserveTokenEnv: "STARTER_OBSERVE_TOKEN", HeaderOnly: true, WebUI: true, Customers: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}}}
+	r.Server = config.Server{System: config.System{DbType: "pgsql", RouterPrefix: "/api", DisableAutoMigrate: true}, JWT: config.JWT{SigningKey: key, Issuer: r.PublicURL, ExpiresTime: "1h", BufferTime: "0s"}, Captcha: config.Captcha{KeyLong: 6, ImgWidth: 240, ImgHeight: 80, OpenCaptcha: 5, OpenCaptchaTimeOut: 900}, Starter: config.Starter{Environment: "production", Projects: true, LegacySchemaCheck: true, Operations: true, ObserveTokenEnv: "STARTER_OBSERVE_TOKEN", HeaderOnly: true, WebUI: true, Customers: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders", "stockreservation"}}}
 	if proxies := env("STARTER_TRUSTED_PROXIES"); proxies != "" {
 		for _, cidr := range strings.Split(proxies, ",") {
 			if _, _, err := net.ParseCIDR(cidr); err != nil {

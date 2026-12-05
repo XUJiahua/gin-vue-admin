@@ -45,6 +45,7 @@
   "/src/view/login/index.vue": "Login",
   "/src/view/person/person.vue": "Person",
   "/src/view/routerHolder.vue": "RouterHolder",
+  "/src/view/starter/StockReservations.vue": "StockReservations",
   "/src/view/starter/attachments.vue": "Attachments",
   "/src/view/starter/customers.vue": "Customers",
   "/src/view/starter/generated/workorders.vue": "Workorders",
