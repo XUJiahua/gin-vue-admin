@@ -16,6 +16,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
+	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
@@ -93,7 +94,7 @@ func TestProvisionedAccountLogsInWithoutRolesButNeedsExplicitMembership(t *testi
 	adminCall(t, engine, "GET", "/starter/me", token, 401)
 }
 func TestExternalOnlyAccountCannotPasswordLogin(t *testing.T) {
-	_, engine, _ := accountRouter(t, accountprovision.ExternalOnly)
+	f, engine, p := accountRouter(t, accountprovision.ExternalOnly)
 	response := passwordLogin(t, engine)
 	var body struct {
 		Code int
@@ -102,6 +103,14 @@ func TestExternalOnlyAccountCannotPasswordLogin(t *testing.T) {
 	mustAdmin(t, json.Unmarshal(response.Body.Bytes(), &body))
 	if body.Code == 0 || body.Data.Token != "" || response.Header().Get("Set-Cookie") != "" {
 		t.Fatal("external-only local login accepted", response.Body.String())
+	}
+	// A legacy password reset cannot turn the immutable external-only profile
+	// into a password fallback. The login path must enforce its recorded mode.
+	mustAdmin(t, f.db.Table("sys_users").Where("uuid=?", p.UUID).Update("password", utils.BcryptHash("first-test-only-password")).Error)
+	response = passwordLogin(t, engine)
+	mustAdmin(t, json.Unmarshal(response.Body.Bytes(), &body))
+	if body.Code == 0 || body.Data.Token != "" {
+		t.Fatal("legacy password reset bypassed external-only policy")
 	}
 }
 func TestAmbiguousPasswordUsernameIsRejected(t *testing.T) {
@@ -115,5 +124,19 @@ func TestAmbiguousPasswordUsernameIsRejected(t *testing.T) {
 	mustAdmin(t, json.Unmarshal(response.Body.Bytes(), &body))
 	if body.Code == 0 || body.Data.Token != "" || response.Header().Get("Set-Cookie") != "" {
 		t.Fatal("ambiguous username signed in", response.Body.String())
+	}
+}
+
+func TestPasswordPolicyStorageFailureDoesNotFallback(t *testing.T) {
+	f, engine, _ := accountRouter(t, accountprovision.LocalPassword)
+	mustAdmin(t, f.db.Exec("DROP TABLE starter_account_provisions").Error)
+	response := passwordLogin(t, engine)
+	var body struct {
+		Code int
+		Data struct{ Token string }
+	}
+	mustAdmin(t, json.Unmarshal(response.Body.Bytes(), &body))
+	if body.Code == 0 || body.Data.Token != "" {
+		t.Fatal("credential policy storage failure bypassed")
 	}
 }

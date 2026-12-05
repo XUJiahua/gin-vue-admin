@@ -58,6 +58,19 @@ func (userService *UserService) Login(u *system.SysUser) (userInter *system.SysU
 		return nil, errors.New("用户名不存在或存在歧义")
 	}
 	user := users[0]
+	// Starter migrations are checked before these application profiles register
+	// routes. An external-only proof also prevents an accidental legacy password
+	// reset from silently enabling a local-password fallback.
+	if global.GVA_CONFIG.Starter.Projects || global.GVA_CONFIG.Starter.LegacyAdmin {
+		var provision struct{ Mode string }
+		lookup := global.GVA_DB.Table("starter_account_provisions").Select("mode").Where("user_id = ?", user.ID).Take(&provision).Error
+		if lookup != nil && !errors.Is(lookup, gorm.ErrRecordNotFound) {
+			return nil, errors.New("账号凭据策略不可用")
+		}
+		if lookup == nil && provision.Mode != "local-password" {
+			return nil, errors.New("账号不允许本地密码登录")
+		}
+	}
 	if !utils.BcryptCheck(u.Password, user.Password) {
 		return nil, errors.New("密码错误")
 	}

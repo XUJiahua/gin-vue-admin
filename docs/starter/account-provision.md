@@ -92,7 +92,9 @@ CLI只输出单个JSON report；失败非零退出。report、proof和audit不�
 issuer/sub与本地UUID必须单独明确，不按邮箱自动绑定；绑定也不授予租户数据权限。
 之后按OIDC文档配置provider及必要的业务membership。真实Keycloak验收现在使用由此工具创建的external-only Alice，
 验证其本地密码失败、显式绑定后的OIDC登录与业务流程成功。
-若该账号后来出现本地密码，重放会报告credential mode漂移，不覆盖/清除它来掩盖变化。
+启用Starter业务或legacy管理域的部署中，密码认证也读取proof模式；即使旧管理入口意外重置了密码，
+external-only仍拒绝本地登录。策略存储故障也拒绝，不回退。若该账号后来出现本地密码，重放会报告credential mode漂移，
+不覆盖/清除它来掩盖变化。
 
 ## 幂等性、事务与运维边界
 
