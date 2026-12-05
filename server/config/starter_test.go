@@ -14,6 +14,7 @@ func TestStarterFailClosedProfiles(t *testing.T) {
 		name   string
 		change func(*Server)
 	}{
+		{"customers require projects", func(s *Server) { s.Starter.Customers = true }},
 		{"attachments require projects", func(s *Server) { s.Starter.Attachments = true }},
 		{"schema dialect", func(s *Server) { s.Starter.LegacySchemaCheck = true; s.System.DbType = "mysql" }},
 		{"schema automigrate", func(s *Server) {

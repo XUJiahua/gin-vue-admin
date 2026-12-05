@@ -31,6 +31,14 @@ func StarterBoundary(db *gorm.DB, cfg config.Server) []gin.HandlerFunc {
 	add("POST", "/starter/auth/logout")
 	add("GET", "/starter/me")
 	add("GET", "/starter/capabilities")
+	if cfg.Starter.Customers {
+		path := "/starter/tenants/:tenantID/customers"
+		add("GET", path)
+		add("POST", path)
+		add("GET", path+"/:id")
+		add("PATCH", path+"/:id")
+		add("DELETE", path+"/:id")
+	}
 	if cfg.Starter.Attachments {
 		path := "/starter/tenants/:tenantID/attachments"
 		add("GET", path)

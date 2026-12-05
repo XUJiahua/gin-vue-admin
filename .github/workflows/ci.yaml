@@ -264,9 +264,36 @@ jobs:
           name: provisioning-browser-results
           path: web/test-results
 
+  customers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run test:e2e
+        working-directory: web
+        env:
+          STARTER_E2E_CUSTOMERS: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: customers-browser-results
+          path: web/test-results
+
   starter-gate:
     if: always()
-    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary, members, attachments, provisioning]
+    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary, members, attachments, provisioning, customers]
     runs-on: ubuntu-latest
     steps:
       - name: Require all verification jobs
@@ -280,4 +307,5 @@ jobs:
           MEMBERS: ${{ needs.members.result }}
           ATTACHMENTS: ${{ needs.attachments.result }}
           PROVISIONING: ${{ needs.provisioning.result }}
-        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success && test "$MEMBERS" = success && test "$ATTACHMENTS" = success && test "$PROVISIONING" = success
+          CUSTOMERS: ${{ needs.customers.result }}
+        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success && test "$MEMBERS" = success && test "$ATTACHMENTS" = success && test "$PROVISIONING" = success && test "$CUSTOMERS" = success

@@ -105,8 +105,9 @@ go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/st
 成员管理启用与独立权限委派见 [租户成员管理](members.md)。
 
 业务附件启用、限制与显式归属导入见 [私有附件](attachments.md)。
+客户CRUD与旧数据映射见[客户模块](customers.md)，完整分类见[legacy数据清单](legacy-data-inventory.md)。
 legacy离线建表、已有库接管和只读启动检查见 [schema基线](legacy-schema.md)。
 
-CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning，汇总检查名称为 `starter-gate`。
+CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning / customers，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

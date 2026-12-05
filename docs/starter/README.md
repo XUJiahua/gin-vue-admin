@@ -11,6 +11,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | --- | --- |
 | Principal | GVA JWT 验证后查询启用中的账号，生成 `gva:<uuid>`；业务服务只读 context |
 | 租户与数据范围 | 新 `/starter` 模块使用实时 membership；读写分别为 none/own/tenant |
+| 客户 | 默认关闭，tenant/owner CRUD、版本/tombstone审计、显式旧数据hash映射；见 customers.md |
 | 业务参考模块 | 项目创建、列表、读取、修改、删除；所有者隔离、版本冲突、事务审计 |
 | 业务账号配置 | 离线严格计划、审阅SHA、本地/仅外部身份两种模式；不自动授权；见 account-provision.md |
 | legacy schema | 33表的PG/SQLite SQL基线、只读漂移检查、已有库显式哈希接管；见 legacy-schema.md |
@@ -35,6 +36,8 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 - [Git-first 生成、验收与工单启用](generator.md)
 - [管理域门禁与离线插件 seed](admin-boundary.md)
 - [生产legacy数据工具裁剪](legacy-tool-trim.md)
+- [客户模块与旧数据导入](customers.md)
+- [legacy数据归属清单](legacy-data-inventory.md)
 - [租户成员管理](members.md)
 - [业务附件与 legacy 显式导入](attachments.md)
 - [legacy SQL 基线与显式接管](legacy-schema.md)

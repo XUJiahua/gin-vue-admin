@@ -15,6 +15,7 @@ async function oidcSignIn(page, username) {
 }
 
 test('external-only Keycloak browser login, scoped CRUD, CSRF rejection and logout', async ({ page }) => {
+  test.setTimeout(60000)
   const local = await page.request.post('/api/base/login', { data: { username: 'alice', password: 'starter-e2e-password' } })
   const denied = await local.json()
   expect(denied.code).not.toBe(0)
@@ -31,6 +32,18 @@ test('external-only Keycloak browser login, scoped CRUD, CSRF rejection and logo
     data: { title: 'forged' }, headers: { Origin: 'https://foreign.example' }
   })
   expect(csrf.status()).toBe(403)
+  await page.getByRole('link', { name: '客户管理', exact: true }).click()
+  await expect(page.getByRole('cell', { name: 'Imported customer', exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Bob customer', exact: true })).toHaveCount(0)
+  const customerCsrf = await page.request.post('/api/starter/tenants/alpha/customers', { data: { name: 'forged', phone: 'no' }, headers: { Origin: 'https://foreign.example' } })
+  expect(customerCsrf.status()).toBe(403)
+  await page.getByRole('button', { name: '新建客户' }).click()
+  await page.getByRole('dialog').getByRole('textbox', { name: '客户名称' }).fill('OIDC customer')
+  await page.getByRole('dialog').getByRole('textbox', { name: '联系方式' }).fill('OIDC test contact')
+  await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(page.getByRole('cell', { name: 'OIDC customer', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '返回项目管理' }).click()
   await page.getByRole('link', { name: '成员管理', exact: true }).click()
   await expect(page.getByRole('heading', { name: '成员管理' })).toBeVisible()
   const memberCsrf = await page.request.post('/api/starter/tenants/alpha/members', {

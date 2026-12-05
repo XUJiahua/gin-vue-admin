@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
@@ -34,6 +35,7 @@ func registerStarter(engine *gin.Engine) {
 	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, projects.New(global.GVA_DB))
 	memberEnabled, attachmentEnabled := global.GVA_CONFIG.Starter.MemberManagement, global.GVA_CONFIG.Starter.Attachments
+	customerEnabled := global.GVA_CONFIG.Starter.Customers
 	memberService := members.New(global.GVA_DB)
 	group.GET("/capabilities", func(c *gin.Context) {
 		if _, err := identity.FromContext(c.Request.Context()); err != nil {
@@ -53,8 +55,13 @@ func registerStarter(engine *gin.Engine) {
 			c.JSON(status, gin.H{"code": status, "msg": "capabilities unavailable"})
 			return
 		}
-		c.JSON(200, gin.H{"code": 0, "data": gin.H{"memberManagement": memberEnabled, "managedTenants": tenants, "attachments": attachmentEnabled}})
+		c.JSON(200, gin.H{"code": 0, "data": gin.H{"memberManagement": memberEnabled, "managedTenants": tenants, "attachments": attachmentEnabled, "customers": customerEnabled}})
 	})
+	if customerEnabled {
+		customerGroup := group.Group("")
+		customerGroup.Use(middleware.StarterBusinessWrites())
+		customers.Register(customerGroup, customers.New(global.GVA_DB))
+	}
 	if global.GVA_CONFIG.Starter.Attachments {
 		attachmentGroup := group.Group("")
 		attachmentGroup.Use(middleware.StarterBusinessWrites())

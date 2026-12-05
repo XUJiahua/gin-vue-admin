@@ -7,6 +7,7 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
+	Customers         bool        `mapstructure:"customers" json:"customers" yaml:"customers"`
 	LegacySchemaCheck bool        `mapstructure:"legacy-schema-check" json:"legacy-schema-check" yaml:"legacy-schema-check"`
 	Attachments       bool        `mapstructure:"attachments" json:"attachments" yaml:"attachments"`
 	MemberManagement  bool        `mapstructure:"member-management" json:"member-management" yaml:"member-management"`
@@ -59,6 +60,9 @@ func (s Server) ValidateStarter() error {
 		if prefix != "" || singular {
 			return fmt.Errorf("legacy-schema-check requires standard table names (no prefix/singular)")
 		}
+	}
+	if s.Starter.Customers && !s.Starter.Projects {
+		return fmt.Errorf("starter.customers requires starter.projects")
 	}
 	if s.Starter.Attachments && !s.Starter.Projects {
 		return fmt.Errorf("starter.attachments requires starter.projects")

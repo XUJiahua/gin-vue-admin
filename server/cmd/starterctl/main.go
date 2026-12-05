@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
 	"os"
 	"regexp"
 	"time"
@@ -27,7 +28,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|legacy-schema-check|legacy-schema-apply|legacy-schema-adopt|account-check|account-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|legacy-schema-check|legacy-schema-apply|legacy-schema-adopt|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
@@ -41,6 +42,8 @@ func run() error {
 	ack := flags.Bool("ack-shared-policy", false, "acknowledge membership affects all Starter modules")
 	ackLegacy := flags.Bool("ack-legacy-metadata", false, "apply reviewed plugin metadata to an already initialized legacy schema, without role grants")
 	sourceRoot := flags.String("source-root", "", "immutable local legacy snapshot root for attachment import")
+	afterID := flags.Int64("after-id", 0, "exclusive legacy customer ID cursor for customer-import-scan")
+	scanLimit := flags.Int("limit", 100, "customer-import-scan page size 1..100")
 	passwordEnv := flags.String("password-env", "", "environment variable with a NEW local-password account credential (account-apply only)")
 	snapshotSHA := flags.String("snapshot-sha256", "", "exact reviewed physical snapshot SHA for legacy-schema-adopt")
 	planSHA := flags.String("plan-sha256", "", "exact reviewed raw plan SHA-256 for attachment-import-apply/account-apply")
@@ -49,7 +52,7 @@ func run() error {
 		return err
 	}
 	command := os.Args[1]
-	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "legacy-schema-check" && command != "legacy-schema-apply" && command != "legacy-schema-adopt" && command != "account-check" && command != "account-apply" {
+	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "legacy-schema-check" && command != "legacy-schema-apply" && command != "legacy-schema-adopt" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
@@ -84,6 +87,22 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	switch command {
+	case "customer-import-scan", "customer-import-check", "customer-import-apply":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		if command == "customer-import-scan" {
+			report, err := customerimport.Scan(ctx, db, *afterID, *scanLimit)
+			if err != nil {
+				return err
+			}
+			return json.NewEncoder(os.Stdout).Encode(report)
+		}
+		report, err := customerimport.Run(ctx, db, *plan, *planSHA, command == "customer-import-apply")
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(report)
 	case "account-check", "account-apply":
 		var secret []byte
 		if command == "account-apply" && *passwordEnv != "" {
@@ -181,7 +200,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if len(os.Args) > 1 && (os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply" || os.Args[1] == "legacy-schema-check" || os.Args[1] == "legacy-schema-apply" || os.Args[1] == "legacy-schema-adopt" || os.Args[1] == "account-check" || os.Args[1] == "account-apply") {
+	if len(os.Args) > 1 && (os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply" || os.Args[1] == "legacy-schema-check" || os.Args[1] == "legacy-schema-apply" || os.Args[1] == "legacy-schema-adopt" || os.Args[1] == "account-check" || os.Args[1] == "account-apply" || os.Args[1] == "customer-import-scan" || os.Args[1] == "customer-import-check" || os.Args[1] == "customer-import-apply") {
 		return
 	}
 	fmt.Println("starter operation completed")

@@ -13,5 +13,6 @@ bash scripts/verify-backend.sh
   STARTER_E2E_MEMBERS=1 npm run test:e2e
   STARTER_E2E_ATTACHMENTS=1 npm run test:e2e
   STARTER_E2E_PROVISIONING=1 npm run test:e2e
+  STARTER_E2E_CUSTOMERS=1 npm run test:e2e
 )
 bash scripts/verify-generated.sh

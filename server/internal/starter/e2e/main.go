@@ -20,6 +20,8 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
@@ -59,7 +61,7 @@ func main() {
 	if statePath := os.Getenv("STARTER_E2E_PROVISIONING_STATE"); statePath != "" {
 		// Start an empty business DB in the real production profile. Browser tests
 		// invoke the operator CLI as a separate process; no test-only HTTP seed exists.
-		global.GVA_CONFIG.Starter = config.Starter{Environment: "production", LegacySchemaCheck: true, Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}}
+		global.GVA_CONFIG.Starter = config.Starter{Environment: "production", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}}
 		global.GVA_CONFIG.System.DbType = "sqlite"
 		global.GVA_CONFIG.System.DisableAutoMigrate = true
 		must(migrate.Apply(context.Background(), db))
@@ -73,7 +75,7 @@ func main() {
 	}
 	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
 	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
-	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
 	global.GVA_CONFIG.System.DbType = "sqlite"
 	global.GVA_CONFIG.System.DisableAutoMigrate = true
 	global.GVA_CONFIG.Local.StorePath = filepath.Join(root, "files")
@@ -118,6 +120,8 @@ func main() {
 		must(projects.Grant(context.Background(), db, projects.Membership{TenantID: "alpha", Subject: p.Subject, ReadScope: read, WriteScope: write}))
 		ctx := identity.WithPrincipal(context.Background(), p)
 		if name == "bob" {
+			_, err = customers.New(db).Create(ctx, "alpha", "Bob customer", "peer-contact")
+			must(err)
 			_, err = attachments.New(db).Upload(ctx, "alpha", "Bob attachment.txt", []byte("Bob private bytes"))
 			must(err)
 			_, err = service.Create(ctx, "alpha", "Bob private")
@@ -132,6 +136,8 @@ func main() {
 			must(db.Model(&user).Update("email", "alice@example.com").Error)
 			must(projects.Grant(ctx, db, projects.Membership{TenantID: "beta", Subject: p.Subject, ReadScope: "own", WriteScope: "own"}))
 			_, err = attachments.New(db).Upload(ctx, "beta", "Beta attachment.txt", []byte("Beta private bytes"))
+			must(err)
+			_, err = customers.New(db).Create(ctx, "beta", "Beta customer", "beta-contact")
 			must(err)
 			title, status, priority, urgent := "Beta private order", "open", int64(2), false
 			_, err = orders.Create(ctx, "beta", workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
@@ -153,6 +159,19 @@ func main() {
 	planPath := filepath.Join(root, "import-plan.json")
 	must(os.WriteFile(planPath, raw, 0600))
 	_, err = attachmentimport.Run(context.Background(), db, planPath, legacyRoot, attachments.Digest(raw), true)
+	must(err)
+
+	must(db.Exec("INSERT INTO exa_customers(id,customer_name,customer_phone_data,sys_user_id,sys_user_authority_id) VALUES(1,'Imported customer','+1 legacy',999,888)").Error)
+	scan, err := customerimport.Scan(context.Background(), db, 0, 100)
+	must(err)
+	customerPlan := customerimport.Plan{Format: customerimport.Format, SourceID: "browser-legacy-customers-v1", Entries: []customerimport.Entry{{LegacyID: 1, SourceSHA256: scan.Items[0].SourceSHA256, TenantID: "alpha", OwnerID: "gva:" + aliceUUID}}}
+	customerRaw, err := json.Marshal(customerPlan)
+	must(err)
+	customerPath := filepath.Join(root, "customer-plan.json")
+	must(os.WriteFile(customerPath, customerRaw, 0600))
+	checkedCustomers, err := customerimport.Run(context.Background(), db, customerPath, "", false)
+	must(err)
+	_, err = customerimport.Run(context.Background(), db, customerPath, checkedCustomers.PlanSHA256, true)
 	must(err)
 	if issuer := os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER"); issuer != "" {
 		must(os.Setenv("STARTER_E2E_OIDC_KEY", base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))))

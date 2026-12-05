@@ -9,7 +9,7 @@ if (process.env.STARTER_E2E_PROVISIONING === '1') {
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: process.env.STARTER_E2E_PROVISIONING === '1' ? '**/provisioning.spec.js' : process.env.STARTER_E2E_ATTACHMENTS === '1' ? '**/attachments.spec.js' : process.env.STARTER_E2E_MEMBERS === '1' ? '**/members.spec.js' : process.env.STARTER_E2E_ADMIN_BOUNDARY === '1' ? '**/admin-boundary.spec.js' : process.env.STARTER_E2E_MODULE === 'workorders' ? '**/generated.spec.js' : process.env.STARTER_E2E_KEYCLOAK_ISSUER ? '**/oidc.spec.js' : '**/starter.spec.js',
+  testMatch: process.env.STARTER_E2E_CUSTOMERS === '1' ? '**/customers.spec.js' : process.env.STARTER_E2E_PROVISIONING === '1' ? '**/provisioning.spec.js' : process.env.STARTER_E2E_ATTACHMENTS === '1' ? '**/attachments.spec.js' : process.env.STARTER_E2E_MEMBERS === '1' ? '**/members.spec.js' : process.env.STARTER_E2E_ADMIN_BOUNDARY === '1' ? '**/admin-boundary.spec.js' : process.env.STARTER_E2E_MODULE === 'workorders' ? '**/generated.spec.js' : process.env.STARTER_E2E_KEYCLOAK_ISSUER ? '**/oidc.spec.js' : '**/starter.spec.js',
   fullyParallel: false,
   workers: 1,
   use: {
