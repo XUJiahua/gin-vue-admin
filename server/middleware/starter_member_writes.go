@@ -11,7 +11,10 @@ import (
 // External sessions have already passed Origin verification before the trusted
 // context marker is set. Local GVA writes require an explicit JWT header, so
 // ambient login cookies cannot authorize cross-origin membership changes.
-func StarterMemberWrites() gin.HandlerFunc {
+func StarterMemberWrites() gin.HandlerFunc { return StarterBusinessWrites() }
+
+// StarterBusinessWrites protects opted-in business mutation routes.
+func StarterBusinessWrites() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead || c.Request.Method == http.MethodOptions {
 			c.Next()
@@ -21,6 +24,6 @@ func StarterMemberWrites() gin.HandlerFunc {
 			c.Next()
 			return
 		}
-		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"code": 403, "msg": "membership writes require an explicit GVA token header or an Origin-verified external session"})
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"code": 403, "msg": "business writes require an explicit GVA token header or an Origin-verified external session"})
 	}
 }

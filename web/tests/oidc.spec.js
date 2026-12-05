@@ -85,3 +85,29 @@ test('disabling the Keycloak account rejects its next business request', async (
     expect((await request.put(userURL, { headers, data: { enabled: true } })).ok()).toBe(true)
   }
 })
+
+test('Keycloak cookie session uploads and downloads private attachments with Origin enforcement', async ({ page }) => {
+  await oidcSignIn(page, 'oidc-alice')
+  await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  await page.getByRole('link', { name: '业务附件', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '业务附件' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Imported private.txt', exact: true })).toBeVisible()
+  const forged = await page.request.post('/api/starter/tenants/alpha/attachments', {
+    headers: { Origin: 'https://foreign.example' },
+    multipart: { file: { name: 'forged.txt', mimeType: 'text/plain', buffer: Buffer.from('deny') } }
+  })
+  expect(forged.status()).toBe(403)
+  await page.getByLabel('选择附件').setInputFiles({ name: 'OIDC attachment.txt', mimeType: 'text/plain', buffer: Buffer.from('External session bytes') })
+  await page.getByRole('button', { name: '上传附件', exact: true }).click()
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'OIDC attachment.txt', exact: true }) })
+  await expect(row).toBeVisible()
+  const pending = page.waitForEvent('download')
+  await row.getByRole('button', { name: '下载', exact: true }).click()
+  const download = await pending
+  expect(download.suggestedFilename()).toBe('OIDC attachment.txt')
+  const stream = await download.createReadStream()
+  const chunks = []
+  for await (const chunk of stream) chunks.push(chunk)
+  expect(Buffer.concat(chunks).toString('utf8')).toBe('External session bytes')
+  expect(await page.evaluate(() => localStorage.getItem('token') || '')).toBe('')
+})

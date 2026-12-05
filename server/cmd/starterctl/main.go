@@ -3,8 +3,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"os"
 	"time"
 
@@ -22,7 +24,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
@@ -32,15 +34,17 @@ func run() error {
 	write := flags.String("write", "none", "none, own or tenant")
 	issuer := flags.String("issuer", "", "exact OIDC issuer (bind/unbind)")
 	externalSubject := flags.String("external-subject", "", "OIDC sub, never email (bind/unbind)")
-	plan := flags.String("plan", "", "checked-in seed plan (seed only)")
+	plan := flags.String("plan", "", "reviewed JSON seed or attachment import plan")
 	ack := flags.Bool("ack-shared-policy", false, "acknowledge membership affects all Starter modules")
 	ackLegacy := flags.Bool("ack-legacy-metadata", false, "apply reviewed plugin metadata to an already initialized legacy schema, without role grants")
+	sourceRoot := flags.String("source-root", "", "immutable local legacy snapshot root for attachment import")
+	planSHA := flags.String("plan-sha256", "", "exact reviewed raw plan SHA-256 for attachment-import-apply")
 	replace := flags.Bool("replace", false, "explicitly replace an existing binding with another local account")
 	if err := flags.Parse(os.Args[2:]); err != nil {
 		return err
 	}
 	command := os.Args[1]
-	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" {
+	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
@@ -110,6 +114,17 @@ func run() error {
 			return err
 		}
 		return members.SetManager(ctx, db, *tenant, *subject, command == "member-manager-grant")
+	case "attachment-import-check", "attachment-import-apply":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		report, err := attachmentimport.Run(ctx, db, *plan, *sourceRoot, *planSHA, command == "attachment-import-apply")
+		if err != nil {
+			return err
+		}
+		encoder := json.NewEncoder(os.Stdout)
+		encoder.SetIndent("", "  ")
+		return encoder.Encode(report)
 	case "grant":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
@@ -122,6 +137,9 @@ func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
+	}
+	if len(os.Args) > 1 && (os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply") {
+		return
 	}
 	fmt.Println("starter operation completed")
 }

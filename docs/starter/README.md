@@ -4,7 +4,7 @@
 Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可验证的业务开发契约。
 基线：上游 main `dcac232a`。版权和上游标识保留。
 
-当前已实现 P0 业务边界与项目参考模块、P1 外部身份、P2 Git-first 生成与独立验收，以及 P3-A 管理域隔离与 P3-B1 成员管理。
+当前已实现 P0 业务边界与项目参考模块、P1 外部身份、P2 Git-first 生成与独立验收，以及 P3-A 管理域隔离、P3-B1 成员管理和 P3-B2a 私有业务附件/显式 legacy 附件导入。
 每个阶段通过单独 PR 交付；生产治理与交付仍有后续任务。
 
 | 能力 | 当前状态与边界 |
@@ -17,6 +17,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | MCP | 独立开发进程，显式开启，仅监听 loopback；不能作为生产 Agent 工具服务 |
 | 验证 | 全量 Go test/race/vet/build；PostgreSQL 集成测试；新前端模块 lint/build；浏览器 E2E |
 | Git-first | worktree → 生成/编辑 → migration/seed → verifier → PR → CI → review；见 AGENTS.md |
+| 业务附件 | 默认关闭；小文件同库事务、tenant/owner隔离、强制下载；离线显式归属导入，见 attachments.md |
 | 成员管理 | 默认关闭；离线委派逐租户 manager；静态 UI/API、共享策略确认、版本与事务审计 |
 | 现有管理模块 | 默认关闭；显式开启后需 header JWT + 实时平台授权/角色/Casbin；仍不是多租户模块 |
 | OIDC / Keycloak | 服务端授权码 + PKCE、显式绑定、加密短会话、逐次 introspection；仅 Starter 业务域 |
@@ -32,4 +33,5 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 - [Git-first 生成、验收与工单启用](generator.md)
 - [管理域门禁与离线插件 seed](admin-boundary.md)
 - [租户成员管理](members.md)
+- [业务附件与 legacy 显式导入](attachments.md)
 - [验收与后续路线](roadmap.md)

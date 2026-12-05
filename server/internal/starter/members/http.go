@@ -13,18 +13,6 @@ import (
 // Register requires the standard authenticated Starter group; services still
 // require a context Principal and live manager capability independently.
 func Register(group *gin.RouterGroup, s *Service, enabled bool) {
-	group.GET("/capabilities", func(c *gin.Context) {
-		if _, err := identity.FromContext(c.Request.Context()); err != nil {
-			send(c, nil, err)
-			return
-		}
-		tenants := []string{}
-		var err error
-		if enabled {
-			tenants, err = s.ManagedTenants(c.Request.Context())
-		}
-		send(c, gin.H{"memberManagement": enabled, "managedTenants": tenants}, err)
-	})
 	if !enabled {
 		return
 	}

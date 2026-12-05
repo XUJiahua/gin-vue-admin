@@ -25,7 +25,8 @@ JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖�
 | P2 生成闭环 | 已实现：独立 CLI、manifest、隔离输出、迁移/seed、工单与库存候选、故障注入 | 见 generator-task.md、generator.md 与 generated CI；工单生成源码手改 0 |
 | P3-A 管理域门禁 | 已实现：默认关闭、独立平台授权、原公开/附件门禁、插件离线 metadata seed、启动禁止写库验证 | 见 admin-boundary-task.md、admin-boundary.md 与 admin-boundary CI |
 | P3-B1 成员管理 | 已实现：离线逐租户委派、实时管理能力、成员 UI/API、版本/审计/共享范围确认 | 见 members-task.md、members.md 与 members CI |
-| P3-B2 数据与附件迁移 | legacy 全量 DDL、已有业务 tenant backfill、业务附件与高风险 legacy 功能裁剪 | 新库/已有库迁移重放、权限验收与 UI E2E |
+| P3-B2a 业务附件 | 已实现：私有附件 API/UI、同库内容/metadata/审计、显式计划导入旧本地附件 | 见 attachments-task.md、attachments.md 与 attachments / keycloak / postgres CI |
+| P3-B2b legacy 数据迁移 | legacy 全量 DDL、其余已有业务 tenant backfill、高风险 legacy 功能裁剪 | 新库/已有库迁移重放、逐模块权限与数据验收 |
 | P4 生产交付 | 独立 DB roles、部署/备份恢复、readiness、request ID/metrics/trace、审计检索 | staging E2E、备份恢复演练、发布回退、负载与故障测试 |
 | P5 Starter 演进 | 下游模块契约版本、上游升级策略、脚手架复制与升级验证 | 两个独立应用验证底座更新可传播，且业务代码改动可控 |
 

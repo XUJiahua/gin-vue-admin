@@ -4,6 +4,7 @@
       <h1>项目管理</h1>
       <p>选择租户，管理你有权限访问的项目。</p>
       <router-link to="/">返回工作台</router-link>
+      <router-link v-if="canUseAttachments" to="/starter/attachments">业务附件</router-link>
       <router-link v-if="canManageMembers" to="/starter/members">成员管理</router-link>
       <el-button link @click="signOut">退出登录</el-button>
     </header>
@@ -54,6 +55,7 @@ async function signOut() {
     await router.replace({ name: 'Login' })
   } catch (err) { error.value = errorText(err) }
 }
+const canUseAttachments = ref(false)
 const canManageMembers = ref(false)
 const memberships = ref([])
 const subject = ref('')
@@ -130,6 +132,7 @@ onMounted(async () => {
     try {
       const capabilities = await getMemberCapabilities()
       canManageMembers.value = capabilities.data.memberManagement && capabilities.data.managedTenants.length > 0
+      canUseAttachments.value = capabilities.data.attachments && memberships.value.some((m) => [m.readScope, m.writeScope].some((scope) => ['own', 'tenant'].includes(scope)))
     } catch { canManageMembers.value = false }
   } catch (err) { error.value = errorText(err) }
   finally { loading.value = false }

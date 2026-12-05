@@ -2,7 +2,10 @@ package initialize
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
@@ -30,6 +33,33 @@ func registerStarter(engine *gin.Engine) {
 	group := engine.Group(global.GVA_CONFIG.System.RouterPrefix + "/starter")
 	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, projects.New(global.GVA_DB))
+	memberEnabled, attachmentEnabled := global.GVA_CONFIG.Starter.MemberManagement, global.GVA_CONFIG.Starter.Attachments
+	memberService := members.New(global.GVA_DB)
+	group.GET("/capabilities", func(c *gin.Context) {
+		if _, err := identity.FromContext(c.Request.Context()); err != nil {
+			c.AbortWithStatus(401)
+			return
+		}
+		tenants := []string{}
+		var err error
+		if memberEnabled {
+			tenants, err = memberService.ManagedTenants(c.Request.Context())
+		}
+		if err != nil {
+			status := 500
+			if errors.Is(err, identity.ErrUnauthenticated) {
+				status = 401
+			}
+			c.JSON(status, gin.H{"code": status, "msg": "capabilities unavailable"})
+			return
+		}
+		c.JSON(200, gin.H{"code": 0, "data": gin.H{"memberManagement": memberEnabled, "managedTenants": tenants, "attachments": attachmentEnabled}})
+	})
+	if global.GVA_CONFIG.Starter.Attachments {
+		attachmentGroup := group.Group("")
+		attachmentGroup.Use(middleware.StarterBusinessWrites())
+		attachments.Register(attachmentGroup, attachments.New(global.GVA_DB))
+	}
 	memberGroup := group.Group("")
 	memberGroup.Use(middleware.StarterMemberWrites())
 	members.Register(memberGroup, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)

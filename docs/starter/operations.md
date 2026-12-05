@@ -72,7 +72,7 @@ jwt:
 生产 UI 通过可信 TLS 反向代理发布；开发态 MCP/生成器不对公网提供服务。
 MCP 独立配置显式声明 development/tools，并且仅监听 127.0.0.1。
 
-本次 Starter 迁移不修改 legacy 数据。升级前备份；发布先迁移，再检查，再启用业务功能。
+Starter schema迁移不修改 legacy 数据；可选附件导入只新增已显式映射的业务附件，源表/文件不变。升级前备份；发布先迁移，再检查，再启用业务功能。
 回退时先关闭 `starter.projects` 并回退应用，保留已迁移的新增表。没有自动 down migration；
 删除表属于单独的数据销毁操作。迁移 ledger 不得手动篡改。
 
@@ -96,13 +96,15 @@ PostgreSQL 验证使用独立测试库，账号需要 CREATE SCHEMA 权限；每
 ```bash
 cd server
 # 设置 STARTER_TEST_POSTGRES_DSN 为专用测试库，绝不使用生产库。
-go test -race -count=1 ./internal/starter/... ./middleware
+go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/starterctl ./utils
 ```
 
 生成新模块与启用工单见 [Git-first 生成与验收](generator.md)。
 
 成员管理启用与独立权限委派见 [租户成员管理](members.md)。
 
-CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members，汇总检查名称为 `starter-gate`。
+业务附件启用、限制与显式归属导入见 [私有附件](attachments.md)。
+
+CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

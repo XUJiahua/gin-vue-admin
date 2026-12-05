@@ -7,6 +7,7 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
+	Attachments      bool        `mapstructure:"attachments" json:"attachments" yaml:"attachments"`
 	MemberManagement bool        `mapstructure:"member-management" json:"member-management" yaml:"member-management"`
 	LegacyAdmin      bool        `mapstructure:"legacy-admin" json:"legacy-admin" yaml:"legacy-admin"`
 	Modules          []string    `mapstructure:"modules" json:"modules" yaml:"modules"`
@@ -41,6 +42,9 @@ func (s Server) ValidateStarter() error {
 	}
 	if (s.Starter.Projects || s.Starter.LegacyAdmin) && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
 		return fmt.Errorf("Starter business and platform schema support pgsql and sqlite only")
+	}
+	if s.Starter.Attachments && !s.Starter.Projects {
+		return fmt.Errorf("starter.attachments requires starter.projects")
 	}
 	if s.Starter.MemberManagement && !s.Starter.Projects {
 		return fmt.Errorf("starter.member-management requires starter.projects")

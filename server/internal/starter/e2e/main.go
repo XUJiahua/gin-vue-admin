@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"log"
 	"net/http"
 	"os"
@@ -16,6 +17,8 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/initialize"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
@@ -53,7 +56,7 @@ func main() {
 	must(db.Exec("CREATE TABLE casbin_rule (id INTEGER PRIMARY KEY,ptype TEXT,v0 TEXT,v1 TEXT,v2 TEXT)").Error)
 	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
 	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
-	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", Projects: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
 	global.GVA_CONFIG.System.DbType = "sqlite"
 	global.GVA_CONFIG.System.DisableAutoMigrate = true
 	global.GVA_CONFIG.Local.StorePath = filepath.Join(root, "files")
@@ -85,6 +88,8 @@ func main() {
 		must(projects.Grant(context.Background(), db, projects.Membership{TenantID: "alpha", Subject: p.Subject, ReadScope: read, WriteScope: write}))
 		ctx := identity.WithPrincipal(context.Background(), p)
 		if name == "bob" {
+			_, err = attachments.New(db).Upload(ctx, "alpha", "Bob attachment.txt", []byte("Bob private bytes"))
+			must(err)
 			_, err = service.Create(ctx, "alpha", "Bob private")
 			must(err)
 			title, status, priority, urgent := "Bob private order", "open", int64(2), false
@@ -96,6 +101,8 @@ func main() {
 			must(members.SetManager(context.Background(), db, "alpha", p.Subject, true))
 			must(db.Model(&user).Update("email", "alice@example.com").Error)
 			must(projects.Grant(ctx, db, projects.Membership{TenantID: "beta", Subject: p.Subject, ReadScope: "own", WriteScope: "own"}))
+			_, err = attachments.New(db).Upload(ctx, "beta", "Beta attachment.txt", []byte("Beta private bytes"))
+			must(err)
 			title, status, priority, urgent := "Beta private order", "open", int64(2), false
 			_, err = orders.Create(ctx, "beta", workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
 			must(err)
@@ -103,6 +110,21 @@ func main() {
 			must(err)
 		}
 	}
+
+	// Exercise the real offline backfill with an explicit plan before HTTP starts.
+	must(db.Exec("CREATE TABLE exa_file_upload_and_downloads (id BIGINT PRIMARY KEY,name TEXT,key TEXT,url TEXT,deleted_at TIMESTAMP)").Error)
+	must(db.Exec("INSERT INTO exa_file_upload_and_downloads(id,name,key,url) VALUES(1,'untrusted','legacy.txt','https://unreachable.invalid/never-fetch')").Error)
+	legacyRoot := filepath.Join(root, "legacy-snapshot")
+	must(os.Mkdir(legacyRoot, 0700))
+	legacyBytes := []byte("Reviewed legacy attachment bytes\n")
+	must(os.WriteFile(filepath.Join(legacyRoot, "legacy.txt"), legacyBytes, 0600))
+	plan := attachmentimport.Plan{Format: attachmentimport.Format, SourceID: "browser-legacy-v1", Entries: []attachmentimport.Entry{{LegacyID: 1, Key: "legacy.txt", TenantID: "alpha", OwnerID: "gva:" + aliceUUID, Name: "Imported private.txt", SizeBytes: int64(len(legacyBytes)), SHA256: attachments.Digest(legacyBytes)}}}
+	raw, err := json.Marshal(plan)
+	must(err)
+	planPath := filepath.Join(root, "import-plan.json")
+	must(os.WriteFile(planPath, raw, 0600))
+	_, err = attachmentimport.Run(context.Background(), db, planPath, legacyRoot, attachments.Digest(raw), true)
+	must(err)
 	if issuer := os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER"); issuer != "" {
 		must(os.Setenv("STARTER_E2E_OIDC_KEY", base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))))
 		must(os.Setenv("STARTER_E2E_OIDC_SECRET", "starter-e2e-client-secret"))

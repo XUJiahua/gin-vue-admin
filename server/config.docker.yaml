@@ -6,6 +6,7 @@ starter:
     development-tools: false
     bootstrap: false
     projects: false
+    attachments: false
     member-management: false
     modules: []
 
