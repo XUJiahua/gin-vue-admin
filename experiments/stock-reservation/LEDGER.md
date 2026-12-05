@@ -241,3 +241,22 @@
 - Next on notification: preserve first candidate SHA, fresh-context independent Reviewer
   in candidate workspace; fast-forward persistent standalone app for real execution.
   Full applicable gates once on candidate, relevant reruns for repairs as justified.
+
+
+### FIRST CANDIDATE RECEIVED / independent review and execution started
+
+- Immutable first candidate `e4f34ab6ee02cdacab9d42f99ffb386c645576a0`, 18 files,
+  original Worker stopped after submission, no push. Business repairs used0/2.
+- Worker reports related Go tests/race/vet and frontend frozen install/lint/build plus
+  build mapping replay/allowlist checks passed; actual domain/PG/UI/full gate untested.
+- Fresh independent candidate Reviewer `811c03ba-199f-4ce8-8c30-af795bfbab0a`,
+  Reviewer profile auto-review/high, candidate workspace wks_d60864deecb0ceb3,
+  read-only requirement/diff/boundary review, notifyOnFinish=true.
+- Persistent standalone app fast-forwarded to exact candidate; Lead started frozen
+  offline bootstrap/domain ACL and embedded release build. Existing baseline runtime
+  will only be replaced after checking its recorded PID/executable.
+- First-submission evidence directory:
+  `/home/jiahua/.paseo/experiments/stock-reservation-11my3o3u/evidence/initial-e4f34ab6`.
+  Worker logs copied there; no first-result overwrite permitted.
+- Next: actual80-case oracle, complete applicable original gate in nested isolated
+  container; preserve every fail/not_run then feedback original Worker if needed.
