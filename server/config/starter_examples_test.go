@@ -17,7 +17,7 @@ func TestCheckedInExamplesKeepLegacyClosedAndValidate(t *testing.T) {
 			if err := v.Unmarshal(&s); err != nil {
 				t.Fatal(err)
 			}
-			if s.Starter.LegacyAdmin || s.Starter.Bootstrap || s.Starter.DevelopmentTools || s.Starter.MemberManagement || s.Starter.Attachments {
+			if s.Starter.LegacyAdmin || s.Starter.Bootstrap || s.Starter.DevelopmentTools || s.Starter.MemberManagement || s.Starter.Attachments || s.Starter.LegacySchemaCheck {
 				t.Fatal("example opens legacy administration/bootstrap/tools")
 			}
 			if err := s.ValidateStarter(); err != nil {

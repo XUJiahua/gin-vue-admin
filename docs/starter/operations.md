@@ -1,7 +1,7 @@
 # 启动与操作
 
 工具链：Go 1.26.10、Node 24、npm 11。从仓库根目录执行文中的命令。
-先选择 pgsql/sqlite 连接并依照上游安装步骤在隔离环境初始化 GVA 登录数据库。
+先选择 pgsql/sqlite 连接，使用 [legacy SQL 基线](legacy-schema.md) 创建或显式接管结构，再独立准备账号与基础数据。
 管理域和插件离线 seed 的切换步骤见 [管理域隔离](admin-boundary.md)。默认配置明确选择 development，
 legacy-admin/bootstrap/development-tools 均默认 false。上游初始化仅在隔离的 development 配置
 中显式开启 legacy-admin 与 bootstrap；初始化后离线迁移并授予选定的平台管理员。需要生成器时显式设为 true，
@@ -54,6 +54,7 @@ go build -o /tmp/starterctl ./cmd/starterctl
 ```yaml
 starter:
   environment: production
+  legacy-schema-check: true
   legacy-admin: false
   development-tools: false
   bootstrap: false
@@ -66,7 +67,7 @@ jwt:
 ```
 
 此段是需要合并进完整配置的覆盖示意，不能直接替代完整 config.yaml。
-先在隔离环境初始化/迁移 GVA legacy schema，再执行 Starter 迁移与必要授权。
+先在隔离环境创建/显式接管 GVA legacy schema，再执行 Starter 迁移与必要授权，并显式开启 legacy-schema-check。
 设定真正的高熵 JWT key；不在容器镜像/仓库中保存实际秘密。
 通过 `go run . -c config.production.local.yaml` 或构建的 server 启动。
 生产 UI 通过可信 TLS 反向代理发布；开发态 MCP/生成器不对公网提供服务。
@@ -104,6 +105,7 @@ go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/st
 成员管理启用与独立权限委派见 [租户成员管理](members.md)。
 
 业务附件启用、限制与显式归属导入见 [私有附件](attachments.md)。
+legacy离线建表、已有库接管和只读启动检查见 [schema基线](legacy-schema.md)。
 
 CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。

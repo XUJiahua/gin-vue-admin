@@ -8,6 +8,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/docs"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/flipped-aurora/gin-vue-admin/server/router"
@@ -19,6 +20,12 @@ import (
 // 初始化总路由
 
 func Routers() *gin.Engine {
+	if global.GVA_CONFIG.Starter.LegacySchemaCheck {
+		if err := legacyschema.Check(context.Background(), global.GVA_DB); err != nil {
+			panic(fmt.Errorf("legacy schema is not ready: %w", err))
+		}
+	}
+
 	Router := gin.New()
 	// 使用自定义的 Recovery 中间件，记录 panic 并入库
 	Router.Use(middleware.GinRecovery(true))

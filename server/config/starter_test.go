@@ -15,6 +15,23 @@ func TestStarterFailClosedProfiles(t *testing.T) {
 		change func(*Server)
 	}{
 		{"attachments require projects", func(s *Server) { s.Starter.Attachments = true }},
+		{"schema dialect", func(s *Server) { s.Starter.LegacySchemaCheck = true; s.System.DbType = "mysql" }},
+		{"schema automigrate", func(s *Server) {
+			s.Starter.Environment = "development"
+			s.Starter.LegacySchemaCheck = true
+			s.System.DbType = "sqlite"
+			s.System.DisableAutoMigrate = false
+		}},
+		{"schema prefix", func(s *Server) {
+			s.Starter.LegacySchemaCheck = true
+			s.System.DbType = "sqlite"
+			s.Sqlite.Prefix = "custom_"
+		}},
+		{"schema singular", func(s *Server) {
+			s.Starter.LegacySchemaCheck = true
+			s.System.DbType = "pgsql"
+			s.Pgsql.Singular = true
+		}},
 		{"unknown", func(s *Server) { s.Starter.Environment = "prod" }},
 		{"tools", func(s *Server) { s.Starter.DevelopmentTools = true }},
 		{"bootstrap", func(s *Server) { s.Starter.Bootstrap = true }},

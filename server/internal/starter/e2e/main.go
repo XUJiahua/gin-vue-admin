@@ -21,6 +21,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
@@ -52,11 +53,11 @@ func main() {
 	global.GVA_CONFIG.JWT = config.JWT{SigningKey: "browser-fixture-test-only-key-32-bytes", Issuer: "fixture", ExpiresTime: "1h", BufferTime: "0s"}
 	global.GVA_CONFIG.Captcha = config.Captcha{OpenCaptcha: 99999, OpenCaptchaTimeOut: 60, KeyLong: 6, ImgWidth: 240, ImgHeight: 80}
 	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
-	must(db.AutoMigrate(&system.SysUser{}, &system.SysBaseMenu{}, &system.SysLoginLog{}, &system.SysParams{}))
-	must(db.Exec("CREATE TABLE casbin_rule (id INTEGER PRIMARY KEY,ptype TEXT,v0 TEXT,v1 TEXT,v2 TEXT)").Error)
+	_, err = legacyschema.Apply(context.Background(), db)
+	must(err)
 	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
 	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
-	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
 	global.GVA_CONFIG.System.DbType = "sqlite"
 	global.GVA_CONFIG.System.DisableAutoMigrate = true
 	global.GVA_CONFIG.Local.StorePath = filepath.Join(root, "files")
@@ -112,7 +113,6 @@ func main() {
 	}
 
 	// Exercise the real offline backfill with an explicit plan before HTTP starts.
-	must(db.Exec("CREATE TABLE exa_file_upload_and_downloads (id BIGINT PRIMARY KEY,name TEXT,key TEXT,url TEXT,deleted_at TIMESTAMP)").Error)
 	must(db.Exec("INSERT INTO exa_file_upload_and_downloads(id,name,key,url) VALUES(1,'untrusted','legacy.txt','https://unreachable.invalid/never-fetch')").Error)
 	legacyRoot := filepath.Join(root, "legacy-snapshot")
 	must(os.Mkdir(legacyRoot, 0700))

@@ -1,0 +1,493 @@
+{
+  "version": "0001_legacy",
+  "dialect": "sqlite",
+  "tables": [
+    {
+      "name": "casbin_rule",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"ptype","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"v0","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"v1","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"v2","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"v3","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"v4","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"v5","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_casbin_rule","unique":true,"definition":"(ptype,v0,v1,v2,v3,v4,v5)"}]
+    },
+    {
+      "name": "exa_attachment_category",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"varchar(255)","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"pid","type":"integer","nullable":true,"default":"0","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_exa_attachment_category_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "exa_customers",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"customer_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"customer_phone_data","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_user_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_user_authority_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_exa_customers_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "exa_file_chunks",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"exa_file_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"file_chunk_number","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"file_chunk_path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_exa_file_chunks_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "exa_file_upload_and_downloads",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"class_id","type":"integer","nullable":true,"default":"0","primaryKey":false,"auto":false},
+        {"name":"url","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"tag","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"key","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_exa_file_upload_and_downloads_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "exa_files",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"file_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"file_md5","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"file_path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"chunk_total","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"is_finish","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_exa_files_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "gva_announcements_info",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"title","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"content","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"user_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"attachments","type":"json","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_gva_announcements_info_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "jwt_blacklists",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"jwt","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_jwt_blacklists_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_ai_workflow_sessions",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"user_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"tab","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"title","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"summary","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"conversation_id","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"message_id","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"current_node_id","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"settings","type":"json","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"form_data","type":"json","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"result_data","type":"json","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"messages","type":"json","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_ai_workflow_sessions_deleted_at","unique":false,"definition":"(deleted_at)"},{"name":"idx_sys_ai_workflow_sessions_tab","unique":false,"definition":"(tab)"},{"name":"idx_sys_ai_workflow_sessions_user_id","unique":false,"definition":"(user_id)"}]
+    },
+    {
+      "name": "sys_api_tokens",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"user_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"authority_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"token","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"status","type":"numeric","nullable":true,"default":"true","primaryKey":false,"auto":false},
+        {"name":"expires_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"remark","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_api_tokens_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_apis",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"description","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"api_group","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"method","type":"text","nullable":true,"default":"'POST'","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_apis_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_authorities",
+      "columns": [
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"authority_id","type":"integer","nullable":false,"default":"","primaryKey":true,"auto":true},
+        {"name":"authority_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"parent_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"default_router","type":"text","nullable":true,"default":"'dashboard'","primaryKey":false,"auto":false}
+      ],
+      "indexes": []
+    },
+    {
+      "name": "sys_authority_btns",
+      "columns": [
+        {"name":"authority_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_menu_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_base_menu_btn_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": []
+    },
+    {
+      "name": "sys_authority_menus",
+      "columns": [
+        {"name":"sys_authority_authority_id","type":"integer","nullable":false,"default":"","primaryKey":true,"auto":false},
+        {"name":"sys_base_menu_id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":false}
+      ],
+      "indexes": []
+    },
+    {
+      "name": "sys_auto_code_histories",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"table_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"package","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"request","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"struct_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"abbreviation","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"business_db","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"description","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"templates","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"injections","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"flag","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"api_ids","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"menu_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"export_template_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"package_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_auto_code_histories_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_auto_code_packages",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"desc","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"label","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"template","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"package_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"module","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_auto_code_packages_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_base_menu_btns",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"desc","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_base_menu_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_base_menu_btns_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_base_menu_parameters",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_base_menu_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"type","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"key","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"value","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_base_menu_parameters_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_base_menus",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"menu_level","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"parent_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"hidden","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"component","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sort","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"active_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"keep_alive","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"default_menu","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"title","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"icon","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"close_tab","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"transition_type","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_base_menus_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_data_authority_id",
+      "columns": [
+        {"name":"sys_authority_authority_id","type":"integer","nullable":false,"default":"","primaryKey":true,"auto":false},
+        {"name":"data_authority_id_authority_id","type":"integer","nullable":false,"default":"","primaryKey":true,"auto":false}
+      ],
+      "indexes": []
+    },
+    {
+      "name": "sys_dictionaries",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"type","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"status","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"desc","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"parent_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_dictionaries_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_dictionary_details",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"label","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"value","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"extend","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"status","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sort","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sys_dictionary_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"parent_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"level","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_dictionary_details_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_error",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"form","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"info","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"level","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"solution","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"status","type":"varchar(20)","nullable":true,"default":"'未处理'","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_error_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_export_template_condition",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"template_id","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"from","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"column","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"operator","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_export_template_condition_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_export_template_join",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"template_id","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"joins","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"table","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"on","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_export_template_join_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_export_templates",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"db_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"table_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"template_id","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"template_info","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"sql","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"import_sql","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"limit","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"order","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_export_templates_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_ignore_apis",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"method","type":"text","nullable":true,"default":"'POST'","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_ignore_apis_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_login_logs",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"username","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"ip","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"status","type":"numeric","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"error_message","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"agent","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"user_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_login_logs_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_operation_records",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"ip","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"method","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"path","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"status","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"latency","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"agent","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"error_message","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"body","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"resp","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"user_id","type":"integer","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_operation_records_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_params",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"key","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"value","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"desc","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_params_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    },
+    {
+      "name": "sys_user_authority",
+      "columns": [
+        {"name":"sys_authority_authority_id","type":"integer","nullable":false,"default":"","primaryKey":true,"auto":false},
+        {"name":"sys_user_id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":false}
+      ],
+      "indexes": []
+    },
+    {
+      "name": "sys_users",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"uuid","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"username","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"password","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"nick_name","type":"text","nullable":true,"default":"'系统用户'","primaryKey":false,"auto":false},
+        {"name":"header_img","type":"text","nullable":true,"default":"'https://qmplusimg.henrongyi.top/gva_header.jpg'","primaryKey":false,"auto":false},
+        {"name":"authority_id","type":"integer","nullable":true,"default":"888","primaryKey":false,"auto":false},
+        {"name":"phone","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"email","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"enable","type":"integer","nullable":true,"default":"1","primaryKey":false,"auto":false},
+        {"name":"origin_setting","type":"json","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_users_deleted_at","unique":false,"definition":"(deleted_at)"},{"name":"idx_sys_users_username","unique":false,"definition":"(username)"},{"name":"idx_sys_users_uuid","unique":false,"definition":"(uuid)"}]
+    },
+    {
+      "name": "sys_versions",
+      "columns": [
+        {"name":"id","type":"integer","nullable":true,"default":"","primaryKey":true,"auto":true},
+        {"name":"created_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"updated_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"deleted_at","type":"datetime","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"version_name","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"version_code","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"description","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false},
+        {"name":"version_data","type":"text","nullable":true,"default":"","primaryKey":false,"auto":false}
+      ],
+      "indexes": [{"name":"idx_sys_versions_deleted_at","unique":false,"definition":"(deleted_at)"}]
+    }
+  ]
+}

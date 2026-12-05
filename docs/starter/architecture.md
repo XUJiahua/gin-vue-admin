@@ -37,7 +37,7 @@ SQLite 使用单独 migrator 进程。ledger 记录文件名、SHA-256、时间�
 
 已安装 auto/announcement 插件不再于 Register 中执行 DDL 或 API/menu/dictionary seed。
 插件 metadata 使用显式、事务化的离线计划补齐，旧 Casbin adapter 同样禁止自动建表。
-legacy core schema 全量版本化仍需下一阶段；见 [管理域隔离](admin-boundary.md)。
+legacy core/example/已装插件schema现有独立PG/SQLite SQL基线、只读检查和显式接管，见 [legacy schema](legacy-schema.md)；不自动修复任意旧库差异。
 
 legacy-admin 默认关闭。显式开启时，每个旧路由（含原 public 与静态附件）都需 header JWT、
 实时账号与独立平台管理员授权、数据库当前角色和当前 Casbin 策略；没有租户/管理员角色隐式提升。

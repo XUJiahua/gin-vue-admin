@@ -1,5 +1,8 @@
 # 管理域隔离与离线插件初始化（P3-A）
 
+后续能力：成员管理见[members.md](members.md)，私有业务附件见[attachments.md](attachments.md)，
+完整legacy SQL基线/已有库显式接管见[legacy-schema.md](legacy-schema.md)。下文的待办描述为P3-A当时范围。
+
 P3-A 关闭租户业务用户进入 legacy 管理面的路径，并停止已安装插件在路由注册时写库。
 这一步不把上游管理表、公告或附件转换为多租户数据；成员管理 UI 和 legacy 全量 DDL/backfill
 仍属于后续 P3 工作，生产部署/恢复/最小 DB roles 属于 P4。

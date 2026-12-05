@@ -7,15 +7,16 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
-	Attachments      bool        `mapstructure:"attachments" json:"attachments" yaml:"attachments"`
-	MemberManagement bool        `mapstructure:"member-management" json:"member-management" yaml:"member-management"`
-	LegacyAdmin      bool        `mapstructure:"legacy-admin" json:"legacy-admin" yaml:"legacy-admin"`
-	Modules          []string    `mapstructure:"modules" json:"modules" yaml:"modules"`
-	OIDC             StarterOIDC `mapstructure:"oidc" json:"oidc" yaml:"oidc"`
-	Environment      string      `mapstructure:"environment" json:"environment" yaml:"environment"`
-	DevelopmentTools bool        `mapstructure:"development-tools" json:"development-tools" yaml:"development-tools"`
-	Bootstrap        bool        `mapstructure:"bootstrap" json:"bootstrap" yaml:"bootstrap"`
-	Projects         bool        `mapstructure:"projects" json:"projects" yaml:"projects"`
+	LegacySchemaCheck bool        `mapstructure:"legacy-schema-check" json:"legacy-schema-check" yaml:"legacy-schema-check"`
+	Attachments       bool        `mapstructure:"attachments" json:"attachments" yaml:"attachments"`
+	MemberManagement  bool        `mapstructure:"member-management" json:"member-management" yaml:"member-management"`
+	LegacyAdmin       bool        `mapstructure:"legacy-admin" json:"legacy-admin" yaml:"legacy-admin"`
+	Modules           []string    `mapstructure:"modules" json:"modules" yaml:"modules"`
+	OIDC              StarterOIDC `mapstructure:"oidc" json:"oidc" yaml:"oidc"`
+	Environment       string      `mapstructure:"environment" json:"environment" yaml:"environment"`
+	DevelopmentTools  bool        `mapstructure:"development-tools" json:"development-tools" yaml:"development-tools"`
+	Bootstrap         bool        `mapstructure:"bootstrap" json:"bootstrap" yaml:"bootstrap"`
+	Projects          bool        `mapstructure:"projects" json:"projects" yaml:"projects"`
 }
 
 func (s Starter) IsProduction() bool     { return s.Environment == "" || s.Environment == "production" }
@@ -42,6 +43,21 @@ func (s Server) ValidateStarter() error {
 	}
 	if (s.Starter.Projects || s.Starter.LegacyAdmin) && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
 		return fmt.Errorf("Starter business and platform schema support pgsql and sqlite only")
+	}
+	if s.Starter.LegacySchemaCheck {
+		if s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
+			return fmt.Errorf("legacy-schema-check supports pgsql/sqlite only")
+		}
+		if !s.System.DisableAutoMigrate {
+			return fmt.Errorf("legacy-schema-check requires disable-auto-migrate")
+		}
+		prefix, singular := s.Sqlite.Prefix, s.Sqlite.Singular
+		if s.System.DbType == "pgsql" {
+			prefix, singular = s.Pgsql.Prefix, s.Pgsql.Singular
+		}
+		if prefix != "" || singular {
+			return fmt.Errorf("legacy-schema-check requires standard table names (no prefix/singular)")
+		}
 	}
 	if s.Starter.Attachments && !s.Starter.Projects {
 		return fmt.Errorf("starter.attachments requires starter.projects")
