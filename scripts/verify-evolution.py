@@ -36,6 +36,25 @@ def write(path, text):
     path.write_text(text)
 
 
+def frontend_lock(repo):
+    web = repo / 'web'
+    locks = [p for p in [web / 'pnpm-lock.yaml', web / 'package-lock.json'] if p.is_file()]
+    if len(locks) != 1:
+        raise RuntimeError('application must have exactly one frontend lockfile')
+    path = locks[0]
+    return {'manager': 'pnpm' if path.name == 'pnpm-lock.yaml' else 'npm',
+            'file': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def install_frontend(repo, lock):
+    # Disposable app only: never carry npm's dependency tree across a pnpm upgrade.
+    modules = repo / 'web/node_modules'
+    if modules.exists():
+        shutil.rmtree(modules)
+    args = ['pnpm', 'install', '--frozen-lockfile'] if lock['manager'] == 'pnpm' else ['npm', 'ci']
+    run(args, cwd=repo / 'web')
+
+
 def integrate(repo, name, label):
     registry = repo / 'server/internal/starter/modules/registry.go'
     source = registry.read_text().replace('"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"', '"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"\n"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/' + name + '"')
@@ -72,8 +91,8 @@ def application(tmp, reports, generator, verifier, setup, config):
     app.create(ROOT, config['baseCommit'], name, repo)
     # Each application installs its own pinned dependencies; foundation dependency
     # upgrades must not silently replace an older application's dependency tree.
-    run(['npm','ci'],cwd=repo / 'web')
-    dependency_lock=hashlib.sha256((repo / 'web/package-lock.json').read_bytes()).hexdigest()
+    dependency_lock=frontend_lock(repo)
+    install_frontend(repo, dependency_lock)
     manifest = json.loads((ROOT / ('contracts/examples/inventory.json' if setup['shape']=='inventory' else 'contracts/modules/workorders.json')).read_text())
     manifest.update(name=module,label=name,migration=setup['migration'])
     manifest_path = tmp / (name+'-manifest.json');manifest_path.write_text(json.dumps(manifest))
@@ -115,9 +134,9 @@ def application(tmp, reports, generator, verifier, setup, config):
     # This merge is confined to the disposable application. No external branch is changed.
     app.git(repo,'-c','user.name=Starter CI','-c','user.email=starter-ci@example.invalid','merge','--no-edit',config['targetCommit'])
     after_commit=app.text(repo,'rev-parse','HEAD')
-    upgraded_dependency_lock=hashlib.sha256((repo / 'web/package-lock.json').read_bytes()).hexdigest()
+    upgraded_dependency_lock=frontend_lock(repo)
     if upgraded_dependency_lock!=dependency_lock:
-        run(['npm','ci'],cwd=repo / 'web')
+        install_frontend(repo, upgraded_dependency_lock)
     for path,sha in business.items():
         assert hashlib.sha256((repo/path).read_bytes()).hexdigest()==sha, 'business file changed during upgrade'
     after=verify_candidate(verifier,repo,candidate,reports / (name+'-after.json'))
@@ -139,7 +158,7 @@ def application(tmp, reports, generator, verifier, setup, config):
     run(['go','test','-race','-count=1','./...'],cwd=repo / 'server')
     run(['go','build','./...'],cwd=repo / 'server')
     # Built production entry compiles; enabling new modules/DB ACL remains an explicit app diff.
-    run(['npm','run','build'],cwd=repo / 'web')
+    run([upgraded_dependency_lock['manager'],'run','build'],cwd=repo / 'web')
     app.git(repo,'restore','--','web/src/pathInfo.json')
     app.record(repo,config['targetCommit']);lock_commit=commit(repo,'Record reviewed and verified Starter base')
     app.clean(repo)

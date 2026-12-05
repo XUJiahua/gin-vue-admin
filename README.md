@@ -132,10 +132,11 @@ go run .
 cd web
 
 # 安装依赖
-npm install
+corepack enable
+pnpm install --frozen-lockfile
 
 # 启动web项目
-npm run serve
+pnpm run serve
 ```
 
 ### 2.3 swagger自动化API文档

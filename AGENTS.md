@@ -18,7 +18,7 @@ Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framew
 - Use `server/internal/starter/projects` and `web/src/view/starter` as the business example.
   The offline startergen templates and fixed verifier implement the Starter contract;
   upstream templates remain legacy and do not automatically supply these safeguards.
-- Run `bash scripts/verify.sh` (Go 1.26.10+, Node 24, npm, Playwright Chromium installed).
+- Run `bash scripts/verify.sh` (Go 1.26.10+, Node 24, pnpm 10.34.8, Playwright Chromium installed).
   Run PostgreSQL tests via `STARTER_TEST_POSTGRES_DSN` as described in operations.md.
 - Report commit SHA, commands/results, CI links, uncovered criteria and risks. A green
   `starter-gate` is necessary; a reviewer must still inspect the diff before merge.

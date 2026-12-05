@@ -1,6 +1,8 @@
 # 启动与操作
 
-工具链：Go 1.26.10、Node 24、npm 11。从仓库根目录执行文中的命令。
+工具链：Go 1.26.10、Node 24、pnpm 10.34.8。从仓库根目录执行文中的命令。
+先执行 `corepack enable`；在 web/ 下 `pnpm --version` 应与 package.json 一致。
+只维护 pnpm-lock.yaml；CI/部署安装使用 `pnpm install --frozen-lockfile`，不生成第二份 npm 锁。
 先选择 pgsql/sqlite 连接，使用 [legacy SQL 基线](legacy-schema.md) 创建或显式接管结构，再用 [离线账号计划](account-provision.md) 显式准备业务身份与独立授权。
 管理域和插件离线 seed 的切换步骤见 [管理域隔离](admin-boundary.md)。默认配置明确选择 development，
 legacy-admin/bootstrap/development-tools 均默认 false。上游初始化仅在隔离的 development 配置
@@ -83,8 +85,8 @@ Starter schema迁移不修改 legacy 数据；可选附件导入只新增已显�
 
 ```bash
 cd web
-npm ci
-npx playwright install chromium
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
 cd ..
 bash scripts/verify.sh
 ```

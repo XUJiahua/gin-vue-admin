@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run npm ci separately. Build contains no runtime credentials or environment secrets.
+# Run pnpm install --frozen-lockfile separately. Build contains no runtime credentials or environment secrets.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 revision=$(git rev-parse HEAD)
@@ -7,7 +7,7 @@ export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git show -s --format=%ct HEAD)}
 export GOOS=linux GOARCH=amd64 CGO_ENABLED=0
 out=${STARTER_RELEASE_DIR:-$PWD/starter-release}
 mkdir -p "$out"
-(cd web && VITE_STARTER_ENTRY=1 npm run build)
+(cd web && VITE_STARTER_ENTRY=1 pnpm run build)
 python3 - <<'PY'
 from pathlib import Path
 import shutil

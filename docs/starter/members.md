@@ -106,5 +106,5 @@ GVA 成员写入必须显式携带 x-token，拒绝仅凭自动携带的 GVA 登
   Keycloak 浏览器套件还执行 Cookie 会话的真实成员添加和恶意 Origin 拒绝。
 - PostgreSQL job 运行同一矩阵；五组浏览器、全量 Go race/vet/build、前端 lint/build、生成重放都进入 starter-gate。
 
-本地命令见 operations.md；新增浏览器可用 `STARTER_E2E_MEMBERS=1 npm run test:e2e`。
+本地命令见 operations.md；新增浏览器可用 `STARTER_E2E_MEMBERS=1 pnpm run test:e2e`。
 既有 65 项前端依赖审计告警未在本轮升级处理，分支保护仍需仓库管理员单独配置。

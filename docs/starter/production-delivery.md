@@ -7,7 +7,7 @@
 ## 构建与运行
 
 ```bash
-(cd web && npm ci)
+(cd web && pnpm install --frozen-lockfile)
 bash scripts/build-starter-release.sh
 (cd starter-release && docker build -t starter:review .)
 # 用secret manager注入下列环境变量，不写入镜像、仓库、命令行或日志。

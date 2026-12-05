@@ -131,7 +131,7 @@ docker run --rm -d --name starter-keycloak-test \
   quay.io/keycloak/keycloak:26.8.2 start-dev --import-realm --hostname=http://127.0.0.1:18090
 # 等待 discovery 可访问；安装 Playwright Chromium 后：
 cd web
-STARTER_E2E_KEYCLOAK_ISSUER=http://127.0.0.1:18090/realms/starter-test npm run test:e2e
+STARTER_E2E_KEYCLOAK_ISSUER=http://127.0.0.1:18090/realms/starter-test pnpm run test:e2e
 # 完成后清理自己启动的测试容器：
 docker rm -f starter-keycloak-test
 ```

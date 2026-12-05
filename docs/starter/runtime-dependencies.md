@@ -1,5 +1,26 @@
 # 依赖整改与旧在线工具退役
 
+## 当前包管理器
+
+当前交付统一使用上游固定的 pnpm 10.34.8 与 pnpm-lock.yaml；CI/构建采用 frozen 安装。
+`scripts/verify-dependencies.py` 执行 `pnpm audit --prod --json` 和完整 `pnpm audit --json`，
+保存原始报告及 v2 摘要中的管理器/锁 SHA，生产 high/critical 或 registry/格式异常仍拒绝通过，无例外名单。
+pnpm 的 advisory/路径计数与历史 npm 的包漏洞计数口径不同，不能用数字变化宣称漏洞增减；须审查实际 advisory 和路径。
+`web/pnpm-workspace.yaml` 仅允许 esbuild 与 vue-demi 的依赖安装脚本；不是漏洞忽略名单。
+生产依旧使用专用 starterd 发布脚本；legacy web/Dockerfile 也使用 Node24/固定 pnpm/frozen 安装并单独构建验证。
+
+选择背景：上游原本固定 pnpm，Starter 先前建立 npm 锁和 CI 后未统一 legacy Docker，
+接手审查发现后，用户明确要求回归上游 pnpm。迁移范围与验收见 [pnpm-task.md](pnpm-task.md)。
+采用官方 [import](https://pnpm.io/10.x/cli/import) 与 [frozen install](https://pnpm.io/10.x/cli/install)；
+审计格式依据 [pnpm 10 audit](https://pnpm.io/10.x/cli/audit)。
+导入检查确认全部 466 个唯一包版本及 integrity 保持一致；@popperjs/core 原本就是 @sxzz/popperjs-es 的 alias，
+新锁只是明确真实包名。初始审计 high/critical 均为0，生产/完整树 moderate 分别为3/4；
+见 [迁移快照](evidence/pnpm-migration-2026-12-05.json)，后续发布仍须重跑审计。
+
+## 历史 npm 整改证据
+
+以下为 d358e38b 及此前阶段的 npm 运行快照，保留命令、计数和原始制品，不作为当前 pnpm audit 结果。
+
 已将Axios 1.8.2精确升级至1.22.0；删除无应用import的npm/install/path、
 无脚本/import引用的5个Vue CLI包及babel-plugin-import。项目继续使用Vite，Node脚本使用内置path。
 用户明确选择移除旧在线表单设计器与动态Vue预览，故移除其执行/设计代码和

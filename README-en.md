@@ -109,10 +109,11 @@ go build -o server main.go (windows the compile command is go build -o server.ex
 cd web
 
 # install dependency
-npm install
+corepack enable
+pnpm install --frozen-lockfile
 
 # develop
-npm run serve
+pnpm run serve
 ```
 
 ### 2.2 Server

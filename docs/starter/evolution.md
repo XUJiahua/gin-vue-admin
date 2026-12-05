@@ -71,6 +71,9 @@ upgrade-fixture.json固定P3与P4完整SHA。两个本地独立Git应用分别�
 各有独立SQLite与显式external-only身份/alpha membership；真实Git merge前后各跑独立28项矩阵，
 总计112项，并验证7个业务文件哈希不变、旧行/审计/ledger保留、新公共审计hook关联正确。
 每个升级应用再运行全量Go vet/race/build和Vue生产构建，编译starterd。
+安装器按各应用当前提交的唯一锁文件选择：历史 package-lock.json 使用 npm ci，
+当前 pnpm-lock.yaml 使用固定 pnpm 的 frozen 安装。锁或管理器变化时清理临时应用的旧 node_modules 后重装，
+不把当前底座依赖树复制给旧应用；报告同时记录前后锁文件名、管理器和 SHA。
 生产自定义模块激活/PG新表权限仍须应用集成审阅；演练不声称已完成两个产品上线。
 报告保留before/after/lock SHA、business哈希、升级计划与固定分母。
 负例覆盖脏树/篡改lock/错误策略、旧migration改写/新编号冲突/unsafe路径；共享文件真实冲突必须人工处理。

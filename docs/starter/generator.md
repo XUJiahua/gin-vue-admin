@@ -33,7 +33,7 @@ P2 在原有项目模块之外新增离线 `startergen`、`starterverify` 和已
 从仓库根执行，先安装 web 依赖。候选和报告放到仓库外；不要提供生产凭据。
 
 ```bash
-(cd web && npm ci)
+(cd web && pnpm install --frozen-lockfile)
 (cd server && go build -o /tmp/startergen ./cmd/startergen && go build -o /tmp/starterverify ./cmd/starterverify)
 # /tmp/workorders-candidate 必须不存在。
 /tmp/startergen -manifest contracts/modules/workorders.json -out /tmp/workorders-candidate
