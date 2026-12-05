@@ -23,5 +23,6 @@ CI的dependencies job加入starter-gate。完整树moderate/dev计数持续呈�
 
 独立npm ci、Starter/退役页lint与production build验证兼容性；最终以完整CI为准。
 两应用升级演练按各自package-lock独立npm ci，锁变化后重新安装，并记录前后SHA，
-避免此处修复的当前依赖污染历史P3→P4基线构建。
+避免此处修复的当前依赖污染历史基线构建。CI显式传入当前PR完整head SHA，实际演练P3→当前底座，
+包含本轮依赖更新与工具退役；不指定--target-commit时继续重放固定P3→P4样例。
 本轮无schema、账户、tenant权限或真实部署变更；PR仍需review后按链条顺序合并。

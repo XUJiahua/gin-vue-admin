@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Two disposable applications upgrade from exact P3 to P4 Git SHAs, no remote writes."""
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -146,7 +147,12 @@ def application(tmp, reports, generator, verifier, setup, config):
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--target-commit',help='explicit full current foundation SHA; defaults to pinned P4 fixture')
+    args=parser.parse_args()
     config=json.loads((ROOT / 'contracts/upgrade-fixture.json').read_text())
+    if args.target_commit:
+        config['targetCommit']=args.target_commit
     assert config['format']=='starter-upgrade-fixture/v1'
     app.clean(ROOT)
     app.exact(ROOT,config['baseCommit']);app.exact(ROOT,config['targetCommit']);app.ancestor(ROOT,config['baseCommit'],config['targetCommit'])

@@ -29,3 +29,5 @@ Schema无变化。验证：npm ci、npm audit --omit=dev --audit-level=high、np
 不移除离线startergen/starterverify或原受开发边界保护的其他工具。加入无例外的生产high/critical audit门禁，完整树moderate继续报告。
 
 最终本地audit：生产14 moderate，high=0/critical=0；完整18 moderate，high=0/critical=0（基线65含14 high/2 critical）。DEP-03本地已满足；DEP-05无例外门禁已接入dependencies/starter-gate，等待完整CI。
+
+为验证本轮依赖升级真实传播，evolution CI显式传当前PR完整head SHA，运行P3→当前底座；默认固定P3→P4演练保留。两个应用按自身旧/新锁分别npm ci，升级报告记录完整target SHA与锁摘要。

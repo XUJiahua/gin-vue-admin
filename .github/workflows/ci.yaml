@@ -367,7 +367,7 @@ jobs:
       - name: Upgrade two independent applications and preserve business code/data
         env:
           STARTER_EVOLUTION_REPORT_DIR: ${{ runner.temp }}/starter-evolution
-        run: python3 scripts/verify-evolution.py
+        run: python3 scripts/verify-evolution.py --target-commit "${{ github.event.pull_request.head.sha || github.sha }}"
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()
