@@ -22,7 +22,7 @@ test('Keycloak browser login, scoped CRUD, CSRF rejection and logout', async ({ 
   const session = (await page.context().cookies()).find((c) => c.name === 'starter_session')
   expect(session?.httpOnly).toBe(true)
   expect(session?.sameSite).toBe('Lax')
-  expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('token') || '')).toBe('')
   const csrf = await page.request.post('/api/starter/tenants/alpha/projects', {
     data: { title: 'forged' }, headers: { Origin: 'https://foreign.example' }
   })

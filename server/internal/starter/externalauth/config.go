@@ -17,6 +17,7 @@ import (
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 type ProviderConfig struct {
@@ -80,6 +81,10 @@ func SafeURL(raw string, secure bool) bool {
 
 func New(ctx context.Context, opts Options) (*Service, error) {
 	s := &Service{db: opts.DB, providers: map[string]*provider{}, ordered: []ProviderInfo{}, secure: opts.SecureCookies}
+	if opts.DB != nil {
+		// GORM SQL tracing must not print short-lived PKCE verifiers or encrypted-token parameters.
+		s.db = opts.DB.Session(&gorm.Session{Logger: logger.Default.LogMode(logger.Silent)})
+	}
 	if len(opts.Providers) == 0 {
 		return s, nil
 	}

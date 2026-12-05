@@ -1,6 +1,7 @@
 package externalauth
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
@@ -8,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"log"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -23,6 +25,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 type fakeIDP struct {
@@ -412,5 +415,22 @@ func TestProviderConfigurationFailsClosed(t *testing.T) {
 	}
 	if _, _, err := s.start(context.Background(), "https://attacker.example"); !errors.Is(err, ErrInvalid) {
 		t.Fatal("unconfigured provider accepted")
+	}
+}
+
+func TestAuthDatabaseDoesNotLogPKCEOrTokens(t *testing.T) {
+	_, f, db, _ := setupAuth(t)
+	var output bytes.Buffer
+	traced := db.Session(&gorm.Session{Logger: logger.New(log.New(&output, "", 0), logger.Config{LogLevel: logger.Info})})
+	s, err := New(context.Background(), Options{DB: traced, Providers: []ProviderConfig{f.config("keycloak")}, PublicBaseURL: "http://127.0.0.1:18080/api", EncryptionKey: []byte(strings.Repeat("x", 32))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cookie := login(t, s, f)
+	if _, err := s.Authenticate(context.Background(), requestWithCookie(cookie)); err != nil {
+		t.Fatal(err)
+	}
+	if output.Len() != 0 {
+		t.Fatal("authentication queries were logged")
 	}
 }

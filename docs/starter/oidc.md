@@ -30,7 +30,8 @@ issuer 必须来自配置列表，邮箱、姓名与外部 admin 角色不参与
 OIDC 会话在 Starter 业务请求中优先于 GVA JWT。所有 Cookie 鉴权的写请求（包括退出）
 要求 Origin 精确匹配 public-base-url 的 origin。没有 Cookie 时仍走原 JWT + live account。
 本地密码登录成功会显式结束当前外部业务会话。登录与异常访问日志移除 query，recovery
-请求转储移除 Authorization/Cookie/X-Token 等凭据。
+请求转储移除 Authorization/Cookie/X-Token 等凭据。认证仓储关闭 GORM SQL 参数日志，
+避免将短期 PKCE verifier 写入 SQL trace；错误仍按不含凭据的服务错误处理。
 
 ## 配置
 
