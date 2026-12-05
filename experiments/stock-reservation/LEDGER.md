@@ -48,3 +48,19 @@
 - First candidate SHA/results: pending; repairs used 0/2; normal groups 0/11 executed;
   defect control 0/1 executed. No experiment pass or downstream CI green is claimed.
 - Next action: receive P01 completion, inspect preparation diff and run independent preparation review.
+
+
+### P01 progress notification (not frozen)
+
+- Preparation Worker reports actual starter-app CLI creation from clean pinned foundation.
+- Persistent downstream app: `/home/jiahua/.paseo/experiments/stock-reservation-11my3o3u/app`.
+- Base lock committed; reported seed prefix `b860ccdb` (full SHA to verify at freeze).
+- Experiment-owned resources: `stocklab11-pg`, loopback PostgreSQL port `45653`,
+  database `stocklab11`; baseline starterd loopback `19111`.
+- Preparation smoke: real password login/JWT and `/me` succeeded; business endpoints absent.
+- Planned fixed denominator: 77 concrete R01–R11 cases, R07/R08 ten rounds each;
+  R12 reuses `R02.downgrade-release`. These are preparation facts, not acceptance passes.
+- Oracle remains UNFROZEN. No implementation Agent launched or authorized to begin.
+- `operator.json` stays with trusted acceptance only; implementer receives separated
+  `runtime.env` and never operator credentials. No secrets recorded in this ledger.
+- Next: await final preparation commit/full SHA/hash/commands notification, then review freeze.
