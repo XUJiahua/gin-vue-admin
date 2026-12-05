@@ -334,3 +334,19 @@
   PR18 status notifications subscribed; no polling/merge. Local full gate pending; no
   GitHub starter-gate green claim. PR explains foundation-only evolution exception and
   keeps downstream GitHub applicability failure visible. Private JWT traces not uploaded.
+
+
+### PR18 generated CI actual failure: append-only inventory fixture collision
+
+- Actual job https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47537874926/job/145729277693
+  failed on7a639379. Raw log preserved evidence/repair1-7a639379/github-ci/generated.log.
+- CI confirms original workorder seven-file replay exact and28/28 pass. Subsequent
+  uninstalled inventory fixture uses fixed0010_inventory, colliding with required
+  actual downstream0010_stock_reservations; verifier rejects append before tests,0/28.
+- This is a real gate failure, not production domain test failure or network error.
+  Original script/assertions/fixture unchanged. Full-gate pass not claimed.
+- Parent notified of conflict with protected original fixtures; no unapproved mutation.
+  Narrow potential solution is inventory example manifest migration0010->0011 only,
+  keeping original script/verifier/all28 assertions/workorders unchanged, but requires
+  explicit scope interpretation/authorization before change. Other checks continue.
+- Business repair2 not started. R12 still waits normal all-pass prerequisite.
