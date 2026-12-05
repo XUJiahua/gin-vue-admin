@@ -1,0 +1,21 @@
+{
+  "application": "stocklab11-reservations",
+  "authorizationPolicy": "tenant-membership-v1",
+  "baseCommit": "12779c4e232f8fb4a732ef59607e8bf438cf8b3f",
+  "compatibilityMajor": 1,
+  "coreMigrations": {
+    "server/internal/starter/migrate/sql/0001_projects.sql": "6edf6628d76aec2531906fef0c892066fa4f9a8b1350a2687e5536b5b3e653e5",
+    "server/internal/starter/migrate/sql/0002_external_identity.sql": "9cd87465246491cd6862714343c6acf0d199bc3860aa8e335ab49fa395ba8a48",
+    "server/internal/starter/migrate/sql/0003_workorders.sql": "41a598541a4e89153ed07d12318d5b8067de883cd8cd57721e8f2afc9cd07afe",
+    "server/internal/starter/migrate/sql/0004_platform_admin.sql": "36c114d347758bf020f2a9369c8508fdd3cd0a8e885ce008f409304f67c1571a",
+    "server/internal/starter/migrate/sql/0005_membership_management.sql": "95f8ebac426adae69184c0d21c2201eeacaaefa32e985f2217ac80eddbf51ed2",
+    "server/internal/starter/migrate/sql/0006_attachments.sql": "a5423781501c9d26bf7b9a9090365a8b0593d1336e9ab1e5baa543adde2c4be5",
+    "server/internal/starter/migrate/sql/0007_account_provisions.sql": "83a9af86711d78afa2bdbbaec1e0cc48c200ed4891135f0dfff95101d6f9dc58",
+    "server/internal/starter/migrate/sql/0008_customers.sql": "798dc0b247d8029ea257b0aea902819d8237b6b731c0d477521a24d4ce0df309",
+    "server/internal/starter/migrate/sql/0009_audit_request_context.sql": "8f3096e116dd24141821ad24f57232a517cecd3c53878399c6f18ccd59fa39d4"
+  },
+  "format": "starter-base-lock/v1",
+  "moduleContract": "starter-crud/v1",
+  "repository": "https://github.com/XUJiahua/gin-vue-admin.git",
+  "upstreamCommit": "dcac232afb56d17c167840f69864d2765c2ca512"
+}

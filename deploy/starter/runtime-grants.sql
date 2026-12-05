@@ -16,6 +16,8 @@ GRANT SELECT (id) ON sys_login_logs TO :"app_role";
 GRANT USAGE ON SEQUENCE jwt_blacklists_id_seq,sys_login_logs_id_seq TO :"app_role";
 GRANT SELECT ON starter_schema_migrations,starter_legacy_schema_migrations,starter_account_provisions,starter_membership_managers,starter_identity_bindings TO :"app_role";
 GRANT SELECT,INSERT,UPDATE,DELETE ON starter_projects,starter_workorders,starter_customers,starter_attachments,starter_attachment_blobs,starter_memberships,starter_oidc_flows,starter_oidc_sessions TO :"app_role";
+GRANT SELECT,UPDATE ON starter_stocklots TO :"app_role";
+GRANT SELECT,INSERT,UPDATE ON starter_reservations TO :"app_role";
 GRANT INSERT ON starter_audit_events TO :"app_role";
 GRANT SELECT (request_id,trace_id,span_id) ON starter_audit_events TO :"app_role";
 COMMIT;

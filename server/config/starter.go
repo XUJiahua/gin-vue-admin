@@ -86,7 +86,7 @@ func (s Server) ValidateStarter() error {
 	}
 	seen := map[string]bool{}
 	for _, name := range s.Starter.Modules {
-		if name != "workorders" || seen[name] {
+		if (name != "workorders" && name != "stockreservation") || seen[name] {
 			return fmt.Errorf("unknown or duplicate starter module: %s", name)
 		}
 		seen[name] = true

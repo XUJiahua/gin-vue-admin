@@ -74,7 +74,9 @@ func registerStarter(engine *gin.Engine) {
 	memberGroup := group.Group("")
 	memberGroup.Use(middleware.StarterMemberWrites())
 	members.Register(memberGroup, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)
-	if err := modules.Register(group, global.GVA_DB, global.GVA_CONFIG.Starter.Modules); err != nil {
+	moduleGroup := group.Group("")
+	moduleGroup.Use(middleware.StarterBusinessWrites())
+	if err := modules.Register(moduleGroup, global.GVA_DB, global.GVA_CONFIG.Starter.Modules); err != nil {
 		panic(err)
 	}
 }
