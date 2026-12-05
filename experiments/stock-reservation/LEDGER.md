@@ -503,3 +503,18 @@
   dev locks to allow sequential modes, no per-mode backend restarts or script/test edits.
   Fixed-foundation npmci continues successful downloads; final CI/generated/dependency
   artifacts fully retained. Await completion notification, no additional action required.
+
+
+### Local original verify retry1 attachments actual failure
+
+- Actual retry1 passed backend/lint/build/default3,workorders3,admin4,members4 without
+  further lock errors. Attachments3/4 passed; first case failed suggestedFilename expected
+  浏览器.txt received download (attachments.spec.js:19/35). Logs/trace retained under
+  supervision/verify-retry1-attachments-failure. Root cause NOT yet established.
+- No business/test changes or full-loop rerun. Worker continues provisioning/customers/
+  generated unchanged commands; final SHA CI attachments job is independently successful.
+- Local original verify.sh status remains FAIL. Any composite coverage must explicitly
+  name original passed command modes + same-final-SHA CI job evidence, preserving local
+  failed entry and unknown discrepancy. Lead will review genuine coverage before R11.
+- Fixed-foundation npmci still downloading; pending. Oracle/80case unchanged, no final
+  pass or R12 execution yet. All2 business repairs exhausted.
