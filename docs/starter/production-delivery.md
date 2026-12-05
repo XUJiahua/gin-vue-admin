@@ -43,7 +43,7 @@ psql "$OWNER_DSN" -v ON_ERROR_STOP=1 -v app_role=your_app_role -f deploy/starter
 owner由部署secret隔离；不注入HTTP容器。运行时可管理经manager委派的普通membership，
 不能自行委派manager/平台权限、创建账号、绑定身份、修改migration/import/provision证明。
 审计仅INSERT和关联列SELECT；全局审计读、备份由operator完成。
-迁移追加0009的三个审计关联列，旧记录与离线操作为空，0001–0008不可修改。
+迁移追加0009的三个审计关联列，旧记录与离线操作为空，0001–0008不可修改。生成模板复用公共AuditEvent；工单service由模板重放更新，其余生成文件不变。已有下游内联审计类型需经单独diff审阅迁移到公共模型。
 先备份，再离线迁移/权限变更，再启动新版本。旧二进制拒绝未知migration；回退须使用
 与当前ledger兼容的构建，或在独立目标恢复备份，经确认后切换；没有自动down/删表脚本。
 

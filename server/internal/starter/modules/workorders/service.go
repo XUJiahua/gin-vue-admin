@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -50,16 +51,8 @@ type Record struct {
 
 func (Record) TableName() string { return "starter_workorders" }
 
-type AuditEvent struct {
-	ID         string    `json:"id" gorm:"primaryKey"`
-	TenantID   string    `json:"tenantId"`
-	Actor      string    `json:"actor"`
-	Action     string    `json:"action"`
-	ResourceID string    `json:"resourceId"`
-	CreatedAt  time.Time `json:"createdAt"`
-}
-
-func (AuditEvent) TableName() string { return "starter_audit_events" }
+// Shared audit schema/hook propagates correlation without per-module HTTP dependencies.
+type AuditEvent = projects.AuditEvent
 
 type Service struct{ db *gorm.DB }
 

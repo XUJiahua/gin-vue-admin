@@ -154,7 +154,8 @@ def main():
     assert corr['X-Request-ID'] != 'forged'
     assert scalar("SELECT trace_id FROM starter_audit_events WHERE resource_id='" + customer['id'] + "'") == '12345678901234567890123456789012'
     data('/api/starter/tenants/alpha/projects', 'POST', {'title': 'Delivery project'}, token)
-    data('/api/starter/tenants/alpha/workorders', 'POST', {'title': 'Delivery order', 'status': 'open', 'priority': 1, 'urgent': False}, token)
+    order, order_headers = data('/api/starter/tenants/alpha/workorders', 'POST', {'title': 'Delivery order', 'status': 'open', 'priority': 1, 'urgent': False}, token)
+    assert scalar("SELECT request_id FROM starter_audit_events WHERE resource_id='" + order['id'] + "'") == order_headers['X-Request-ID']
     boundary = 'starter-ci-boundary'
     payload = b'private-attachment-ci\n'
     multipart = ('--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="restore-ci.txt"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() + payload + ('\r\n--' + boundary + '--\r\n').encode()

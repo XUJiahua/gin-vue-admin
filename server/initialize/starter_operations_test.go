@@ -57,3 +57,18 @@ func TestProductionLocalLogoutAndAuditRollback(t *testing.T) {
 		})
 	}
 }
+
+func TestGeneratedWorkorderSharesRequestAuditContext(t *testing.T) {
+	f := attachmentSetup(t)
+	global.GVA_CONFIG.Starter.Modules = []string{"workorders"}
+	global.GVA_CONFIG.Starter.Operations = true
+	global.GVA_CONFIG.Starter.ObserveTokenEnv = "STARTER_TEST_OBSERVER"
+	t.Setenv("STARTER_TEST_OBSERVER", strings.Repeat("s", 40))
+	f.engine = Routers()
+	w := f.call(t, 0, "POST", "/starter/tenants/alpha/workorders", `{"title":"Correlation","status":"open","priority":1,"urgent":false}`, 200)
+	var a projects.AuditEvent
+	mustAdmin(t, f.db.Where("action = ?", "workorders.create").Take(&a).Error)
+	if a.RequestID == "" || a.RequestID != w.Header().Get("X-Request-ID") || a.TraceID == "" || a.SpanID == "" {
+		t.Fatal(a)
+	}
+}

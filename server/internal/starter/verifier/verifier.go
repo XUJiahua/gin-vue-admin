@@ -362,7 +362,7 @@ func checkImports(path string, data []byte) error {
 		}
 		if strings.HasPrefix(name, own) {
 			relative := strings.TrimPrefix(name, own)
-			if relative != "internal/starter/identity" && relative != "internal/starter/httpinput" {
+			if relative != "internal/starter/identity" && relative != "internal/starter/httpinput" && relative != "internal/starter/projects" {
 				return fmt.Errorf("candidate runtime import forbidden: %s", name)
 			}
 		} else if strings.Contains(strings.Split(name, "/")[0], ".") && !thirdParty[name] {

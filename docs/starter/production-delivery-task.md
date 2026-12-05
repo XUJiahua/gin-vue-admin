@@ -22,7 +22,7 @@
 
 权限：app仅所需legacy SELECT+登录日志INSERT、Starter业务/会话DML、proof/ledger SELECT；部署命令只用owner。
 审计检索/备份使用独立operator/auditor，不提供业务用户跨tenant检索API；metrics token与业务JWT分离。
-Schema：追加0009_audit_request_context.sql；已有0001–0008不变，库存候选0010，工单生成文件不改。
+Schema：追加0009_audit_request_context.sql；已有0001–0008不变，库存候选0010，工单service按更新模板重新生成，复用公共AuditEvent及hook；生成源码无手改，其余6文件不变。
 部署：真实环境最终需明确目标/域名/TLS/secret引用；PR/发布制品与临时CI可以先自主完成。
 
 验证命令：`bash scripts/verify-backend.sh`、`npm run lint:starter`、
@@ -30,3 +30,5 @@ Schema：追加0009_audit_request_context.sql；已有0001–0008不变，库存
 `python3 scripts/verify-delivery.py`（显式GitHub隔离PG/Docker，包含两轮真实前端浏览器）。
 CI继续运行原八组浏览器与PG测试，新增delivery并加入starter-gate。
 真实staging、容量/高可用/外部collector/告警留到部署目标明确后；隔离CI不替代这些验收。
+
+补充发现：旧模板内联AuditEvent不带请求关联，改为引用公共业务审计类型；verifier显式允许此纯业务依赖。交付CI实际断言工单audit.request_id，模板重放保持7/7、手改0。
