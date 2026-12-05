@@ -60,6 +60,8 @@ go build -o /tmp/starterctl ./cmd/starterctl
 ## API 与版本约束
 
 所有接口位于现有 authenticated Starter group，支持原 GVA JWT 与已绑定的 OIDC opaque 会话。
+GVA 成员写入必须显式携带 x-token，拒绝仅凭自动携带的 GVA 登录 Cookie；OIDC 写入必须先通过 Origin 验证。
+读取仍支持 GVA Cookie。这样即使存在同站点其他 origin，也不能靠环境 Cookie 发起成员授权。
 业务服务始终从 context 读取 Principal，查询实时 manager 记录，不使用请求中的角色/租户 header 作为授权证据。
 新增业务模块保留名 members/capabilities，生成器不能占用这些管理路由。
 
@@ -99,7 +101,7 @@ go build -o /tmp/starterctl ./cmd/starterctl
 
 - 28 项真实路由固定矩阵：身份/缺失中间件、独立管理能力、跨租户、能力发现、作用域分页、有效目标、
   严格 DTO/确认/枚举、版本/CLI 冲突、共享模块即时撤权、ABA、管理员撤权/禁用/删除/UUID 歧义、审计及回滚。
-- 额外测试：feature 关闭、无效外部 Cookie 不回退、manager CLI 授权/撤销/审计失败、旧库升级保留权限。
+- 额外测试：feature 关闭、无效外部 Cookie 不回退、GVA 环境 Cookie 不能写入、manager CLI 授权/撤销/审计失败、旧库升级保留权限。
 - members 浏览器套件：添加/编辑/撤销/恢复、共享模块真实访问变化、只读/平台管理员拒绝、过期编辑冲突；
   Keycloak 浏览器套件还执行 Cookie 会话的真实成员添加和恶意 Origin 拒绝。
 - PostgreSQL job 运行同一矩阵；五组浏览器、全量 Go race/vet/build、前端 lint/build、生成重放都进入 starter-gate。

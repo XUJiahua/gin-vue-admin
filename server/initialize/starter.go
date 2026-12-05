@@ -30,7 +30,9 @@ func registerStarter(engine *gin.Engine) {
 	group := engine.Group(global.GVA_CONFIG.System.RouterPrefix + "/starter")
 	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, projects.New(global.GVA_DB))
-	members.Register(group, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)
+	memberGroup := group.Group("")
+	memberGroup.Use(middleware.StarterMemberWrites())
+	members.Register(memberGroup, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)
 	if err := modules.Register(group, global.GVA_DB, global.GVA_CONFIG.Starter.Modules); err != nil {
 		panic(err)
 	}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -322,5 +323,35 @@ func TestMembersDisabledSurfaceAndCookieGuard(t *testing.T) {
 	f.engine.ServeHTTP(w, r)
 	if w.Code != 401 {
 		t.Fatalf("external cookie fallback: %d", w.Code)
+	}
+}
+
+func TestMembersRejectAmbientGVACookieWrites(t *testing.T) {
+	f := memberSetup(t)
+	// A real valid local login token in a cookie still permits reading, but never
+	// authorizes a membership mutation without an explicit token header.
+	for _, tc := range []struct {
+		method, path, body string
+		status             int
+	}{
+		{"GET", memberPath("alpha", ""), "", 200},
+		{"POST", memberPath("alpha", ""), `{"subject":"` + f.subjects[2] + `",` + ownMemberValues + `}`, 403},
+		{"PATCH", memberPath("alpha", f.subjects[2]), `{"version":1,` + ownMemberValues + `}`, 403},
+		{"DELETE", memberPath("alpha", f.subjects[2]), `{"version":1,"ackSharedPolicy":true}`, 403},
+	} {
+		r := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+		r.Header.Set("Content-Type", "text/plain")
+		r.Header.Set("Origin", "https://same-site-attacker.example")
+		r.AddCookie(&http.Cookie{Name: "x-token", Value: f.tokens[0]})
+		w := httptest.NewRecorder()
+		f.engine.ServeHTTP(w, r)
+		if w.Code != tc.status {
+			t.Fatalf("ambient cookie %s admitted: %d %s", tc.method, w.Code, w.Body.String())
+		}
+	}
+	var count int64
+	mustAdmin(t, f.db.Model(&members.Record{}).Where("tenant_id = ? AND subject = ?", "alpha", f.subjects[2]).Count(&count).Error)
+	if count != 0 {
+		t.Fatal("ambient cookie created membership")
 	}
 }

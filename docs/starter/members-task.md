@@ -13,7 +13,7 @@
 | MB-05 | 创建/更新/撤销显式确认共享策略，影响该租户所有 Starter 业务模块；不能在线授予 manager/platform 权限 |
 | MB-06 | 更新/撤销要求当前 version；保留 none/none 撤权记录以避免删除/重建的 ABA；CLI grant 同步推进版本 |
 | MB-07 | 变更与 actor 审计同事务；审计失败回滚；撤权后下一业务请求拒绝；不承诺并发 fencing |
-| MB-08 | GVA 与 OIDC Principal 共用业务域；Cookie 写请求沿用 Origin 验证，失效账号/绑定仍拒绝 |
+| MB-08 | GVA 与 OIDC Principal 共用业务域；外部 Cookie 写请求沿用 Origin 验证，GVA 写入必须带显式 x-token，拒绝环境 Cookie 授权，失效账号/绑定仍拒绝 |
 | MB-09 | 静态 Vue/Element Plus 成员页：能力发现、租户选择、添加、编辑、撤销/恢复、冲突反馈，无默认授权 |
 | MB-10 | schema 0005 追加，旧 migration 与工单生成文件不改；已有 membership 自动获得 version=1，scope 保持 |
 | MB-11 | 权限/事务/迁移/CLI 测试 + PostgreSQL + 真实路由成员浏览器 + 原 GVA/OIDC/工单/管理域回归 + 生成重放共同通过 gate |
