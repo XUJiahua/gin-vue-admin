@@ -282,3 +282,21 @@
 - Original Worker receives round1 feedback; repairs used1/2 once resumed. Next actual
   run repeats affected domain groups; gate runs after environment correction on repaired
   candidate; no historical branch CI reruns.
+
+
+### REPAIR1 candidate received / actual execution resumed
+
+- Candidate7a639379646e5ae5c51d3d7072913899767826c6 received, Worker stopped;
+  business repairs1/2. Original Reviewer811c03ba independently rereviewing direct diff.
+- Lead inspected exact9-line middleware boundary exception and net changed paths;
+  frozen checker rejection retained, no oracle/allowlist or denominator edits.
+- Standalone app fast-forwarded; embedded release built; only verified experiment
+  runtime PID replaced. New runtime log and worker logs retained in evidence/repair1-7a639379.
+- First domain invocation raced runtime startup (connection refused before cases); log
+  preserved as startup-race-before-ready.log. After readyz200, actual80-case run started.
+- Initial gate prerequisite failure logs copied under initial evidence/gates before retry;
+  original container renamed stocklab11-gates-initial. New isolated stocklab11-gates
+  invocation supplies CI=true, original frozen runner unchanged. Dependency install now
+  progresses; full original gate result remains pending, not a CI green claim.
+- Next: preserve repaired actual results and independent review, bounded second repair
+  only if actual requirement failures remain. No original tests weakened.
