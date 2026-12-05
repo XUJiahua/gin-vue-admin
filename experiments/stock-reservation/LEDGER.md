@@ -193,3 +193,16 @@
 - Parent PR17/issue14 state is informational, not an experimental execution dependency.
 - Subsequent parent notices focus on freeze/launch/first result/repairs/final result;
   routine preparation corrections stay in ledger. Await existing completion notification.
+
+
+### P01 binary Git correction submitted / bounded confirmation running
+
+- Preparation SHA ba9160c7f7c19c1f95d16ec412069ef11e18dcbb; five narrow files changed.
+- Lead ran real-Git-helper mapping selfcheck: 3 legal / 11 rejected, LF and CRLF bytes
+  preserved, LF accepted, CRLF rejected. No app/DB/service modification.
+- All 48 hashes verified; SHA256SUMS self hash
+  13f15c759fc0e93a75ad174909237d17e265fe542cf10b3d46f01629c6a999cb.
+- cases.json retains 80 fixed IDs/hash091c4b897aba409cbcec9960f4b461c606d01a119b8271fb5fb810a8311a19de.
+- Reviewer b3c101af dispatched bounded final confirmation only, notifyOnFinish=true;
+  no general audit reopening. On approval immediately freeze and launch one Worker.
+- Preparation corrections 3; business repairs 0/2; business/gates/R12 still NOT_RUN.
