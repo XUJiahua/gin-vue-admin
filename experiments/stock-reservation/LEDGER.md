@@ -327,3 +327,10 @@
 - REPAIR1-RESULT.json and external immutable report/summary/SHA256SUMS capture actual state.
 - Experimental draft PR publishing initiated for review/actual CI, explicitly DO NOT MERGE;
   expected downstream foundation-evolution applicability failure will not be hidden.
+
+
+- Experimental candidate draft PR created: https://github.com/XUJiahua/gin-vue-admin-v2/pull/18
+  `[EXPERIMENT - DO NOT MERGE] Independent stock reservation app`; actual branch7a639379.
+  PR18 status notifications subscribed; no polling/merge. Local full gate pending; no
+  GitHub starter-gate green claim. PR explains foundation-only evolution exception and
+  keeps downstream GitHub applicability failure visible. Private JWT traces not uploaded.
