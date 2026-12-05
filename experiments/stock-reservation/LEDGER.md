@@ -132,3 +132,16 @@
   gates/Python tests/foundation evolution/Keycloak. Business implementation absent.
 - State remains UNFROZEN; business repair count 0/2; no user decision required.
 - Next: receive rereview; freeze only on acceptable complete contract/assertions/evidence.
+
+
+### P02 review 02: prior ten closed; one new gate blocker
+
+- Independent Reviewer request changes for c79e8da7; full result ORACLE-REVIEW-02.md.
+- All prior ten findings closed at preparation-code level, not business-runtime passes.
+- New P1: added Vue page regenerates tracked web/src/pathInfo.json, forbidden by
+  current allowlist; verify.sh build precedes original generated verifier clean check.
+  Late runner restore cannot fix prior failure. Must allow and commit only required mapping.
+- Original preparation Worker resumed for narrow pathInfo allowlist/checker/contract
+  correction, no denominator change, no original test/gate changes, no business code.
+- Preparation correction round 2; business repairs remain 0/2. Oracle UNFROZEN.
+- Next: corrected SHA and independent review. All 80 business cases/full gate still NOT_RUN.
