@@ -370,3 +370,20 @@
   starter-gate. True green jobs: backend/postgres/frontend/keycloak/admin-boundary/
   members/attachments/provisioning/customers/delivery/dependencies. Exact run-state.json
   retained with CI logs. This is not an overall green starter-gate.
+
+
+### Supplemental append compatibility execution authorized (does not change frozen acceptance)
+
+- Read-only analysis confirms no CLI migration override. Renumbering business migration
+  cannot fix fixed inventory0010 because verifier requires candidate sequence>source max.
+- Gate Worker may create external temporary COPY of inventory manifest, uniquely change
+  migration to0011_inventory, generate with unchanged original CLI and run unchanged
+  fixed28 verifier against actual app; retain unique manifest diff/receipt/hash/report
+  and original owner-mutant control. Source fixture/core tests/oracle remain unchanged.
+- This is supplemental-only evidence. It does NOT turn original generated/CI failure
+  into pass and DOES NOT automatically satisfy frozen R11.gates. Parent scope judgment
+  about original fixture compatibility remains outstanding; no businessrepair2 launched.
+- Environment supervision corrected stale report reading: first new report captures7a,
+  initial e4 was old file. Redundant browser download attempts/stale daemon PID recovery
+  preserved in stocklab11-gate-evidence/supervision; container-only external pnpm store,
+  no candidate source changes. Original gate still pending/failed where reported.
