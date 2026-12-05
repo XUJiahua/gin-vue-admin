@@ -1,0 +1,21 @@
+{
+  "status": "frozen",
+  "frozenAtUTC": "2026-12-05T15:21:58.501914+00:00",
+  "lead": "098251a2-fae2-425b-b4f1-82ea8be3e843",
+  "reviewer": "b3c101af-3c9d-42ed-a6d1-54bd064c7372",
+  "oracleCommit": "ba9160c7f7c19c1f95d16ec412069ef11e18dcbb",
+  "oracleDirectory": "/home/jiahua/.paseo/worktrees/11my3o3u/stock-oracle/experiments/stock-reservation",
+  "sha256sumsSHA256": "13f15c759fc0e93a75ad174909237d17e265fe542cf10b3d46f01629c6a999cb",
+  "casesSHA256": "091c4b897aba409cbcec9960f4b461c606d01a119b8271fb5fb810a8311a19de",
+  "normalCases": 80,
+  "normalGroups": 11,
+  "mutantGroups": 1,
+  "mutantCase": "R02.downgrade-release",
+  "foundation": "12779c4e232f8fb4a732ef59607e8bf438cf8b3f",
+  "appSeed": "b860ccdb88ec422080fcc91d7885f9fe2f6ff43b",
+  "preparationCorrectionRounds": 3,
+  "preparationElapsedSinceRegistrationSeconds": 3236,
+  "businessRepairBudget": 2,
+  "businessRepairsUsed": 0,
+  "gateApplicability": "All original applicable regressions on actual app; foundation-only evolution from clean pinned foundation with explicit target. Exact frozen commands in oracle README/gate-runner; local results are not GitHub CI green."
+}
