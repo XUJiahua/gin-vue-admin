@@ -1,0 +1,27 @@
+[
+  {
+    "clientId": "starter-web",
+    "name": "Starter E2E only",
+    "protocol": "openid-connect",
+    "publicClient": false,
+    "secret": "starter-e2e-client-secret",
+    "standardFlowEnabled": true,
+    "directAccessGrantsEnabled": false,
+    "redirectUris": ["http://127.0.0.1:18080/api/starter/auth/oidc/keycloak/callback"],
+    "webOrigins": ["http://127.0.0.1:18080"],
+    "attributes": { "pkce.code.challenge.method": "S256" },
+    "protocolMappers": [
+      {
+        "name": "starter-audience",
+        "protocol": "openid-connect",
+        "protocolMapper": "oidc-audience-mapper",
+        "config": {
+          "included.client.audience": "starter-web",
+          "id.token.claim": "false",
+          "access.token.claim": "true",
+          "introspection.token.claim": "true"
+        }
+      }
+    ]
+  }
+]

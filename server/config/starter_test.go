@@ -3,7 +3,7 @@ package config
 import "testing"
 
 func TestStarterFailClosedProfiles(t *testing.T) {
-	safe := Server{JWT: JWT{SigningKey: "test-only-private-key-with-at-least-32-bytes"}, System: System{DisableAutoMigrate: true}}
+	safe := Server{JWT: JWT{Issuer: "starter", SigningKey: "test-only-private-key-with-at-least-32-bytes"}, System: System{DisableAutoMigrate: true}}
 	if !safe.Starter.IsProduction() || safe.Starter.ToolsEnabled() || safe.Starter.BootstrapEnabled() {
 		t.Fatal("zero profile must be production")
 	}
@@ -17,6 +17,7 @@ func TestStarterFailClosedProfiles(t *testing.T) {
 		{"unknown", func(s *Server) { s.Starter.Environment = "prod" }},
 		{"tools", func(s *Server) { s.Starter.DevelopmentTools = true }},
 		{"bootstrap", func(s *Server) { s.Starter.Bootstrap = true }},
+		{"issuer", func(s *Server) { s.JWT.Issuer = "" }},
 		{"secret", func(s *Server) { s.JWT.SigningKey = "qmPlus" }},
 		{"automigrate", func(s *Server) { s.System.DisableAutoMigrate = false }},
 		{"dialect", func(s *Server) { s.Starter.Projects = true; s.System.DbType = "mysql" }},

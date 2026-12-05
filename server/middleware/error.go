@@ -33,7 +33,7 @@ func GinRecovery(stack bool) gin.HandlerFunc {
 					}
 				}
 
-				httpRequest, _ := httputil.DumpRequest(c.Request, false)
+				httpRequest, _ := redactedRequestDump(c.Request)
 				if brokenPipe {
 					global.GVA_LOG.Error(c.Request.URL.Path,
 						zap.Any("error", err),
@@ -77,4 +77,17 @@ func GinRecovery(stack bool) gin.HandlerFunc {
 		}()
 		c.Next()
 	}
+}
+
+// Keep callback codes and all credential headers out of recovery logs and DB error records.
+func redactedRequestDump(request *http.Request) ([]byte, error) {
+	safe := request.Clone(request.Context())
+	safe.URL.RawQuery = ""
+	safe.RequestURI = safe.URL.EscapedPath()
+	for _, name := range []string{"Authorization", "Proxy-Authorization", "Cookie", "X-Token"} {
+		if safe.Header.Get(name) != "" {
+			safe.Header.Set(name, "[REDACTED]")
+		}
+	}
+	return httputil.DumpRequest(safe, false)
 }

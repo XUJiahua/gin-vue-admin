@@ -21,7 +21,7 @@ JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖�
 
 | 后续阶段 | 内容 | 完成条件 |
 | --- | --- | --- |
-| P1 外部身份 | OIDC/Keycloak adapter、账号绑定、多 issuer、撤销/session 策略 | 真 Keycloak 集成与错误 audience/issuer/跨账号绑定测试 |
+| P1 外部身份 | 已实现：Code/PKCE、显式绑定、多 issuer、加密会话及逐次 introspection | 见 oidc-task.md、oidc.md 与 keycloak CI job |
 | P2 生成闭环 | 独立 CLI、模块 manifest、Starter 模板、隔离输出、migration/seed 一起生成 | 从业务任务全新生成第二个模块，通过固定验收矩阵；记录手改量 |
 | P3 迁移管理域 | legacy schema/seed 离线化、公开路由/附件/导出逐项治理、成员管理 UI | 新库重放及已有数据 backfill；业务用户不能触达管理域 |
 | P4 生产交付 | 独立 DB roles、部署/备份恢复、readiness、request ID/metrics/trace、审计检索 | staging E2E、备份恢复演练、发布回退、负载与故障测试 |

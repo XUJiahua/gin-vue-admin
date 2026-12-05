@@ -1,3 +1,4 @@
+import { getStarterSession } from '@/api/starter/auth'
 import { useUserStore } from '@/pinia/modules/user'
 import { useRouterStore } from '@/pinia/modules/router'
 import getPageTitle from '@/utils/page'
@@ -172,7 +173,12 @@ router.beforeEach(async (to, from) => {
   // Starter business access is decided by its authenticated API and live tenant
   // memberships; it does not require permission to load the legacy admin menus.
   if (to.name === 'StarterProjects') {
-    return token ? true : { name: 'Login', query: { redirect: to.fullPath } }
+    if (token) return true
+    try {
+      const session = await getStarterSession()
+      if (session.data?.authenticated) return true
+    } catch { /* API will fail closed when the provider is unavailable. */ }
+    return { name: 'Login', query: { redirect: to.fullPath } }
   }
 
   // 白名单路由处理

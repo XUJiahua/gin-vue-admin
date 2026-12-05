@@ -18,7 +18,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | 验证 | 全量 Go test/race/vet/build；PostgreSQL 集成测试；新前端模块 lint/build；浏览器 E2E |
 | Git-first | worktree → 生成/编辑 → migration/seed → verifier → PR → CI → review；见 AGENTS.md |
 | 现有管理模块 | 仍是上游管理域，未改造成多租户；不得向租户用户授予管理权限 |
-| OIDC / Keycloak | 后续阶段；本次未实现外部 token 校验或身份绑定 |
+| OIDC / Keycloak | 服务端授权码 + PKCE、显式绑定、加密短会话、逐次 introspection；仅 Starter 业务域 |
 | 生成器模板 | 仍是旧模板，尚不自动生成 Starter 业务契约；需按参考模块补齐后验收 |
 
 业务入口：登录后打开 `/#/starter/projects`。此页面通过实时 membership 读取可访问租户，
@@ -27,4 +27,5 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 
 - [架构与边界](architecture.md)
 - [启动、迁移、授权及验证](operations.md)
+- [OIDC / Keycloak 配置与会话策略](oidc.md)
 - [验收与后续路线](roadmap.md)

@@ -39,3 +39,6 @@ Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framew
 Check success, unauthenticated access, foreign tenant IDs, same-tenant foreign owners,
 read-only writes, revocation, forged owner/tenant inputs, stale versions and audit rollback.
 Keep verification fixtures disposable and local. No external credentials are needed by CI.
+For identity changes, also read docs/starter/oidc.md and run the disposable Keycloak job.
+Never automatically bind on email/username, trust external roles, accept direct external tokens
+on business APIs, skip introspection, or fall back to GVA when an external cookie is invalid.

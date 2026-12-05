@@ -7,10 +7,11 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
-	Environment      string `mapstructure:"environment" json:"environment" yaml:"environment"`
-	DevelopmentTools bool   `mapstructure:"development-tools" json:"development-tools" yaml:"development-tools"`
-	Bootstrap        bool   `mapstructure:"bootstrap" json:"bootstrap" yaml:"bootstrap"`
-	Projects         bool   `mapstructure:"projects" json:"projects" yaml:"projects"`
+	OIDC             StarterOIDC `mapstructure:"oidc" json:"oidc" yaml:"oidc"`
+	Environment      string      `mapstructure:"environment" json:"environment" yaml:"environment"`
+	DevelopmentTools bool        `mapstructure:"development-tools" json:"development-tools" yaml:"development-tools"`
+	Bootstrap        bool        `mapstructure:"bootstrap" json:"bootstrap" yaml:"bootstrap"`
+	Projects         bool        `mapstructure:"projects" json:"projects" yaml:"projects"`
 }
 
 func (s Starter) IsProduction() bool     { return s.Environment == "" || s.Environment == "production" }
@@ -28,6 +29,9 @@ func (s Server) ValidateStarter() error {
 		if len(strings.TrimSpace(s.JWT.SigningKey)) < 32 || s.JWT.SigningKey == "qmPlus" {
 			return fmt.Errorf("production requires a private JWT signing key of at least 32 bytes")
 		}
+		if strings.TrimSpace(s.JWT.Issuer) == "" {
+			return fmt.Errorf("production requires a JWT issuer")
+		}
 		if !s.System.DisableAutoMigrate {
 			return fmt.Errorf("production requires system.disable-auto-migrate: true")
 		}
@@ -35,5 +39,5 @@ func (s Server) ValidateStarter() error {
 	if s.Starter.Projects && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
 		return fmt.Errorf("starter projects currently support pgsql and sqlite only")
 	}
-	return nil
+	return s.validateOIDC()
 }

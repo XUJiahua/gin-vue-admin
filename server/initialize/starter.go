@@ -12,6 +12,11 @@ import (
 )
 
 func registerStarter(engine *gin.Engine) {
+	auth, err := starterOIDC()
+	if err != nil {
+		panic(fmt.Errorf("starter OIDC initialization failed: %w", err))
+	}
+	auth.Register(engine.Group(global.GVA_CONFIG.System.RouterPrefix + "/starter/auth"))
 	if !global.GVA_CONFIG.Starter.Projects {
 		return
 	}
@@ -21,6 +26,6 @@ func registerStarter(engine *gin.Engine) {
 	// The legacy admin Casbin namespace does not imply tenant membership. Business
 	// modules use their own live data scope, without an authority-id administrator bypass.
 	group := engine.Group(global.GVA_CONFIG.System.RouterPrefix + "/starter")
-	group.Use(middleware.JWTAuth(), middleware.StarterIdentity())
+	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, projects.New(global.GVA_DB))
 }

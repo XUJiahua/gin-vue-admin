@@ -79,9 +79,54 @@ jobs:
           name: browser-test-results
           path: web/test-results
 
+  keycloak:
+    runs-on: ubuntu-latest
+    env:
+      STARTER_E2E_KEYCLOAK_ISSUER: http://127.0.0.1:18090/realms/starter-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Start disposable Keycloak
+        run: |
+          python3 scripts/render-test-keycloak.py "$RUNNER_TEMP/keycloak-import"
+          docker run -d --name starter-keycloak-test \
+            -p 127.0.0.1:18090:8080 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=starter-ci-admin \
+            -e KC_BOOTSTRAP_ADMIN_PASSWORD=starter-ci-admin-password \
+            -v "$RUNNER_TEMP/keycloak-import:/opt/keycloak/data/import:ro" \
+            quay.io/keycloak/keycloak:26.8.2 start-dev --import-realm --hostname=http://127.0.0.1:18090
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent "$STARTER_E2E_KEYCLOAK_ISSUER/.well-known/openid-configuration" > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs starter-keycloak-test
+          exit 1
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run test:e2e
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: keycloak-browser-results
+          path: web/test-results
+      - name: Stop disposable Keycloak
+        if: always()
+        run: docker rm -f starter-keycloak-test
+
   starter-gate:
     if: always()
-    needs: [backend, postgres, frontend]
+    needs: [backend, postgres, frontend, keycloak]
     runs-on: ubuntu-latest
     steps:
       - name: Require all verification jobs
@@ -89,4 +134,5 @@ jobs:
           BACKEND: ${{ needs.backend.result }}
           POSTGRES: ${{ needs.postgres.result }}
           FRONTEND: ${{ needs.frontend.result }}
-        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success
+          KEYCLOAK: ${{ needs.keycloak.result }}
+        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success

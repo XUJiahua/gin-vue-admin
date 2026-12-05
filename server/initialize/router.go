@@ -1,8 +1,10 @@
 package initialize
 
 import (
+	"fmt"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/docs"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
@@ -38,7 +40,10 @@ func Routers() *gin.Engine {
 	// 使用自定义的 Recovery 中间件，记录 panic 并入库
 	Router.Use(middleware.GinRecovery(true))
 	if gin.Mode() == gin.DebugMode {
-		Router.Use(gin.Logger())
+		Router.Use(gin.LoggerWithFormatter(func(p gin.LogFormatterParams) string {
+			// Authorization codes/state must never appear in access logs.
+			return fmt.Sprintf("%s %s %d %s\n", p.Method, strings.SplitN(p.Path, "?", 2)[0], p.StatusCode, p.Latency)
+		}))
 	}
 
 	systemRouter := router.RouterGroupApp.System

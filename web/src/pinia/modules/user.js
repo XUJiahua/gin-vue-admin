@@ -1,3 +1,4 @@
+import { endStarterSession } from '@/api/starter/auth'
 import { login, getUserInfo } from '@/api/user'
 import { jsonInBlacklist } from '@/api/jwt'
 import router from '@/router/index'
@@ -72,6 +73,9 @@ export const useUserStore = defineStore('user', () => {
       if (res.code !== 0) {
         return false
       }
+      // Switching to a password login explicitly ends any external business session.
+      await endStarterSession()
+
       // 登陆成功，设置用户信息和权限相关信息
       setUserInfo(res.data.user)
       setToken(res.data.token)

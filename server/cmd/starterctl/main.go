@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/glebarez/sqlite"
@@ -18,7 +19,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl migrate|check|grant -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl migrate|check|grant|bind|unbind -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
@@ -26,11 +27,14 @@ func run() error {
 	subject := flags.String("subject", "", "gva:<user UUID> (grant only)")
 	read := flags.String("read", "own", "none, own or tenant")
 	write := flags.String("write", "none", "none, own or tenant")
+	issuer := flags.String("issuer", "", "exact OIDC issuer (bind/unbind)")
+	externalSubject := flags.String("external-subject", "", "OIDC sub, never email (bind/unbind)")
+	replace := flags.Bool("replace", false, "explicitly replace an existing binding with another local account")
 	if err := flags.Parse(os.Args[2:]); err != nil {
 		return err
 	}
 	command := os.Args[1]
-	if command != "migrate" && command != "check" && command != "grant" {
+	if command != "migrate" && command != "check" && command != "grant" && command != "bind" && command != "unbind" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
@@ -66,6 +70,14 @@ func run() error {
 		return migrate.Apply(ctx, db)
 	case "check":
 		return migrate.Check(ctx, db)
+	case "bind", "unbind":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		if command == "bind" {
+			return externalauth.Bind(ctx, db, *issuer, *externalSubject, *subject, *replace)
+		}
+		return externalauth.Unbind(ctx, db, *issuer, *externalSubject)
 	case "grant":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err

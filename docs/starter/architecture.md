@@ -6,8 +6,9 @@
 
 身份链：GVA JWT → JWTAuth（HS256、issuer、GVA audience、必需 exp、黑名单）→
 StarterIdentity（账号 ID + UUID、启用状态、软删除过滤）→ context Principal → membership → 数据范围。
-Principal 目前只有稳定 subject。未来 OIDC adapter 必须验证 issuer/audience/signature/expiry，
-并将外部 `(issuer, sub)` 显式映射至内部身份；不得直接接受 ID Token 或拼接未验证声明。
+Principal 只有稳定 subject。OIDC adapter 验证 issuer/audience/signature/expiry/nonce，
+将外部 `(issuer, sub)` 显式绑定本地启用账号；API 只接受 opaque 会话，不接受客户端直接提交
+的外部 ID/access token。Cookie 会话写请求检查 Origin，每次请求在线 introspection；见 [OIDC](oidc.md)。
 
 GVA 的 Casbin 管理角色与租户业务授权分别管理。新业务 API 不继承管理员自动越权能力。
 `/starter/me` 返回本人 subject 和 membership；客户端选择 tenant 只是资源定位信息。

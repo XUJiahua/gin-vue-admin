@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
@@ -18,6 +19,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/songzhibin97/gkit/cache/local_cache"
 	"go.uber.org/zap"
+	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -64,8 +66,21 @@ func TestStarterAuthenticatedHTTPBoundary(t *testing.T) {
 	token := tokenFor(nil, jwt.SigningMethodHS256)
 	engine := gin.New()
 	group := engine.Group("/starter")
-	group.Use(middleware.JWTAuth(), middleware.StarterIdentity())
+	auth, err := externalauth.New(context.Background(), externalauth.Options{DB: db})
+	if err != nil {
+		t.Fatal(err)
+	}
+	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, projects.New(db))
+	mixed := httptest.NewRequest("GET", "/starter/me", nil)
+	mixed.Header.Set("x-token", token)
+	mixed.AddCookie(&http.Cookie{Name: "starter_session", Value: "forged-external-session"})
+	mixedResult := httptest.NewRecorder()
+	engine.ServeHTTP(mixedResult, mixed)
+	if mixedResult.Code != 401 {
+		t.Fatalf("external cookie fell back to valid JWT: %d", mixedResult.Code)
+	}
+
 	call := func(method, path, body, token string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, bytes.NewBufferString(body))
 		req.Header.Set("Content-Type", "application/json")

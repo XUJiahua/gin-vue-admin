@@ -31,7 +31,7 @@ go build -o /tmp/starterctl ./cmd/starterctl
 
 ## API
 
-所有路径前可加 `system.router-prefix`，认证使用现有 x-token/cookie。
+所有路径前可加 `system.router-prefix`，认证使用现有 x-token/cookie，或 [OIDC 业务会话](oidc.md)。
 
 | 方法 | 路径 | 输入 |
 | --- | --- | --- |
@@ -96,6 +96,6 @@ cd server
 go test -race -count=1 ./internal/starter/... ./middleware
 ```
 
-CI 必须同时通过 backend / postgres / frontend，汇总检查名称为 `starter-gate`。
+CI 必须同时通过 backend / postgres / frontend / keycloak，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

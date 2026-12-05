@@ -13,6 +13,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
@@ -48,6 +49,7 @@ func main() {
 	must(db.AutoMigrate(&system.SysUser{}, &system.SysBaseMenu{}, &system.SysLoginLog{}))
 	must(migrate.Apply(context.Background(), db))
 	service := projects.New(db)
+	var aliceUUID string
 	for _, name := range []string{"alice", "bob", "reader"} {
 		user := system.SysUser{UUID: uuid.New(), Username: name, Password: utils.BcryptHash("starter-e2e-password"), Enable: 1}
 		must(db.Create(&user).Error)
@@ -64,18 +66,28 @@ func main() {
 			must(err)
 		}
 		if name == "alice" {
+			aliceUUID = user.UUID.String()
+			must(db.Model(&user).Update("email", "alice@example.com").Error)
 			must(projects.Grant(ctx, db, projects.Membership{TenantID: "beta", Subject: p.Subject, ReadScope: "own", WriteScope: "own"}))
 			_, err = service.Create(ctx, "beta", "Beta confidential")
 			must(err)
 		}
 	}
+	opts := externalauth.Options{DB: db, PublicBaseURL: "http://127.0.0.1:18080/api", EncryptionKey: []byte("0123456789abcdef0123456789abcdef")}
+	if issuer := os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER"); issuer != "" {
+		opts.Providers = []externalauth.ProviderConfig{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecret: "starter-e2e-client-secret"}}
+		must(externalauth.Bind(context.Background(), db, issuer, "00000000-0000-0000-0000-000000000001", "gva:"+aliceUUID, false))
+	}
+	auth, err := externalauth.New(context.Background(), opts)
+	must(err)
 	gin.SetMode(gin.TestMode)
 	engine := gin.New()
 	engine.Use(gin.Recovery())
 	router.RouterGroupApp.System.InitBaseRouter(engine.Group(""))
 	router.RouterGroupApp.System.InitInitRouter(engine.Group(""))
+	auth.Register(engine.Group("/starter/auth"))
 	group := engine.Group("/starter")
-	group.Use(middleware.JWTAuth(), middleware.StarterIdentity())
+	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, service)
 	engine.GET("/health", func(c *gin.Context) { c.String(200, "ok") })
 	log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))

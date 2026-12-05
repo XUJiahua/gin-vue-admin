@@ -1,0 +1,8 @@
+{
+  "realm": "starter-test",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "roles": { "realm": [{ "name": "starter-admin" }] }
+}

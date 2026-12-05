@@ -4,6 +4,7 @@
       <h1>项目管理</h1>
       <p>选择租户，管理你有权限访问的项目。</p>
       <router-link to="/">返回工作台</router-link>
+      <el-button link @click="signOut">退出登录</el-button>
     </header>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <el-empty v-if="!loading && !memberships.length" description="你还没有租户访问权限，请联系管理员。" />
@@ -37,8 +38,20 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
+import { useRouter } from 'vue-router'
+import { useUserStore } from '@/pinia/modules/user'
+import { endStarterSession } from '@/api/starter/auth'
 import { createProject, deleteProject, getMemberships, listProjects, updateProject } from '@/api/starter/projects'
 
+const router = useRouter()
+const userStore = useUserStore()
+async function signOut() {
+  try {
+    await endStarterSession()
+    await userStore.ClearStorage()
+    await router.replace({ name: 'Login' })
+  } catch (err) { error.value = errorText(err) }
+}
 const memberships = ref([])
 const subject = ref('')
 const tenant = ref('')

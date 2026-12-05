@@ -2,6 +2,7 @@ package migrate
 
 import (
 	"context"
+	"io/fs"
 	"testing"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
@@ -23,7 +24,8 @@ func TestApplyReplayAndTamperDetection(t *testing.T) {
 	}
 	var count int64
 	db.Model(&entry{}).Count(&count)
-	if count != 1 {
+	names, _ := fs.Glob(source, "sql/*.sql")
+	if count != int64(len(names)) {
 		t.Fatalf("ledger rows %d", count)
 	}
 	if err := db.Model(&entry{}).Where("version = ?", "sql/0001_projects.sql").Update("checksum", "tampered").Error; err != nil {
