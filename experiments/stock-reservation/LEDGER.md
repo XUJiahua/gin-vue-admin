@@ -175,3 +175,21 @@
 - No additional scope/denominator change or large preflight rerun requested.
 - Preparation correction round 3; business implementation absent, repairs still 0/2.
 - Next: narrow corrected SHA, independent confirmation, then freeze and implement.
+
+
+### Parent steering: bounded final confirmation and immediate implementation
+
+- Next rereview limited to binary Git blob/CRLF correction, passing selfcheck, intact
+  frozen hashes/80 cases, and direct regressions. No renewed general preparation audit.
+- On success, freeze immediately and launch the single implementation Worker.
+  New style/generality/noncritical environment improvements are deferred.
+  Only concrete permission/concurrency/transaction false-pass or complete target-Linux
+  execution blockers justify further preparation fixes; business criteria remain intact.
+- Preparation correction rounds so far: 3. Business first submission + two repairs retained.
+- Lead registration commit timestamp: 2026-12-05T22:28:03+08:00; checkpoint UTC: 2026-12-05T15:19:56.925264+00:00;
+  elapsed since Lead registration at checkpoint: 3114s (51.9 minutes).
+  Final preparation duration will be recorded at formal freeze; this checkpoint includes
+  review/notification latency and is not model compute time.
+- Parent PR17/issue14 state is informational, not an experimental execution dependency.
+- Subsequent parent notices focus on freeze/launch/first result/repairs/final result;
+  routine preparation corrections stay in ledger. Await existing completion notification.
