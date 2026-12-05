@@ -260,3 +260,25 @@
   Worker logs copied there; no first-result overwrite permitted.
 - Next: actual80-case oracle, complete applicable original gate in nested isolated
   container; preserve every fail/not_run then feedback original Worker if needed.
+
+
+### FIRST ACTUAL RESULT / repair round1 authorized
+
+- Exact e4f34ab6 first-submission80 cases: PASS3 / FAIL77 / NOT_RUN0; normal group
+  completion0/11. Per-group counts in FIRST-RESULT.json; immutable external raw logs/report
+  and SHA256SUMS retained in evidence/initial-e4f34ab6. R12 NOT_RUN.
+- Passing cases: R11 offline/ACL/surface; remaining cases fail primarily because global
+  production boundary returns empty404 before domain handlers. UI setup fails before trace.
+- Independent review811c03ba request changes: explicit five-route admin boundary integration
+  missing (P1); current lot page wrongly controls valid own reservation buttons (P2).
+  Complete review saved CANDIDATE-REVIEW-01.md.
+- Scope exception BEFORE repair: SCOPE-EXCEPTION-01.json permits only exact five-route
+  explicit integration in server/middleware/starter_admin.go. Frozen oracle/80-case
+  denominator unchanged; retain frozen checker rejection and independently review this
+  documented exception under existing allowlist exceptionPolicy. No broad auth bypass.
+- Full gate attempted in stocklab11-gates; prerequisite failed pnpm non-TTY modules
+  removal, before regression execution. Environment correction is invocation CI=true;
+  keep original failure evidence separate. No full-gate/CI pass claimed.
+- Original Worker receives round1 feedback; repairs used1/2 once resumed. Next actual
+  run repeats affected domain groups; gate runs after environment correction on repaired
+  candidate; no historical branch CI reruns.

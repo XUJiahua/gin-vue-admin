@@ -1,0 +1,10 @@
+{
+  "candidateBase": "e4f34ab6ee02cdacab9d42f99ffb386c645576a0",
+  "approvedAtUTC": "2026-12-05T15:35:26.470071+00:00",
+  "path": "server/middleware/starter_admin.go",
+  "allowedDelta": "Only explicit method/pattern exceptions for five enabled stockreservation routes, skip generic CRUD expansion for this module. No broad-prefix bypass, legacy-admin enablement, auth/identity changes, or existing tests modifications.",
+  "reason": "First real HTTP run and independent review prove all stock routes intercepted by global admin boundary before handlers. Frozen allowlist exceptionPolicy requires recorded Lead review before new path.",
+  "oracleUnchanged": "ba9160c7f7c19c1f95d16ec412069ef11e18dcbb",
+  "denominatorUnchanged": 80,
+  "checkerTreatment": "Original frozen checker expected to reject this additional path. Retain original output; Lead reviews net diff against frozen rules plus this exact exception. Do not alter oracle/checker/allowlist to hide the exception."
+}
