@@ -22,6 +22,7 @@ for p in source.iterdir():
 PY
 (cd server && go build -trimpath -buildvcs=false -ldflags="-s -w -buildid= -X main.revision=$revision" -o "$out/starterd" ./cmd/starterd)
 (cd server && go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o "$out/starterctl" ./cmd/starterctl)
+cp LICENSE "$out/LICENSE"
 cp /etc/ssl/certs/ca-certificates.crt "$out/ca-certificates.crt"
 cp deploy/starter/Dockerfile "$out/Dockerfile"
 cp deploy/starter/runtime-grants.sql "$out/runtime-grants.sql"
