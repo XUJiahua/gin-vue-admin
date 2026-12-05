@@ -51,35 +51,19 @@ go build -o /tmp/starterctl ./cmd/starterctl
 
 ## 生产切换
 
-新部署优先使用 [专用starterd交付包](production-delivery.md)，其中固定生产边界、无配置文件secret、header-only本地JWT和最小PG角色检查。以下保留旧入口的兼容配置说明。
+生产只使用 [专用 starterd 交付包](production-delivery.md)：Vue dist 嵌入 Go，
+固定生产边界、环境变量 secret、header-only 本地 JWT 和最小 PG 角色检查。
+从仓库根目录执行 `make build`；需要镜像时执行 `make image`。
+旧 server 配置文件启动和独立 UI 部署入口已退役，开发仍使用 Go API + Vite。
+开发态 MCP/生成器仅在显式 development/tools 配置下使用，不对公网提供服务。
 
-复制本地配置为未跟踪的 `server/config.production.local.yaml`，保留实际连接设置，修改：
+先用独立 owner 凭据创建或显式接管 legacy schema，再执行 Starter 迁移与必要授权，
+为运行账号配置最小权限；HTTP 容器仅注入运行凭据。TLS、可信代理、secret 引用及
+备份恢复步骤以生产交付手册为准。
 
-```yaml
-starter:
-  environment: production
-  legacy-schema-check: true
-  legacy-admin: false
-  development-tools: false
-  bootstrap: false
-  projects: true
-system:
-  db-type: pgsql
-  disable-auto-migrate: true
-jwt:
-  signing-key: "<部署时替换成至少32字节随机私钥>"
-```
-
-此段是需要合并进完整配置的覆盖示意，不能直接替代完整 config.yaml。
-先在隔离环境创建/显式接管 GVA legacy schema，再执行 Starter 迁移与必要授权，并显式开启 legacy-schema-check。
-设定真正的高熵 JWT key；不在容器镜像/仓库中保存实际秘密。
-通过 `go run . -c config.production.local.yaml` 或构建的 server 启动。
-生产 UI 通过可信 TLS 反向代理发布；开发态 MCP/生成器不对公网提供服务。
-MCP 独立配置显式声明 development/tools，并且仅监听 127.0.0.1。
-
-Starter schema迁移不修改 legacy 数据；可选附件导入只新增已显式映射的业务附件，源表/文件不变。升级前备份；发布先迁移，再检查，再启用业务功能。
-回退时先关闭 `starter.projects` 并回退应用，保留已迁移的新增表。没有自动 down migration；
-删除表属于单独的数据销毁操作。迁移 ledger 不得手动篡改。
+Starter schema 迁移不修改 legacy 数据；可选导入只新增已显式映射的业务数据，源表/文件不变。
+升级前备份；发布先迁移、检查，再启动新版本。回退须使用与当前 ledger 兼容的构建，
+或在独立目标恢复备份并验收后切换。没有自动 down migration；迁移 ledger 不得手动篡改。
 
 ## 验证
 
