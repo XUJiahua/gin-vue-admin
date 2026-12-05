@@ -20,6 +20,7 @@
 ## 已存在的约束文档
 
 - `backend-layer-rules.md`: 后端分层、模型、Service、API、Router、初始化入口
+- `starter-boundary.md`: Starter 显式依赖注入、认证/授权、离线迁移与 legacy 适用边界
 - `plugin-development.md`: 前后端插件结构、插件入口与开发流程
 
 ## 命名建议

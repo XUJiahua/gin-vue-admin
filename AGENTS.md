@@ -1,5 +1,9 @@
 # Agent-native Enterprise Starter
 
+`AGENT.MD` defines repository-wide rules and their legacy/Starter scope. This file
+adds the Starter delivery and security contract; see also
+`aiDoc/modules/starter-boundary.md` and `aiDoc/frontend-backend/starter-contract.md`.
+
 Read `docs/starter/README.md`, `architecture.md` and `operations.md` before changing this fork.
 Keep the upstream Go module name and upstream copyright/branding intact. The stack is
 Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framework.

@@ -1,5 +1,11 @@
 # 前后端边界说明
 
+## 适用范围
+
+本文分页结构和 Swagger 要求适用于 legacy。Starter 使用已实现的 `limit/offset`、data 数组、
+真实 HTTP 错误码及显式 DTO，具体见 [Starter 接口契约](starter-contract.md)。
+统一 `{ code, data, msg }`、字段类型一致与接口说明同步维护的要求两者共用。
+
 ## 归属边界
 
 - 后端负责路由、参数校验、业务逻辑和响应结构

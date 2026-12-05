@@ -34,6 +34,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 没有 membership 的账号默认没有租户业务权限，即使其 GVA AuthorityId 为管理员。
 
 - [架构与边界](architecture.md)
+- [Starter 工程边界](../../aiDoc/modules/starter-boundary.md)与[接口契约维护](../../aiDoc/frontend-backend/starter-contract.md)
 - [启动、迁移、授权及验证](operations.md)
 - [OIDC / Keycloak 配置与会话策略](oidc.md)
 - [Git-first 生成、验收与工单启用](generator.md)

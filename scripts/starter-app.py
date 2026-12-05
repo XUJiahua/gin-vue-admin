@@ -164,6 +164,12 @@ def record(repo, target):
     plan = check_upgrade(repo, target)
     ancestor(repo, target, text(repo, 'rev-parse', 'HEAD'))
     metadata = lock(repo, target, plan['application'])
+    # An ancestor can have been merged and then reverted, or a migration dropped
+    # during conflict resolution. Check the actual app tree before writing its lock.
+    current = tree(repo, 'HEAD')
+    for path, sha in metadata['coreMigrations'].items():
+        if current.get(path) != sha:
+            raise Invalid('target migration changed or removed: ' + path)
     (Path(repo) / LOCK).write_text(json.dumps(metadata, indent=2, sort_keys=True) + '\n')
     return {'format':'starter-record-report/v1','baseCommit':target,'next':'Review and commit the lock update after passing verification; nothing was committed or pushed automatically.'}
 

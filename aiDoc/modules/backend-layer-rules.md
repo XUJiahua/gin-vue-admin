@@ -1,5 +1,12 @@
 # 后端分层约束
 
+## 适用范围
+
+本文件的 `enter.go`、全局服务/响应包、`global.GVA_MODEL`、PageInfo、Swagger 与初始化迁移写法
+适用于 legacy。Starter 的独立模块、HTTP adapter、依赖注入与离线迁移遵循
+[Starter 边界](starter-boundary.md)，不能套用 legacy 全局依赖。
+Service 不处理 HTTP、返回结果和 error、字段类型一致等职责约束两者共用。
+
 ## 总原则
 
 - 严格遵守 `Router -> API -> Service -> Model` 依赖方向

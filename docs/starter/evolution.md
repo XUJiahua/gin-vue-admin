@@ -56,6 +56,9 @@ upgrade-check要求clean tree、已提交普通lock、完整SHA、base同时是�
 不声称所有候选都会冲突或无重叠即可安全发布；真正的Git冲突由独立worktree的merge显式呈现。
 修改/删除既有migration或编号冲突必须先设计新的迁移方案，不自动重编号已应用数据。
 record-base要求target已在HEAD祖先链、预检仍通过，且工作树已干净；仅更新lock，不自动commit/push。
+写锁前还逐一核对target全部核心migration在HEAD中的路径与SHA：即使目标已合入，
+合并解决冲突或后续提交删除/修改目标新增migration也会拒绝，且不改原lock。
+合法的下游独立编号migration继续保留。该检查只验证源码树，不连接数据库或代替迁移验收。
 
 ## 两应用演练与证据
 

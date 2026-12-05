@@ -81,6 +81,43 @@ class StarterAppTests(unittest.TestCase):
         with self.assertRaises(app.Invalid):
             app.check_upgrade(self.repo, target)
 
+    def test_record_rejects_missing_or_modified_target_migration_without_writing(self):
+        target = self.target()
+        # Pre-merge checks must continue to accept a new foundation migration.
+        app.check_upgrade(self.repo, target)
+        self.command(self.repo, 'merge', '--no-edit', target)
+        merged = self.command(self.repo, 'rev-parse', 'HEAD')
+        path = self.repo / app.MIGRATIONS / '0002_second.sql'
+        for change in ['delete', 'modify']:
+            with self.subTest(change=change):
+                self.command(self.repo, 'reset', '--hard', merged)
+                if change == 'delete':
+                    path.unlink()
+                else:
+                    path.write_text('CREATE TABLE changed(id int);\n')
+                self.commit(self.repo, change + ' target migration')
+                before_lock = (self.repo / app.LOCK).read_bytes()
+                before_head = self.command(self.repo, 'rev-parse', 'HEAD')
+                with self.assertRaises(app.Invalid):
+                    app.record(self.repo, target)
+                self.assertEqual((self.repo / app.LOCK).read_bytes(), before_lock)
+                self.assertEqual(self.command(self.repo, 'rev-parse', 'HEAD'), before_head)
+                self.assertEqual(self.command(self.repo, 'status', '--porcelain'), '')
+
+    def test_record_preserves_downstream_migrations_and_allows_next_upgrade(self):
+        target = self.target()
+        self.write(self.repo, app.MIGRATIONS + '0100_business.sql', 'CREATE TABLE business(id int);\n')
+        self.commit(self.repo, 'add downstream migration')
+        app.check_upgrade(self.repo, target)
+        self.command(self.repo, 'merge', '--no-edit', target)
+        downstream = (self.repo / app.MIGRATIONS / '0100_business.sql').read_bytes()
+        app.record(self.repo, target)
+        self.commit(self.repo, 'record complete base')
+        self.assertEqual(app.read_lock(self.repo)['baseCommit'], target)
+        self.assertEqual((self.repo / app.MIGRATIONS / '0100_business.sql').read_bytes(), downstream)
+        next_target = self.target('0003_third.sql')
+        app.check_upgrade(self.repo, next_target)
+
     def test_existing_migration_rewrite_or_sequence_collision_rejected(self):
         target = self.target()
         self.write(self.repo, app.MIGRATIONS + '0002_app.sql', 'CREATE TABLE app(id int);\n')

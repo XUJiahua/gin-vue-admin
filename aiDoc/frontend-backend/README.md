@@ -14,5 +14,6 @@
 当前已拆分出的核心说明：
 
 - `boundary.md`
+- `starter-contract.md`: Starter 与 legacy 的分页和接口文档适用规则
 - `frontend-rules.md`
 - `frontend-utils.md`
