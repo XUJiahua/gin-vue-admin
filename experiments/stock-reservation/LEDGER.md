@@ -161,3 +161,17 @@
 - UNFROZEN pending review. No implementation Agent; business repairs 0/2.
 - Next: independent approval, formal freeze record, downstream implementation worktree
   and the one business Worker. Domain/full gate/R12 still NOT_RUN.
+
+
+### P02 review 03: mapping blocker closed; narrow CRLF correction
+
+- Full independent result saved ORACLE-REVIEW-03.md; a25aabc remains UNFROZEN.
+- Prior pathInfo conflict closed. Reviewer executed actual Vite plugin in memory and
+  confirmed prescribed mapping line restores original seed when removed.
+- Sole new P2: subprocess text=True universal-newline conversion lets CRLF blob pass
+  claimed byte-exact mapping validation; actual build would rewrite LF and fail clean.
+- Original preparation Worker dispatched binary Git blob reading + explicit UTF-8
+  decode without newline normalization and real-helper CRLF rejection selfcheck.
+- No additional scope/denominator change or large preflight rerun requested.
+- Preparation correction round 3; business implementation absent, repairs still 0/2.
+- Next: narrow corrected SHA, independent confirmation, then freeze and implement.
