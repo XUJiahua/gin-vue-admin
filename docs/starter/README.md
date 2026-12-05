@@ -15,6 +15,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | 业务参考模块 | 项目创建、列表、读取、修改、删除；所有者隔离、版本冲突、事务审计 |
 | 业务账号配置 | 离线严格计划、审阅SHA、本地/仅外部身份两种模式；不自动授权；见 account-provision.md |
 | legacy schema | 33表的PG/SQLite SQL基线、只读漂移检查、已有库显式哈希接管；见 legacy-schema.md |
+| Starter演进 | 本地项目复制、精确base lock、只读升级预检、两个独立应用升级演练；见 evolution.md |
 | 生产交付 | starterd嵌入前端、最小PG运行权限、健康/指标/审计关联与隔离备份恢复；见 production-delivery.md |
 | 迁移与 seed | PostgreSQL / SQLite；离线 CLI、校验和、事务、重复执行安全 |
 | 开发工具 | 默认关闭；开发显式启用；旧公开生成器入口改为 JWT + Casbin |
@@ -43,5 +44,6 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 - [业务附件与 legacy 显式导入](attachments.md)
 - [legacy SQL 基线与显式接管](legacy-schema.md)
 - [离线业务账号与首次登录](account-provision.md)
+- [项目复制与底座升级验证](evolution.md)
 - [专用生产交付与隔离恢复演练](production-delivery.md)
 - [验收与后续路线](roadmap.md)

@@ -344,9 +344,40 @@ jobs:
             starter-release
             web/test-results
 
+  evolution:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: python3 -m unittest discover -s scripts/tests -v
+      - name: Upgrade two independent applications and preserve business code/data
+        env:
+          STARTER_EVOLUTION_REPORT_DIR: ${{ runner.temp }}/starter-evolution
+        run: python3 scripts/verify-evolution.py
+      - run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starter-evolution-evidence
+          path: ${{ runner.temp }}/starter-evolution
+
   starter-gate:
     if: always()
-    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary, members, attachments, provisioning, customers, delivery]
+    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary, members, attachments, provisioning, customers, delivery, evolution]
     runs-on: ubuntu-latest
     steps:
       - name: Require all verification jobs
@@ -362,4 +393,5 @@ jobs:
           PROVISIONING: ${{ needs.provisioning.result }}
           CUSTOMERS: ${{ needs.customers.result }}
           DELIVERY: ${{ needs.delivery.result }}
-        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success && test "$MEMBERS" = success && test "$ATTACHMENTS" = success && test "$PROVISIONING" = success && test "$CUSTOMERS" = success && test "$DELIVERY" = success
+          EVOLUTION: ${{ needs.evolution.result }}
+        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success && test "$MEMBERS" = success && test "$ATTACHMENTS" = success && test "$PROVISIONING" = success && test "$CUSTOMERS" = success && test "$DELIVERY" = success && test "$EVOLUTION" = success

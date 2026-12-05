@@ -51,3 +51,4 @@ worktrees/
 /server/internal/starter/webui/assets/*
 !/server/internal/starter/webui/assets/README.txt
 /starter-release/
+/starter-evolution-reports/
