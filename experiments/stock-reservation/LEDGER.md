@@ -90,3 +90,23 @@
   nested gate image build remain NOT_RUN. Preparation checks are not domain passes.
 - Next: receive independent review; return findings to original preparation Worker as
   necessary, then approve/freeze exact oracle commit before starting business work.
+
+
+### P02 review 01: REQUEST CHANGES / preparation correction dispatched
+
+- Reviewer b3c101af completed independent read-only review; full original result saved
+  in `ORACLE-REVIEW-01.md`. Oracle fde928f1 is NOT approved/frozen.
+- Eight P1 findings: ACL bootstrap masks missing deployment grants; missing race C
+  compiler; missing Python no-bytecode setting; strict DTO request coverage gaps;
+  incomplete HTTP/list schema assertions; ineffective pagination adversarial fixture
+  and partial live-access matrix; success/concurrency row/audit checks too aggregated;
+  incomplete UI outcome and explicit conflict refresh assertions.
+- Two P2 findings: trace timeout/overwrite risks; allowlist excludes required docs,
+  requirement memory/index and downstream offline seed delivery.
+- Original preparation Worker af245bf9 resumed with full review file and explicit
+  correction contract, notifyOnFinish=true. Must supplement actual assertions and
+  executable environment preflight, regenerate manifest/hashes and commit; no business work.
+- Freeze-before-implementation invariant retained. First 77-case manifest is preserved
+  in original SHA; preparation may add coverage before freeze, must never drop old cases.
+- Preparation correction round 1; business first candidate absent, business repairs 0/2.
+- Next: review corrected preparation SHA and independent rereview; no human decision needed.
