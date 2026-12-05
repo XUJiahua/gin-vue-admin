@@ -601,3 +601,19 @@
   and interrupted originalrunner remain disclosed; no overallCI green claim.
 - Final actual80 run ongoing (Lead progress44pass/44complete), no final result yet.
   R12 remains conditional and not run. No further code changes allowed.
+
+
+### FINAL NORMAL ACTUAL PASS80/80 and11/11
+
+- Unchanged frozen oracle completed all80 finald11 cases exit0, no skips/not_run, all11
+  normal groups pass. Actual report/log retained final-d11dcc41/domain-report.json/domain.log.
+  FINAL-NORMAL-RESULT.json records result, two repairs, review and exact gate applicability.
+- No old79 report edited. R12 normal-all-pass prerequisite now satisfied.
+- Lead created isolated mutant workspacewks_76d42154190e66c2, worktree
+  /home/jiahua/.paseo/worktrees/236zt2m8/stock-reservation-mutant, branch
+  experiment/stock-reservation-mutant, basedorigin/main then fast-forwardfinald11.
+- Mutant only removes release linked-lot owner defenses in reservation query, lot lock
+  and lot update; retains reservation owner and tenant/auth/membership checks. Lead-created
+  defect control is not a third business repair; final candidate branch untouched.
+- Next compile/start mutant with same restricted runtime env, bothR01smoke then original
+  frozenR02.downgrade-release. Must observe unauthorized replenish+audit, not just error.

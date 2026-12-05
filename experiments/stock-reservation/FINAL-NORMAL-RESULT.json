@@ -1,0 +1,17 @@
+{
+  "candidate": "d11dcc41c66443851b85d6460d5dff55b65f35c8",
+  "oracle": "ba9160c7f7c19c1f95d16ec412069ef11e18dcbb",
+  "normalCases": {
+    "passed": 80,
+    "expected": 80,
+    "not_run": 0
+  },
+  "normalGroups": {
+    "passed": 11,
+    "expected": 11
+  },
+  "businessRepairsUsed": 2,
+  "independentCodeAndGateReview": "approved",
+  "R12": "in_progress",
+  "gateSource": "LEAD-GATE-DECISION.json; recovered original-command component coverage, actual GitHub12/14 not green"
+}
