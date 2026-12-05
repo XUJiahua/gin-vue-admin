@@ -350,3 +350,17 @@
   keeping original script/verifier/all28 assertions/workorders unchanged, but requires
   explicit scope interpretation/authorization before change. Other checks continue.
 - Business repair2 not started. R12 still waits normal all-pass prerequisite.
+
+
+### PR18 evolution and starter-gate actual failures preserved
+
+- Evolution job145729277477 failed on7a639379; raw log saved under repair1 evidence/github-ci.
+  Exact observed failure is `Git operation failed: -c user.name=Starter CI` while
+  verify-evolution.py:135 merges downstream candidate target into generated synthetic app.
+  It is NOT an observed starter-app create lock-rejection message; distinguish actual
+  evidence from pre-freeze applicability analysis. Downstream lock incompatibility remains
+  the reason this foundation-only experiment is not an app evolution acceptance.
+- Aggregate starter-gate job145730262471 failed (actual GitHub outcome); do not claim green.
+- Frozen applicable foundation evolution still must execute from clean pinned12779c4e
+  with explicit fixed target. Its local result is separate from failed downstream CI.
+- Other jobs/isolated local checks continue; no changes to oracle/core tests/workflow.
