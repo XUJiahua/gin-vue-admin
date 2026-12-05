@@ -576,3 +576,16 @@
 - Final release build encountered root-owned ignored web/dist from container; failure
   preserved, only this experiment ignored output chowned back; final rebuild underway.
 - Next actual80-case full final rerun against final-SHA embedded build, conditionalR12.
+
+
+### Actual FINAL80 rerun started on final embedded release
+
+- Final d11 release successfully rebuilt; SHA256SUMS valid and manifest revision exactlyd11.
+  Ignored web/dist output ownership recovery fixed prior build environment permission failure.
+- Verified old experiment executable/PID only replaced; new runtimePID1676591 listens19111,
+  six-variable runtime env only. Ready check completed before oracle, avoiding startup race.
+- Actual unchanged frozen oracle running all80 cases with candidate=d11, unique attempt
+  final-round2 and new lead-adjudicated-gates.json input. Report/log under final evidence.
+- Independent Reviewer811c03ba separately checking evidence decision for missing/false-pass
+  coverage; no additional implementation audit or source repair. No old report edited.
+- ConditionalR12 still NOT_RUN until actual normal final80 all-pass.
