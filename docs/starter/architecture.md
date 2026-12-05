@@ -26,7 +26,7 @@ GVA 的 Casbin 管理角色与租户业务授权分别管理。新业务 API 不
 请求体上限 4 KiB。服务端赋值租户、所有者和 UUID。
 
 更新/删除要求当前版本，并在同一事务中检查范围、锁定记录、写入及追加审计。
-审计只保存 actor/action/resource/tenant/time，不保存 token 或项目正文。
+审计保存 actor/action/resource/tenant/time 与服务端 request/trace/span ID，不保存 token 或项目正文。
 审计失败会回滚业务写入；授权 seed 与审计也同事务。成员撤权在下一次操作检查时生效；
 已经完成授权检查的并发请求可能继续完成，当前没有为撤权提供线性一致的 fencing。
 
@@ -51,3 +51,5 @@ legacy-admin 默认关闭。显式开启时，每个旧路由（含原 public �
 
 SQL/Excel导出导入、URL/分片旧文件、版本数据、旧API Token及未租户化客户路由只在显式development/tools/legacy-admin下注册；
 Engine同样拒绝生产中的漏注册。Casbin角色分配等保留管理功能仍是高信任能力，不得作为租户业务功能开放。
+
+专用生产入口、嵌入UI静态白名单、PG最小权限与运行/恢复边界见 [生产交付](production-delivery.md)。

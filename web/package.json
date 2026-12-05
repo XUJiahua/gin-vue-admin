@@ -10,7 +10,7 @@
     "limit-build": "npm install increase-memory-limit-fixbug cross-env -g && npm run fix-memory-limit && node ./limit && npm run build",
     "preview": "vite preview --host --mode development",
     "fix-memory-limit": "cross-env LIMIT=4096 increase-memory-limit",
-    "lint:starter": "eslint src/api/starter src/view/starter tests playwright.config.js",
+    "lint:starter": "eslint src/api/starter src/view/starter tests playwright.config.js playwright.delivery.config.js",
     "test:e2e": "playwright test"
   },
   "type": "module",

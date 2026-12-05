@@ -49,6 +49,8 @@ go build -o /tmp/starterctl ./cmd/starterctl
 
 ## 生产切换
 
+新部署优先使用 [专用starterd交付包](production-delivery.md)，其中固定生产边界、无配置文件secret、header-only本地JWT和最小PG角色检查。以下保留旧入口的兼容配置说明。
+
 复制本地配置为未跟踪的 `server/config.production.local.yaml`，保留实际连接设置，修改：
 
 ```yaml
@@ -108,6 +110,6 @@ go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/st
 客户CRUD与旧数据映射见[客户模块](customers.md)，完整分类见[legacy数据清单](legacy-data-inventory.md)。
 legacy离线建表、已有库接管和只读启动检查见 [schema基线](legacy-schema.md)。
 
-CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning / customers，汇总检查名称为 `starter-gate`。
+CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning / customers / delivery，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

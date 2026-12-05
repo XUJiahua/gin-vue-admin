@@ -2,6 +2,9 @@ package middleware
 
 import (
 	"errors"
+	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 	"strconv"
 	"time"
 
@@ -25,6 +28,17 @@ func JWTAuth() gin.HandlerFunc {
 			response.NoAuth("未登录或非法访问，请登录", c)
 			c.Abort()
 			return
+		}
+		if global.GVA_CONFIG.Starter.HeaderOnly {
+			var count int64
+			if err := global.GVA_DB.WithContext(c.Request.Context()).Session(&gorm.Session{Logger: logger.Discard}).Model(&system.JwtBlacklist{}).Where("jwt = ?", token).Count(&count).Error; err != nil {
+				c.AbortWithStatusJSON(503, gin.H{"code": 503, "msg": "session validation unavailable"})
+				return
+			}
+			if count > 0 {
+				c.AbortWithStatusJSON(401, gin.H{"code": 401, "msg": "session revoked"})
+				return
+			}
 		}
 		if isBlacklist(token) {
 			response.NoAuth("您的帐户异地登陆或令牌失效", c)

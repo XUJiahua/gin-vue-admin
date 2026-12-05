@@ -26,6 +26,9 @@ func ClearToken(c *gin.Context) {
 }
 
 func SetToken(c *gin.Context, token string, maxAge int) {
+	if global.GVA_CONFIG.Starter.HeaderOnly {
+		return
+	}
 	// 增加cookie x-token 向来源的web添加
 	host, _, err := net.SplitHostPort(c.Request.Host)
 	if err != nil {
@@ -41,7 +44,7 @@ func SetToken(c *gin.Context, token string, maxAge int) {
 
 func GetToken(c *gin.Context) string {
 	token := c.Request.Header.Get("x-token")
-	if token == "" {
+	if token == "" && !global.GVA_CONFIG.Starter.HeaderOnly {
 		j := NewJWT()
 		token, _ = c.Cookie("x-token")
 		claims, err := j.ParseToken(token)

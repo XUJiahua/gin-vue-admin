@@ -5,7 +5,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 基线：上游 main `dcac232a`。版权和上游标识保留。
 
 当前已实现 P0 业务边界与项目参考模块、P1 外部身份、P2 Git-first 生成与独立验收，以及 P3-A 管理域隔离、P3-B1 成员管理和 P3-B2a 私有业务附件/显式 legacy 附件导入，以及 P3-B2b1 legacy SQL 基线与接管、P3-B2b2a 离线业务账号配置。
-每个阶段通过单独 PR 交付；生产治理与交付仍有后续任务。
+每个阶段通过单独 PR 交付。P3含客户显式迁移；P4提供专用生产交付包和隔离恢复演练，真实staging/容量仍需部署验证。
 
 | 能力 | 当前状态与边界 |
 | --- | --- |
@@ -15,6 +15,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | 业务参考模块 | 项目创建、列表、读取、修改、删除；所有者隔离、版本冲突、事务审计 |
 | 业务账号配置 | 离线严格计划、审阅SHA、本地/仅外部身份两种模式；不自动授权；见 account-provision.md |
 | legacy schema | 33表的PG/SQLite SQL基线、只读漂移检查、已有库显式哈希接管；见 legacy-schema.md |
+| 生产交付 | starterd嵌入前端、最小PG运行权限、健康/指标/审计关联与隔离备份恢复；见 production-delivery.md |
 | 迁移与 seed | PostgreSQL / SQLite；离线 CLI、校验和、事务、重复执行安全 |
 | 开发工具 | 默认关闭；开发显式启用；旧公开生成器入口改为 JWT + Casbin |
 | MCP | 独立开发进程，显式开启，仅监听 loopback；不能作为生产 Agent 工具服务 |
@@ -42,4 +43,5 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 - [业务附件与 legacy 显式导入](attachments.md)
 - [legacy SQL 基线与显式接管](legacy-schema.md)
 - [离线业务账号与首次登录](account-provision.md)
+- [专用生产交付与隔离恢复演练](production-delivery.md)
 - [验收与后续路线](roadmap.md)

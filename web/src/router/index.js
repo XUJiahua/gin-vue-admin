@@ -30,7 +30,7 @@ const routes = [
   },
   {
     path: '/',
-    redirect: '/login'
+    redirect: import.meta.env.VITE_STARTER_ENTRY === '1' ? '/starter/projects' : '/login'
   },
   {
     path: '/init',

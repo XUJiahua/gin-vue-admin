@@ -30,7 +30,7 @@ JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖�
 | P3-B2b2a 业务账号配置 | 已实现：显式计划/审阅SHA、本地密码或external-only、无默认grant、首次登录/独立授权闭环 | 见 account-provision-task.md、account-provision.md、provisioning与Keycloak/PG CI |
 | P3-B2b2b legacy数据工具 | 已实现：六个高风险namespace生产不注册，Engine防漏；仅显式开发工具域可用 | 见 legacy-tool-trim-task.md、legacy-tool-trim.md 与 PG/admin-boundary CI |
 | P3-B2c 客户数据迁移 | 已实现：客户tenant/owner UI/API、源hash扫描/显式映射、原子导入及重放；固定33表归属清单 | 见 customers-task.md、customers.md、legacy-data-inventory.md 与 customers/PG/Keycloak CI |
-| P4 生产交付 | 独立 DB roles、部署/备份恢复、readiness、request ID/metrics/trace、审计检索 | staging E2E、备份恢复演练、发布回退、负载与故障测试 |
+| P4 生产交付 | 已实现专用starterd/嵌入前端、PG角色隔离、readiness/metrics/请求审计关联、离线审计、隔离备份恢复 | 见 production-delivery-task.md/production-delivery.md 与 delivery CI；真实staging、容量/高可用、外部告警仍待部署验证 |
 | P5 Starter 演进 | 下游模块契约版本、上游升级策略、脚手架复制与升级验证 | 两个独立应用验证底座更新可传播，且业务代码改动可控 |
 
 后续任务同样走 worktree/PR/CI/review。不要将上游生成器有 MCP 接口等同于生产 Agent

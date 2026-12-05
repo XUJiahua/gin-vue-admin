@@ -291,9 +291,61 @@ jobs:
           name: customers-browser-results
           path: web/test-results
 
+  delivery:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: starter
+          POSTGRES_PASSWORD: starter-ci-only
+          POSTGRES_DB: starter
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U starter"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STARTER_DELIVERY_CI: '1'
+      STARTER_DELIVERY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Build and replay release hashes
+        run: |
+          bash scripts/build-starter-release.sh
+          cp starter-release/SHA256SUMS "$RUNNER_TEMP/first-release-sha256"
+          bash scripts/build-starter-release.sh
+          cmp "$RUNNER_TEMP/first-release-sha256" starter-release/SHA256SUMS
+      - name: Real production container, runtime role and backup restore drill
+        run: python3 scripts/verify-delivery.py
+      - name: Verify reviewed sources are unchanged by delivery verification
+        run: |
+          git restore -- web/src/pathInfo.json
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starter-linux-amd64-delivery
+          retention-days: 7
+          path: |
+            starter-release
+            web/test-results
+
   starter-gate:
     if: always()
-    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary, members, attachments, provisioning, customers]
+    needs: [backend, postgres, frontend, keycloak, generated, admin-boundary, members, attachments, provisioning, customers, delivery]
     runs-on: ubuntu-latest
     steps:
       - name: Require all verification jobs
@@ -308,4 +360,5 @@ jobs:
           ATTACHMENTS: ${{ needs.attachments.result }}
           PROVISIONING: ${{ needs.provisioning.result }}
           CUSTOMERS: ${{ needs.customers.result }}
-        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success && test "$MEMBERS" = success && test "$ATTACHMENTS" = success && test "$PROVISIONING" = success && test "$CUSTOMERS" = success
+          DELIVERY: ${{ needs.delivery.result }}
+        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success && test "$ADMIN_BOUNDARY" = success && test "$MEMBERS" = success && test "$ATTACHMENTS" = success && test "$PROVISIONING" = success && test "$CUSTOMERS" = success && test "$DELIVERY" = success

@@ -8,7 +8,7 @@ import (
 )
 
 // Register exposes no binding/provisioning API. Provisioning is an offline operation.
-func (s *Service) Register(group *gin.RouterGroup) {
+func (s *Service) Register(group *gin.RouterGroup, localLogout ...func(*gin.Context) error) {
 	group.Use(func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		c.Header("Pragma", "no-cache")
@@ -52,6 +52,14 @@ func (s *Service) Register(group *gin.RouterGroup) {
 		if len(s.providers) > 0 && !s.RequireOrigin(c.Request) {
 			c.AbortWithStatusJSON(403, gin.H{"code": 403, "msg": "request origin denied"})
 			return
+		}
+		if !s.HasSession(c.Request) {
+			for _, logout := range localLogout {
+				if err := logout(c); err != nil {
+					authError(c, err)
+					return
+				}
+			}
 		}
 		if err := s.Logout(c.Request.Context(), c.Request); err != nil {
 			authError(c, err)

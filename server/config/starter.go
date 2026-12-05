@@ -7,6 +7,11 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
+	Operations        bool        `mapstructure:"operations" json:"operations" yaml:"operations"`
+	ObserveTokenEnv   string      `mapstructure:"observe-token-env" json:"observe-token-env" yaml:"observe-token-env"`
+	WebUI             bool        `mapstructure:"web-ui" json:"web-ui" yaml:"web-ui"`
+	HeaderOnly        bool        `mapstructure:"header-only" json:"header-only" yaml:"header-only"`
+	TrustedProxies    []string    `mapstructure:"trusted-proxies" json:"trusted-proxies" yaml:"trusted-proxies"`
 	Customers         bool        `mapstructure:"customers" json:"customers" yaml:"customers"`
 	LegacySchemaCheck bool        `mapstructure:"legacy-schema-check" json:"legacy-schema-check" yaml:"legacy-schema-check"`
 	Attachments       bool        `mapstructure:"attachments" json:"attachments" yaml:"attachments"`
@@ -60,6 +65,12 @@ func (s Server) ValidateStarter() error {
 		if prefix != "" || singular {
 			return fmt.Errorf("legacy-schema-check requires standard table names (no prefix/singular)")
 		}
+	}
+	if s.Starter.Operations && (!s.Starter.Projects || s.Starter.ObserveTokenEnv == "") {
+		return fmt.Errorf("operations requires projects and observe-token-env")
+	}
+	if s.Starter.WebUI && (!s.Starter.Projects || s.System.RouterPrefix != "/api") {
+		return fmt.Errorf("web-ui requires projects and /api router prefix")
 	}
 	if s.Starter.Customers && !s.Starter.Projects {
 		return fmt.Errorf("starter.customers requires starter.projects")

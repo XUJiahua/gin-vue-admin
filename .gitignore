@@ -46,3 +46,8 @@ worktrees/
 
 /web/test-results/
 /web/playwright-report/
+
+# Release embeds are built from tracked frontend sources, never committed.
+/server/internal/starter/webui/assets/*
+!/server/internal/starter/webui/assets/README.txt
+/starter-release/

@@ -22,7 +22,11 @@ func registerStarter(engine *gin.Engine) {
 	if err != nil {
 		panic(fmt.Errorf("starter OIDC initialization failed: %w", err))
 	}
-	auth.Register(engine.Group(global.GVA_CONFIG.System.RouterPrefix + "/starter/auth"))
+	logout := []func(*gin.Context) error{}
+	if global.GVA_CONFIG.Starter.HeaderOnly {
+		logout = append(logout, starterLocalLogout)
+	}
+	auth.Register(engine.Group(global.GVA_CONFIG.System.RouterPrefix+"/starter/auth"), logout...)
 	if !global.GVA_CONFIG.Starter.Projects {
 		return
 	}

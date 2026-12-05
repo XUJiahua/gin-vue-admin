@@ -16,7 +16,7 @@ export default ({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   viteLogo(env)
 
-  const timestamp = Date.parse(new Date())
+  const timestamp = process.env.SOURCE_DATE_EPOCH ? Number(process.env.SOURCE_DATE_EPOCH) * 1000 : Date.now()
 
   const alias = {
     '@': path.resolve(import.meta.dirname, './src'),

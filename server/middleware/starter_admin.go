@@ -17,7 +17,7 @@ const starterAdminVerified = "starter.admin.authorized"
 // StarterBoundary must be installed on the Engine BEFORE registering any route.
 // The positive allowlist uses Gin's matched route pattern, not caller path hints.
 // All other registered paths (including future plugins) inherit the admin gate.
-func StarterBoundary(db *gorm.DB, cfg config.Server) []gin.HandlerFunc {
+func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gin.HandlerFunc {
 	prefix := cfg.System.RouterPrefix
 	public := map[string]bool{}
 	add := func(method, path string) { public[method+" "+prefix+path] = true }
@@ -25,6 +25,16 @@ func StarterBoundary(db *gorm.DB, cfg config.Server) []gin.HandlerFunc {
 		add("POST", path)
 	}
 	add("GET", "/health")
+	if cfg.Starter.Operations {
+		public["GET /readyz"] = true
+		public["GET /metrics"] = true
+	}
+	if cfg.Starter.WebUI {
+		for _, path := range staticPaths {
+			public["GET "+path] = true
+			public["HEAD "+path] = true
+		}
+	}
 	for _, path := range []string{"/providers", "/session", "/oidc/:provider/login", "/oidc/:provider/callback"} {
 		add("GET", "/starter/auth"+path)
 	}

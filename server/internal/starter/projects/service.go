@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta"
 	"regexp"
 	"strings"
 	"time"
@@ -48,12 +49,23 @@ type Project struct {
 func (Project) TableName() string { return "starter_projects" }
 
 type AuditEvent struct {
+	RequestID  string    `json:"requestId"`
+	TraceID    string    `json:"traceId"`
+	SpanID     string    `json:"spanId"`
 	ID         string    `json:"id" gorm:"primaryKey"`
 	TenantID   string    `json:"tenantId"`
 	Actor      string    `json:"actor"`
 	Action     string    `json:"action"`
 	ResourceID string    `json:"resourceId"`
 	CreatedAt  time.Time `json:"createdAt"`
+}
+
+func (a *AuditEvent) BeforeCreate(tx *gorm.DB) error {
+	ids := requestmeta.From(tx.Statement.Context)
+	a.RequestID = ids.RequestID
+	a.TraceID = ids.TraceID
+	a.SpanID = ids.SpanID
+	return nil
 }
 
 func (AuditEvent) TableName() string { return "starter_audit_events" }

@@ -3,7 +3,11 @@ package initialize
 import (
 	"context"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtimehttp"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui"
+	"io"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/docs"
@@ -27,16 +31,44 @@ func Routers() *gin.Engine {
 	}
 
 	Router := gin.New()
+	if err := Router.SetTrustedProxies(global.GVA_CONFIG.Starter.TrustedProxies); err != nil {
+		panic("invalid trusted proxy configuration")
+	}
+	var static map[string][]byte
+	paths := []string{}
+	if global.GVA_CONFIG.Starter.WebUI {
+		var err error
+		static, err = webui.Routes()
+		if err != nil {
+			panic(err)
+		}
+		for p := range static {
+			paths = append(paths, p)
+		}
+	}
+	var observer *runtimehttp.Observer
+	if global.GVA_CONFIG.Starter.Operations {
+		var err error
+		observer, err = runtimehttp.New(os.Getenv(global.GVA_CONFIG.Starter.ObserveTokenEnv), global.GVA_LOG)
+		if err != nil {
+			panic(err)
+		}
+		Router.Use(observer.Middleware())
+	}
 	// 使用自定义的 Recovery 中间件，记录 panic 并入库
-	Router.Use(middleware.GinRecovery(true))
-	if gin.Mode() == gin.DebugMode {
+	if global.GVA_CONFIG.Starter.Operations {
+		Router.Use(gin.CustomRecoveryWithWriter(io.Discard, func(c *gin.Context, _ any) { c.AbortWithStatusJSON(500, gin.H{"code": 500, "msg": "request failed"}) }))
+	} else {
+		Router.Use(middleware.GinRecovery(true))
+	}
+	if gin.Mode() == gin.DebugMode && !global.GVA_CONFIG.Starter.Operations {
 		Router.Use(gin.LoggerWithFormatter(func(p gin.LogFormatterParams) string {
 			// Authorization codes/state must never appear in access logs.
 			return fmt.Sprintf("%s %s %d %s\n", p.Method, strings.SplitN(p.Path, "?", 2)[0], p.StatusCode, p.Latency)
 		}))
 	}
 
-	Router.Use(middleware.StarterBoundary(global.GVA_DB, global.GVA_CONFIG)...)
+	Router.Use(middleware.StarterBoundary(global.GVA_DB, global.GVA_CONFIG, paths...)...)
 	if global.GVA_CONFIG.Starter.LegacyAdmin && global.GVA_DB != nil {
 		if err := migrate.Check(context.Background(), global.GVA_DB); err != nil {
 			panic(fmt.Errorf("legacy administration requires offline Starter migration: %w", err))
@@ -117,6 +149,12 @@ func Routers() *gin.Engine {
 	}
 
 	registerStarter(Router)
+	if observer != nil {
+		observer.Register(Router, starterReady)
+	}
+	if static != nil {
+		webui.Register(Router, static)
+	}
 
 	global.GVA_ROUTERS = Router.Routes()
 
