@@ -438,3 +438,18 @@
 - Exact actual failure is starter_app.Invalid Git operation failed during merge,
   not observed create-lock rejection. No workflow/checker/oracle changes or new exclusions.
 - Other checks/local gate supervision remain ongoing; final aggregate status pending.
+
+
+### FINAL GitHub CI complete:12/14, generated fixed
+
+- https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47538671320 complete failure,
+  final SHA d11dcc41. Twelve actual successful jobs: backend/postgres/frontend/generated/
+  keycloak/admin-boundary/members/attachments/provisioning/customers/delivery/dependencies.
+- Failed evolution (actual downstream synthetic-app merge) and aggregate starter-gate;
+  this is NOT a green GitHub gate and will remain disclosed on PR18/final report.
+- Original generated now succeeds on final SHA; job145731752909 raw log and run-state
+  retained final-d11dcc41/github-ci. No tests/assertions/workorder source modified.
+- Execution Worker told to reuse true final-SHA CI original commands/artifacts rather
+  than duplicate already-green suites without evidence; still requires explicit frozen
+  gate-key coverage, exact local verify.sh entry and fixed-foundation full evolution.
+- Domain final rerun/R12 remain pending trustworthy completion; no manual pass edits.
