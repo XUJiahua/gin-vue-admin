@@ -429,3 +429,12 @@
 - Candidate d11 pushed to existing PR18; final local original gate execution pending.
   Final80-case run will follow complete trusted gate evidence and R12 after normal pass.
   Business repairs2/2 exhausted; no further automatic implementation changes.
+
+
+### Final SHA actual CI evolution failure retained
+
+- d11dcc41 job145731752916 failed in run47538671320, actual same synthetic-app merge
+  target operation in verify-evolution.py:135; log retained final-d11dcc41/github-ci/evolution.log.
+- Exact actual failure is starter_app.Invalid Git operation failed during merge,
+  not observed create-lock rejection. No workflow/checker/oracle changes or new exclusions.
+- Other checks/local gate supervision remain ongoing; final aggregate status pending.
