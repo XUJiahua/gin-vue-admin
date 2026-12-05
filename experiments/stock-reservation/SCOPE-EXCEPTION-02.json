@@ -1,0 +1,19 @@
+{
+  "approvedAtUTC": "2026-12-05T15:50:52.497231+00:00",
+  "approvedBy": "Parent Lead under existing frozen allowlist.exceptionPolicy",
+  "path": "contracts/examples/inventory.json",
+  "onlyAllowedField": "migration",
+  "before": "0010_inventory",
+  "after": "0011_inventory",
+  "reason": "Uninstalled original inventory example must append after actual installed0010_stock_reservations; original verifier rejected prior fixture before fixed28. No test behavior/inputs/assertions change.",
+  "failureEvidence": {
+    "ci": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47537874926/job/145729277693",
+    "candidate": "7a639379646e5ae5c51d3d7072913899767826c6",
+    "log": "/home/jiahua/.paseo/experiments/stock-reservation-11my3o3u/evidence/repair1-7a639379/github-ci/generated.log"
+  },
+  "forbidden": "No fields/acceptance delta, existing SQL/workorders/script/verifier/fixed28/oracle/checker/80case change; no installed business migration renumber.",
+  "repairRound": 2,
+  "maxRepairs": 2,
+  "verification": "Original generated on final SHA must replay seven workorders files exactly, pass workorders28 and inventory28, reject original self-consistent owner mutant; fresh independent review of net diff and two scope exceptions; original checker extra-path failure retained; actual frozen80case and R12 on final SHA.",
+  "reuse": "Unchanged checks may be reused with explicit final-SHA delta binding. No manual report editing. GitHub CI/evolution failure remains visible; foundation-only evolution fixed12779 evidence separate."
+}

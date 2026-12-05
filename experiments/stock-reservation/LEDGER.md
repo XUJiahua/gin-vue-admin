@@ -387,3 +387,18 @@
   initial e4 was old file. Redundant browser download attempts/stale daemon PID recovery
   preserved in stocklab11-gate-evidence/supervision; container-only external pnpm store,
   no candidate source changes. Original gate still pending/failed where reported.
+
+
+### SCOPE EXCEPTION02 approved BEFORE business repair2/2
+
+- Parent Lead inspected fixed inventory manifest, original script/verifier append logic
+  and existing frozen exceptionPolicy. SCOPE-EXCEPTION-02.json records exact path/value
+  compatibility delta: contracts/examples/inventory.json migration0010_inventory->0011_inventory.
+- Original business Worker only implements this single-string JSON change; conservatively
+  final repair2/2. All other JSON content/SQL/workorders/scripts/28 assertions/oracle/
+  checker/80case manifest unchanged. Preparation Worker forbidden candidate source changes.
+- Final SHA must run original generated successfully (seven-file replay,28+28, original
+  owner mutant rejected), independent review plus actual frozen final acceptance/R12.
+- Reuse unchanged original checks only with explicit final-SHA delta binding. No manual
+  report edits, no new exclusions. Original GitHub failures retained; actual evolution
+  merge failure distinct from separately fixed-foundation evolution evidence.
