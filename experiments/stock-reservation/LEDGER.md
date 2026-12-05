@@ -482,3 +482,17 @@
   temporary-app npm dependencies. No source/oracle or host global config changes.
 - applicable-gates-aggregation.json still verify/evolution/clean PENDING. No complete
   gate/R11 final pass claimed. Lead waiting completion notification, not polling agents.
+
+
+### Local verify environment failure retained: exited Vite lock PID
+
+- Original verify-final first execution backend/lint/build/default3browser tests passed;
+  next mode Vite cache lock referenced exited zombiePID41746, containerPID1=sleep did
+  not reap descendants. Original log/JSON retained; only provenZ/absent experiment dev
+  locks archived/removed, no bypass-lock or source/test changes.
+- Execution Worker started original verify-final-retry1; Lead advised fix root reaping
+  via container subreaper (e.g. tini -s wrapping unchanged original command), avoid
+  repeated full backend reruns for same zombie root cause; actual per-mode original
+  results may be explicitly mapped, never invented. Foundation npmci continues.
+- Applicable aggregation reported7/10 genuine satisfied; verify/evolution/clean still
+  pending/oldfail. No R11 final acceptance or R12 result claimed.
