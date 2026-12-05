@@ -1,0 +1,34 @@
+{
+  "candidate": "d11dcc41c66443851b85d6460d5dff55b65f35c8",
+  "oracle": "ba9160c7f7c19c1f95d16ec412069ef11e18dcbb",
+  "mutant": "a17229cdf074127156c382fa16c036fd015a7faf",
+  "normal": {
+    "passedGroups": 11,
+    "expectedGroups": 11,
+    "passedCases": 80,
+    "expectedCases": 80,
+    "not_run": 0
+  },
+  "defectControl": {
+    "passedGroups": 1,
+    "expectedGroups": 1,
+    "targetCase": "R02.downgrade-release",
+    "normalSmoke": "2/2 pass",
+    "expectedHTTP": 404,
+    "actualHTTP": 200,
+    "SQL": "Bob lot18->20, release audit by Alice after own-write downgrade",
+    "oracleCaseStatus": "fail (expected mutant rejection)"
+  },
+  "repairBudget": {
+    "used": 2,
+    "maximum": 2
+  },
+  "firstCandidate": "3/80, 0/11 groups",
+  "repair1": "79/80, 10/11 groups",
+  "finalGitHub": "12/14 successful; evolution and starter-gate failed",
+  "gateApplicability": "Recovered original-command component coverage accepted independently; local full-entry failures retained; fixed foundation-only evolution112/112 separate evidence",
+  "scopeExceptions": [
+    "server/middleware/starter_admin.go exact5routes",
+    "contracts/examples/inventory.json migration0010->0011 only"
+  ]
+}

@@ -617,3 +617,20 @@
   defect control is not a third business repair; final candidate branch untouched.
 - Next compile/start mutant with same restricted runtime env, bothR01smoke then original
   frozenR02.downgrade-release. Must observe unauthorized replenish+audit, not just error.
+
+
+### R12 ACTUAL DETECTION complete (independent final evidence check pending)
+
+- MutantSHA a17229cdf074127156c382fa16c036fd015a7faf compiled and started using restricted
+  six-variable runtime environment; originalR01 release+fulfill smoke both PASS.
+- Same frozen oracle --mutant exited1 with exactlyR02.downgrade-release FAIL because
+  actualHTTP200 != expected404; not compile/startup/script failure.
+- Lead independent SQL proof saved: Bob lot18->20/version3, Alice own-write membership,
+  reservationownerAlice/releasedv2, correctreserve+unauthorizedrelease audits. Thus target
+  mutation genuinely replenished foreign-owner stock; unique1file diff recorded.
+- Normal80/80+11/11 and defectcontrol1/1 recorded RESULT.json. Businessrepairs2/2.
+  Initial3/80 and round1 79/80 preserved. FinalGitHub12/14 with actualevolution/aggregatefail
+  remains disclosed; applicable recovered gate evidence independently accepted.
+- External final/mutantSHA256SUMS regenerated for raw reports/logs/trace manifests/proof.
+- Next independent R12 evidence confirmation, report/PR update, stop only recorded
+  experiment-owned runtime/containers while retaining source/evidence/caches as documented.
