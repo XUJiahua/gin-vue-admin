@@ -2,6 +2,7 @@
 
 使用 Node 24 与 package.json 固定的 pnpm 10.34.8。从 web/ 目录运行；先执行 `corepack enable`。
 仅维护 pnpm-lock.yaml，不混用 npm install 或另建 package-lock.json。
+生产产物通过 scripts/build-starter-release.sh 嵌入 starterd；不发布独立前端镜像。开发时 Vite 代理 API，无需 Nginx。
 
 ## Project setup
 
@@ -39,7 +40,6 @@ pnpm run lint:starter
 ```lua
 web
  ├── babel.config.js
- ├── Dockerfile
  ├── favicon.ico
  ├── index.html                 -- 主页面
  ├── limit.js                   -- 助手代码

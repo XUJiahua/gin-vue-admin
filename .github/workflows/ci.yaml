@@ -72,8 +72,6 @@ jobs:
         working-directory: web
       - run: pnpm run build
         working-directory: web
-      - name: Verify legacy web Docker entry
-        run: docker build -t starter-web:ci web
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: web
       - run: pnpm run test:e2e
@@ -352,7 +350,7 @@ jobs:
         working-directory: web
       - name: Build and replay release hashes
         run: |
-          bash scripts/build-starter-release.sh
+          make build
           cp starter-release/SHA256SUMS "$RUNNER_TEMP/first-release-sha256"
           bash scripts/build-starter-release.sh
           cmp "$RUNNER_TEMP/first-release-sha256" starter-release/SHA256SUMS

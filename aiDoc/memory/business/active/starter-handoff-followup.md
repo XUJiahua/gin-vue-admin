@@ -9,3 +9,4 @@
 - 后续按依赖链审阅 #1–#13；合并需明确授权，staging 需目标和 secret 引用，不猜测环境。
 - 不在本轮进行公共授权/审计大重构，S3 先记录边界与后续验收要求。
 - 用户随后明确选择统一回上游 pnpm；独立后续 PR 同步 lock、CI、Docker、audit 与升级演练，范围见 `docs/starter/pnpm-task.md`。旧基线应用仍按旧锁验收，不重写历史证据。
+- 用户进一步明确：不考虑上游部署兼容，退役CentOS7二合一与独立Nginx前端部署，生产统一Vue dist嵌入Go starterd；开发Vite+Go，无需Nginx。Makefile及部署入口按该方向收敛。

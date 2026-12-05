@@ -21,6 +21,6 @@ export default defineConfig({
   },
   webServer: [
     { command: 'cd ../server && go run -tags=starter_e2e ./internal/starter/e2e', url: 'http://127.0.0.1:18888/health', timeout: 180000 },
-    { command: 'npx vite --host 127.0.0.1 --port 18080 --mode test', url: 'http://127.0.0.1:18080', timeout: 60000 }
+    { command: 'pnpm exec vite --host 127.0.0.1 --port 18080 --mode test', url: 'http://127.0.0.1:18080', timeout: 60000 }
   ]
 })

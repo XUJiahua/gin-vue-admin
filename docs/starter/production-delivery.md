@@ -1,5 +1,11 @@
 # 生产交付（P4）
 
+本项目生产入口统一为内嵌真实 Vue dist 的 Go `starterd` 与单一 scratch 镜像。
+不发布独立前端/Nginx镜像；CentOS7二合一、旧server镜像及其Compose/Kubernetes模板已退役。
+`make build` 生成发布包，`make image`/`make images` 构建同一个Starter镜像，不创建外部部署。
+开发使用 Vite 代理 Go API，无需 Nginx。生产 HTTPS 由部署平台的网关/负载均衡等入口终结，
+不要求安装 Nginx；可信代理规则仍需按实际入口配置。详见 [部署入口](../../deploy/README.md)。
+
 `starterd` 是独立的生产业务进程。固定 production、PG、/api、header-only本地JWT、
 嵌入前端、所有Starter模块，不加载上游开发启动器、管理员工具、HTTP迁移或默认账号。
 只读schema检查通过才监听；离线操作继续使用 `starterctl` 与独立owner凭据。

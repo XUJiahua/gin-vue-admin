@@ -99,7 +99,7 @@ def start(name, port, db):
 
 def browser(base, suffix):
     env = {**os.environ, 'STARTER_DELIVERY_URL': base}
-    result = subprocess.run(['npx', 'playwright', 'test', '--config=playwright.delivery.config.js'], cwd=ROOT / 'web', env=env)
+    result = subprocess.run(['pnpm', 'exec', 'playwright', 'test', '--config=playwright.delivery.config.js'], cwd=ROOT / 'web', env=env)
     assert result.returncode == 0, 'delivery browser verification failed'
     checks.append('built frontend browser: ' + suffix + ' (3 tests)')
 

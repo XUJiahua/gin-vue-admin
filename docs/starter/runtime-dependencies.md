@@ -7,7 +7,7 @@
 保存原始报告及 v2 摘要中的管理器/锁 SHA，生产 high/critical 或 registry/格式异常仍拒绝通过，无例外名单。
 pnpm 的 advisory/路径计数与历史 npm 的包漏洞计数口径不同，不能用数字变化宣称漏洞增减；须审查实际 advisory 和路径。
 `web/pnpm-workspace.yaml` 仅允许 esbuild 与 vue-demi 的依赖安装脚本；不是漏洞忽略名单。
-生产依旧使用专用 starterd 发布脚本；legacy web/Dockerfile 也使用 Node24/固定 pnpm/frozen 安装并单独构建验证。
+生产仅支持专用 starterd 发布脚本：真实前端 dist 嵌入 Go 二进制。独立 Nginx 前端、旧二合一镜像和旧 Compose/Kubernetes 模板已退役。
 
 选择背景：上游原本固定 pnpm，Starter 先前建立 npm 锁和 CI 后未统一 legacy Docker，
 接手审查发现后，用户明确要求回归上游 pnpm。迁移范围与验收见 [pnpm-task.md](pnpm-task.md)。
