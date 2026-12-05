@@ -402,3 +402,17 @@
 - Reuse unchanged original checks only with explicit final-SHA delta binding. No manual
   report edits, no new exclusions. Original GitHub failures retained; actual evolution
   merge failure distinct from separately fixed-foundation evolution evidence.
+
+
+### FINAL CANDIDATE round2/2 received
+
+- Final candidate d11dcc41c66443851b85d6460d5dff55b65f35c8; sole delta from7a:
+  contracts/examples/inventory.json migration0010_inventory->0011_inventory.
+- Original Worker stopped, clean; business repair budget2/2 exhausted. No more automatic
+  business repairs allowed. Original checker failure preserved /tmp/stock-round2-allowlist.log.
+- Lead inspected actual unique diff/check; PR18 branch update initiated. Independent
+  Reviewer811c03ba resumed exact-scope review including both approved exceptions.
+- Gate Worker instructed to fast-forward persistent app only at safe phase boundary and
+  bind actual results/unchanged-check reuse to final SHA without editing old reports.
+- Final original generated and complete applicable original checks then actual frozen
+  80-case rerun required; R12 only after normal all-pass. No report score editing.
