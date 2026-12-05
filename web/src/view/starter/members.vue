@@ -5,7 +5,7 @@
       <p>管理被委派租户的业务成员权限。</p>
       <router-link to="/starter/projects">返回项目管理</router-link>
     </header>
-    <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
+    <el-alert v-if="error && !dialog" :title="error" type="error" :closable="false" show-icon />
     <el-alert title="成员授权适用于该租户所有 Starter 业务模块；不授予成员管理或平台管理权限。" type="warning" :closable="false" />
     <el-empty v-if="!loading && !enabled" description="成员管理尚未启用。" />
     <el-empty v-else-if="!loading && !tenants.length" description="你没有成员管理权限，请联系管理员。" />
@@ -35,7 +35,7 @@
       </div>
     </section>
     <el-dialog v-model="dialog" :title="revoking ? '撤销成员权限' : editing ? '编辑成员' : '添加成员'" :close-on-click-modal="false" :show-close="!loading">
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
+      <el-alert v-if="error && dialog" :title="error" type="error" :closable="false" />
       <el-form label-width="100px" @submit.prevent="save">
         <el-form-item label="账号标识">
           <el-input v-model="subject" aria-label="账号标识" placeholder="gva:用户UUID" :maxlength="40" :disabled="loading || !!editing" />

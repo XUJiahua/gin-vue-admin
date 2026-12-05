@@ -12,8 +12,12 @@ async function signIn(page, username = 'alice') {
 const memberRow = (page) => page.getByRole('row').filter({ has: page.getByRole('cell', { name: target, exact: true }) })
 async function acknowledge(page) { await page.getByRole('dialog').getByText(confirmation, { exact: true }).click() }
 async function choose(page, field, value) {
-  await page.getByRole('dialog').getByRole('combobox', { name: field }).press('Enter')
-  await page.getByRole('option', { name: value, exact: true }).click()
+  const control = page.getByRole('dialog').getByRole('combobox', { name: field })
+  await control.press('Enter')
+  const listboxId = await control.getAttribute('aria-controls')
+  expect(listboxId).toBeTruthy()
+  await page.locator(`[id="${listboxId}"]`).getByRole('option', { name: value, exact: true }).click()
+  await expect(control).toHaveAttribute('aria-expanded', 'false')
 }
 async function save(page) {
   await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
