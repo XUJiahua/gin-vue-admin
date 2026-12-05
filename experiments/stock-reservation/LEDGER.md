@@ -531,3 +531,16 @@
   no new gate exclusions. Finishing as bounded experiment incomplete/failed is valid.
 - Continue other original commands and fixed-foundation evolution. Final actual80 run
   uses truthful manifest; R12 NOT_RUN unless normal all-pass prerequisite satisfied.
+
+
+### Attachments locale diagnosis: actual reversible A/B evidence reported
+
+- Worker reports same Chromium149 binary pure Blob/download filename A/B (no business
+  HTTP): original unsetLANG/POSIX and explicitC give actual download, C.UTF-8 alone gives
+  actual 浏览器.txt; ASCII names pass all three. Log filename-locale-diagnosis.log.
+- Failed original request200 header correctly attachment;filename*=utf-8'' encoded
+  浏览器.txt, extracted trace headers JSON. Same149.0.7827.55/v1228 as finalCI.
+- Only LANG/LC_ALL=C.UTF-8 applied for affected unchanged original attachments mode;
+  actual rerun result pending, not counted pass yet. No source/test/criterion changes.
+- Local provisioning2/2 and customers4/4 pass; original generated executing.
+  Fixedfoundation first app fullGo race started. Complete gate still pending.
