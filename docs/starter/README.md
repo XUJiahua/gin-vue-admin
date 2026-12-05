@@ -4,8 +4,8 @@
 Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可验证的业务开发契约。
 基线：上游 main `dcac232a`。版权和上游标识保留。
 
-本次完成第一阶段：开发与生产入口分离；身份与租户数据权限参考实现；可审查的迁移和
-授权种子；Vue 项目 CRUD 页面；可重复运行的 Go/浏览器测试及 PR gate。
+当前已实现 P0 业务边界与项目参考模块、P1 外部身份、P2 Git-first 生成与独立验收。
+每个阶段通过单独 PR 交付；生产治理与交付仍有后续任务。
 
 | 能力 | 当前状态与边界 |
 | --- | --- |
@@ -19,7 +19,7 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | Git-first | worktree → 生成/编辑 → migration/seed → verifier → PR → CI → review；见 AGENTS.md |
 | 现有管理模块 | 仍是上游管理域，未改造成多租户；不得向租户用户授予管理权限 |
 | OIDC / Keycloak | 服务端授权码 + PKCE、显式绑定、加密短会话、逐次 introspection；仅 Starter 业务域 |
-| 生成器模板 | 仍是旧模板，尚不自动生成 Starter 业务契约；需按参考模块补齐后验收 |
+| Starter 生成器 | 离线 manifest → Go/Vue/SQL/seed；工单 0 手改重放，独立固定 28 项验收；见 generator.md |
 
 业务入口：登录后打开 `/#/starter/projects`。此页面通过实时 membership 读取可访问租户，
 不要求加载上游管理员菜单；API 始终执行身份、租户和数据范围验证。
@@ -28,4 +28,5 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 - [架构与边界](architecture.md)
 - [启动、迁移、授权及验证](operations.md)
 - [OIDC / Keycloak 配置与会话策略](oidc.md)
+- [Git-first 生成、验收与工单启用](generator.md)
 - [验收与后续路线](roadmap.md)

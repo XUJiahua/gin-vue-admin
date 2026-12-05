@@ -1,0 +1,10 @@
+CREATE TABLE starter_{{.Name}} (
+ id VARCHAR(36) PRIMARY KEY,
+ tenant_id VARCHAR(100) NOT NULL,
+ owner_id VARCHAR(200) NOT NULL,
+{{range .Fields}} "{{.Name}}" {{if eq .Type "string"}}VARCHAR({{.MaxLength}}){{else if eq .Type "integer"}}BIGINT{{else}}BOOLEAN{{end}} NOT NULL{{if eq .Type "integer"}} CHECK ("{{.Name}}" BETWEEN {{.Minimum}} AND {{.Maximum}}){{end}}{{if .Enum}} CHECK ("{{.Name}}" IN ({{range $i,$v:=.Enum}}{{if $i}},{{end}}'{{$v}}'{{end}})){{end}},
+{{end}} version BIGINT NOT NULL DEFAULT 1 CHECK (version > 0),
+ created_at TIMESTAMP NOT NULL,
+ updated_at TIMESTAMP NOT NULL
+);
+CREATE INDEX starter_{{.Name}}_tenant_owner ON starter_{{.Name}} (tenant_id, owner_id, id);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../server"
-files=$(gofmt -l internal/starter config/starter*.go middleware/starter*.go initialize/starter*.go cmd/starterctl)
+files=$(gofmt -l internal/starter config/starter*.go middleware/starter*.go initialize/starter*.go cmd/starterctl cmd/startergen cmd/starterverify)
 if [[ -n "$files" ]]; then
   echo "Run gofmt on:"
   echo "$files"

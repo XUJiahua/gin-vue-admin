@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: process.env.STARTER_E2E_KEYCLOAK_ISSUER ? '**/oidc.spec.js' : '**/starter.spec.js',
+  testMatch: process.env.STARTER_E2E_MODULE === 'workorders' ? '**/generated.spec.js' : process.env.STARTER_E2E_KEYCLOAK_ISSUER ? '**/oidc.spec.js' : '**/starter.spec.js',
   fullyParallel: false,
   workers: 1,
   use: {

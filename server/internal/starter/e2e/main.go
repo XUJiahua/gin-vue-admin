@@ -16,6 +16,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
@@ -49,6 +50,7 @@ func main() {
 	must(db.AutoMigrate(&system.SysUser{}, &system.SysBaseMenu{}, &system.SysLoginLog{}))
 	must(migrate.Apply(context.Background(), db))
 	service := projects.New(db)
+	orders := workorders.New(db)
 	var aliceUUID string
 	for _, name := range []string{"alice", "bob", "reader"} {
 		user := system.SysUser{UUID: uuid.New(), Username: name, Password: utils.BcryptHash("starter-e2e-password"), Enable: 1}
@@ -64,11 +66,17 @@ func main() {
 		if name == "bob" {
 			_, err = service.Create(ctx, "alpha", "Bob private")
 			must(err)
+			title, status, priority, urgent := "Bob private order", "open", int64(2), false
+			_, err = orders.Create(ctx, "alpha", workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
+			must(err)
 		}
 		if name == "alice" {
 			aliceUUID = user.UUID.String()
 			must(db.Model(&user).Update("email", "alice@example.com").Error)
 			must(projects.Grant(ctx, db, projects.Membership{TenantID: "beta", Subject: p.Subject, ReadScope: "own", WriteScope: "own"}))
+			title, status, priority, urgent := "Beta private order", "open", int64(2), false
+			_, err = orders.Create(ctx, "beta", workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
+			must(err)
 			_, err = service.Create(ctx, "beta", "Beta confidential")
 			must(err)
 		}
@@ -89,6 +97,7 @@ func main() {
 	group := engine.Group("/starter")
 	group.Use(middleware.StarterAuthentication(auth)...)
 	projects.Register(group, service)
+	workorders.Register(group, orders)
 	engine.GET("/health", func(c *gin.Context) { c.String(200, "ok") })
 	log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))
 }

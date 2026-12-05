@@ -8,4 +8,6 @@ bash scripts/verify-backend.sh
   npm run lint:starter
   npm run build
   npm run test:e2e
+  STARTER_E2E_MODULE=workorders npm run test:e2e
 )
+bash scripts/verify-generated.sh

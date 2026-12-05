@@ -82,7 +82,7 @@ export const useUserStore = defineStore('user', () => {
 
       // Business users may enter Starter without permission to load admin menus.
       const redirect = router.currentRoute.value.query.redirect
-      if (typeof redirect === 'string' && redirect.split('?')[0] === '/starter/projects') {
+      if (typeof redirect === 'string' && redirect.startsWith('/starter/') && router.resolve(redirect).meta.starterBusiness) {
         await router.replace(redirect)
         return true
       }

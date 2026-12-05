@@ -96,6 +96,8 @@ cd server
 go test -race -count=1 ./internal/starter/... ./middleware
 ```
 
-CI 必须同时通过 backend / postgres / frontend / keycloak，汇总检查名称为 `starter-gate`。
+生成新模块与启用工单见 [Git-first 生成与验收](generator.md)。
+
+CI 必须同时通过 backend / postgres / frontend / keycloak / generated，汇总检查名称为 `starter-gate`。
 仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
 前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。

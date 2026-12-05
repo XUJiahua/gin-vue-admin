@@ -124,9 +124,41 @@ jobs:
         if: always()
         run: docker rm -f starter-keycloak-test
 
+  generated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: bash scripts/verify-generated.sh
+        env:
+          STARTER_VERIFICATION_REPORT_DIR: ${{ runner.temp }}/starter-verification
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run test:e2e
+        working-directory: web
+        env:
+          STARTER_E2E_MODULE: workorders
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-verification
+          path: |
+            ${{ runner.temp }}/starter-verification
+            web/test-results
+
   starter-gate:
     if: always()
-    needs: [backend, postgres, frontend, keycloak]
+    needs: [backend, postgres, frontend, keycloak, generated]
     runs-on: ubuntu-latest
     steps:
       - name: Require all verification jobs
@@ -135,4 +167,5 @@ jobs:
           POSTGRES: ${{ needs.postgres.result }}
           FRONTEND: ${{ needs.frontend.result }}
           KEYCLOAK: ${{ needs.keycloak.result }}
-        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success
+          GENERATED: ${{ needs.generated.result }}
+        run: test "$BACKEND" = success && test "$POSTGRES" = success && test "$FRONTEND" = success && test "$KEYCLOAK" = success && test "$GENERATED" = success

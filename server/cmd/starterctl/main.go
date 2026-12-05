@@ -19,7 +19,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl migrate|check|grant|bind|unbind -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl migrate|check|grant|seed|bind|unbind -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	driver := flags.String("driver", "pgsql", "pgsql or sqlite")
@@ -29,12 +29,14 @@ func run() error {
 	write := flags.String("write", "none", "none, own or tenant")
 	issuer := flags.String("issuer", "", "exact OIDC issuer (bind/unbind)")
 	externalSubject := flags.String("external-subject", "", "OIDC sub, never email (bind/unbind)")
+	plan := flags.String("plan", "", "checked-in seed plan (seed only)")
+	ack := flags.Bool("ack-shared-policy", false, "acknowledge membership affects all Starter modules")
 	replace := flags.Bool("replace", false, "explicitly replace an existing binding with another local account")
 	if err := flags.Parse(os.Args[2:]); err != nil {
 		return err
 	}
 	command := os.Args[1]
-	if command != "migrate" && command != "check" && command != "grant" && command != "bind" && command != "unbind" {
+	if command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
@@ -78,6 +80,11 @@ func run() error {
 			return externalauth.Bind(ctx, db, *issuer, *externalSubject, *subject, *replace)
 		}
 		return externalauth.Unbind(ctx, db, *issuer, *externalSubject)
+	case "seed":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		return seed(ctx, db, *plan, *ack, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
 	case "grant":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err

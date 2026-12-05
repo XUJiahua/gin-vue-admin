@@ -7,6 +7,7 @@ import (
 
 // Starter controls the downstream application boundary. The zero value is production.
 type Starter struct {
+	Modules          []string    `mapstructure:"modules" json:"modules" yaml:"modules"`
 	OIDC             StarterOIDC `mapstructure:"oidc" json:"oidc" yaml:"oidc"`
 	Environment      string      `mapstructure:"environment" json:"environment" yaml:"environment"`
 	DevelopmentTools bool        `mapstructure:"development-tools" json:"development-tools" yaml:"development-tools"`
@@ -38,6 +39,16 @@ func (s Server) ValidateStarter() error {
 	}
 	if s.Starter.Projects && s.System.DbType != "pgsql" && s.System.DbType != "sqlite" {
 		return fmt.Errorf("starter projects currently support pgsql and sqlite only")
+	}
+	if len(s.Starter.Modules) > 0 && !s.Starter.Projects {
+		return fmt.Errorf("starter.modules requires starter.projects for shared membership discovery")
+	}
+	seen := map[string]bool{}
+	for _, name := range s.Starter.Modules {
+		if name != "workorders" || seen[name] {
+			return fmt.Errorf("unknown or duplicate starter module: %s", name)
+		}
+		seen[name] = true
 	}
 	return s.validateOIDC()
 }

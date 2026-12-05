@@ -1,0 +1,53 @@
+{
+  "contract": "starter-crud/v1",
+  "name": "workorders",
+  "version": 1,
+  "label": "工单",
+  "policy": "tenant-membership-v1",
+  "migration": "0003_workorders",
+  "fields": [
+    {
+      "name": "title",
+      "label": "标题",
+      "type": "string",
+      "maxLength": 160
+    },
+    {
+      "name": "status",
+      "label": "状态",
+      "type": "string",
+      "maxLength": 32,
+      "enum": [
+        "open",
+        "in_progress",
+        "closed"
+      ]
+    },
+    {
+      "name": "priority",
+      "label": "优先级",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    {
+      "name": "urgent",
+      "label": "紧急",
+      "type": "boolean"
+    }
+  ],
+  "acceptance": {
+    "create": {
+      "title": "检查备份",
+      "status": "open",
+      "priority": 2,
+      "urgent": false
+    },
+    "update": {
+      "title": "验证恢复",
+      "status": "closed",
+      "priority": 4,
+      "urgent": true
+    }
+  }
+}

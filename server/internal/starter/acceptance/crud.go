@@ -1,0 +1,348 @@
+// Package acceptance owns the fixed, independently maintained CRUD policy checks.
+// The generator must not import or emit these checks. No test runs in parallel:
+// the upstream authentication adapter uses process-global dependencies.
+package acceptance
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http/httptest"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/flipped-aurora/gin-vue-admin/server/config"
+	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
+	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
+	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
+	"github.com/flipped-aurora/gin-vue-admin/server/utils"
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+	"github.com/songzhibin97/gkit/cache/local_cache"
+	"go.uber.org/zap"
+	"gorm.io/gorm"
+)
+
+var Checks = []string{
+	"01_anonymous_list", "02_anonymous_create", "03_server_ownership", "04_persisted_fields",
+	"05_owner_list", "06_tenant_list", "07_foreign_tenant_get", "08_foreign_tenant_update", "09_foreign_tenant_delete",
+	"10_peer_get", "11_peer_update", "12_peer_delete", "13_tenant_reader", "14_readonly_create", "15_readonly_update", "16_readonly_delete",
+	"17_no_admin_bypass", "18_live_revocation", "19_mass_assignment", "20_version_conflicts", "21_atomic_audit", "22_audit_failure_rollback",
+	"23_strict_field_validation", "24_bounded_pagination", "25_scope_before_pagination", "26_disabled_account", "27_deleted_account", "28_invalid_resource_input",
+}
+
+type Register func(*gin.RouterGroup, *gorm.DB)
+type fixture struct {
+	t                *testing.T
+	db               *gorm.DB
+	engine           *gin.Engine
+	spec             modulecontract.Manifest
+	tokens, subjects []string
+	alice, bob, beta string
+}
+
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func object(raw []byte) map[string]interface{} {
+	var m map[string]interface{}
+	_ = json.Unmarshal(raw, &m)
+	return m
+}
+func encoded(v interface{}) string { b, _ := json.Marshal(v); return string(b) }
+func (f *fixture) path(tenant, id string) string {
+	p := "/starter/tenants/" + tenant + "/" + f.spec.Name
+	if id != "" {
+		p += "/" + id
+	}
+	return p
+}
+func (f *fixture) call(user int, method, path, body string, status int) json.RawMessage {
+	f.t.Helper()
+	req := httptest.NewRequest(method, path, bytes.NewBufferString(body))
+	req.Header.Set("Content-Type", "application/json")
+	if user >= 0 {
+		req.Header.Set("x-token", f.tokens[user])
+	}
+	req.Header.Set("x-owner-id", "forged")
+	req.Header.Set("x-tenant-id", "beta")
+	req.Header.Set("x-role", "admin")
+	w := httptest.NewRecorder()
+	f.engine.ServeHTTP(w, req)
+	if w.Code != status {
+		f.t.Fatalf("%s %s: want %d got %d: %s", method, path, status, w.Code, w.Body.String())
+	}
+	var envelope struct {
+		Code int             `json:"code"`
+		Data json.RawMessage `json:"data"`
+	}
+	must(f.t, json.Unmarshal(w.Body.Bytes(), &envelope))
+	if status == 200 && envelope.Code != 0 {
+		f.t.Fatalf("non-success envelope: %s", w.Body.String())
+	}
+	return envelope.Data
+}
+func (f *fixture) create(user int, tenant string) string {
+	row := object(f.call(user, "POST", f.path(tenant, ""), string(f.spec.Acceptance.Create), 200))
+	id, ok := row["id"].(string)
+	if !ok {
+		f.t.Fatal("missing resource id")
+	}
+	return id
+}
+func (f *fixture) update(version int) string {
+	values := object(f.spec.Acceptance.Update)
+	values["version"] = version
+	return encoded(values)
+}
+func (f *fixture) list(user int, tenant, query string) []map[string]interface{} {
+	var rows []map[string]interface{}
+	must(f.t, json.Unmarshal(f.call(user, "GET", f.path(tenant, "")+query, "", 200), &rows))
+	if rows == nil {
+		f.t.Fatal("list must be [] rather than null")
+	}
+	return rows
+}
+func (f *fixture) grant(user int, read, write string) {
+	must(f.t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "alpha", Subject: f.subjects[user], ReadScope: read, WriteScope: write}))
+}
+func (f *fixture) fields(raw []byte, expected []byte) {
+	f.t.Helper()
+	row := object(raw)
+	for key, value := range object(expected) {
+		if !reflect.DeepEqual(row[key], value) {
+			f.t.Fatalf("persisted %s: got %#v want %#v", key, row[key], value)
+		}
+	}
+}
+func setup(t *testing.T, spec modulecontract.Manifest, register Register) *fixture {
+	t.Helper()
+	must(t, spec.Validate())
+	gin.SetMode(gin.TestMode)
+	oldConfig, oldDB, oldLog, oldCache := global.GVA_CONFIG, global.GVA_DB, global.GVA_LOG, global.BlackCache
+	t.Cleanup(func() {
+		global.GVA_CONFIG = oldConfig
+		global.GVA_DB = oldDB
+		global.GVA_LOG = oldLog
+		global.BlackCache = oldCache
+	})
+	db := testutil.Open(t)
+	global.GVA_DB = db
+	global.GVA_LOG = zap.NewNop()
+	global.GVA_CONFIG.JWT = config.JWT{SigningKey: "independent-fixture-only-key-with-32-bytes", Issuer: "independent-verifier", ExpiresTime: "1h", BufferTime: "0s"}
+	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
+	must(t, migrate.Apply(context.Background(), db))
+	must(t, db.Exec("CREATE TABLE sys_users (id BIGINT PRIMARY KEY, uuid VARCHAR(36), enable INTEGER, deleted_at TIMESTAMP)").Error)
+	f := &fixture{t: t, db: db, spec: spec, engine: gin.New()}
+	for i := 0; i < 4; i++ {
+		uid := uuid.New()
+		must(t, db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (?,?,1)", i+1, uid.String()).Error)
+		claims := utils.NewJWT().CreateClaims(request.BaseClaims{UUID: uid, ID: uint(i + 1), AuthorityId: 888})
+		jwtToken, e := utils.NewJWT().CreateToken(claims)
+		must(t, e)
+		f.tokens = append(f.tokens, jwtToken)
+		f.subjects = append(f.subjects, "gva:"+uid.String())
+	}
+	f.grant(0, "own", "own")
+	f.grant(1, "own", "own")
+	f.grant(2, "tenant", "none")
+	must(t, projects.Grant(context.Background(), db, projects.Membership{TenantID: "beta", Subject: f.subjects[0], ReadScope: "own", WriteScope: "own"}))
+	auth, err := externalauth.New(context.Background(), externalauth.Options{DB: db})
+	must(t, err)
+	group := f.engine.Group("/starter")
+	group.Use(middleware.StarterAuthentication(auth)...)
+	register(group, db)
+	f.alice = f.create(0, "alpha")
+	f.bob = f.create(1, "alpha")
+	f.beta = f.create(0, "beta")
+	return f
+}
+
+// Run keeps the denominator fixed. Every check gets a fresh real database and
+// exercises HTTP -> signed JWT -> live account -> membership -> generated code.
+func Run(t *testing.T, spec modulecontract.Manifest, register Register) {
+	for i, name := range Checks {
+		t.Run(name, func(t *testing.T) {
+			f := setup(t, spec, register)
+			alpha := f.path("alpha", f.alice)
+			switch i + 1 {
+			case 1:
+				f.call(-1, "GET", f.path("alpha", ""), "", 401)
+				// Omitting the HTTP auth adapter must still fail in the business service.
+				naked := gin.New()
+				register(naked.Group("/starter"), f.db)
+				f.engine = naked
+				f.call(-1, "GET", f.path("alpha", ""), "", 401)
+			case 2:
+				f.call(-1, "POST", f.path("alpha", ""), string(spec.Acceptance.Create), 401)
+			case 3:
+				id := f.create(0, "alpha")
+				row := object(f.call(0, "GET", f.path("alpha", id), "", 200))
+				if row["ownerId"] != f.subjects[0] || row["tenantId"] != "alpha" || row["version"] != float64(1) {
+					t.Fatalf("server ownership/version: %v", row)
+				}
+			case 4:
+				f.fields(f.call(0, "GET", alpha, "", 200), spec.Acceptance.Create)
+			case 5:
+				rows := f.list(0, "alpha", "")
+				if len(rows) != 1 || rows[0]["id"] != f.alice {
+					t.Fatal("owner list leaked rows")
+				}
+			case 6:
+				rows := f.list(0, "beta", "")
+				if len(rows) != 1 || rows[0]["id"] != f.beta {
+					t.Fatal("tenant list leaked rows")
+				}
+			case 7:
+				f.call(0, "GET", f.path("beta", f.alice), "", 404)
+			case 8:
+				f.call(0, "PATCH", f.path("beta", f.alice), f.update(1), 404)
+			case 9:
+				f.call(0, "DELETE", f.path("beta", f.alice), `{"version":1}`, 404)
+			case 10:
+				f.call(0, "GET", f.path("alpha", f.bob), "", 404)
+			case 11:
+				f.call(0, "PATCH", f.path("alpha", f.bob), f.update(1), 404)
+			case 12:
+				f.call(0, "DELETE", f.path("alpha", f.bob), `{"version":1}`, 404)
+			case 13:
+				rows := f.list(2, "alpha", "")
+				if len(rows) != 2 {
+					t.Fatal("tenant reader should see both owners")
+				}
+				for _, r := range rows {
+					if r["tenantId"] != "alpha" {
+						t.Fatal("cross-tenant leak")
+					}
+				}
+			case 14:
+				f.call(2, "POST", f.path("alpha", ""), string(spec.Acceptance.Create), 403)
+			case 15:
+				f.call(2, "PATCH", alpha, f.update(1), 403)
+			case 16:
+				f.call(2, "DELETE", alpha, `{"version":1}`, 403)
+			case 17:
+				f.call(3, "GET", f.path("alpha", ""), "", 403)
+				f.call(3, "POST", f.path("alpha", ""), string(spec.Acceptance.Create), 403)
+			case 18:
+				f.grant(0, "none", "none")
+				f.call(0, "GET", alpha, "", 403)
+				f.call(0, "PATCH", alpha, f.update(1), 403)
+			case 19:
+				for _, key := range []string{"tenantId", "ownerId", "id", "createdAt", "version"} {
+					values := object(spec.Acceptance.Create)
+					values[key] = "forged"
+					f.call(0, "POST", f.path("alpha", ""), encoded(values), 400)
+				}
+			case 20:
+				row := f.call(0, "PATCH", alpha, f.update(1), 200)
+				f.fields(row, spec.Acceptance.Update)
+				if object(row)["version"] != float64(2) {
+					t.Fatal("version did not advance")
+				}
+				f.call(0, "PATCH", alpha, f.update(1), 409)
+				f.call(0, "DELETE", alpha, `{"version":1}`, 409)
+				f.call(0, "DELETE", alpha, `{"version":2}`, 200)
+				f.call(0, "GET", alpha, "", 404)
+			case 21:
+				id := f.create(0, "alpha")
+				path := f.path("alpha", id)
+				f.call(0, "PATCH", path, f.update(1), 200)
+				f.call(0, "DELETE", path, `{"version":2}`, 200)
+				var events []projects.AuditEvent
+				must(t, f.db.Where("resource_id = ? AND action LIKE ?", id, spec.Name+".%").Order("action").Find(&events).Error)
+				if len(events) != 3 {
+					t.Fatalf("want 3 audits, got %d", len(events))
+				}
+				for j, action := range []string{"create", "delete", "update"} {
+					e := events[j]
+					if e.Action != spec.Name+"."+action || e.Actor != f.subjects[0] || e.TenantID != "alpha" {
+						t.Fatalf("invalid audit: %+v", e)
+					}
+				}
+			case 22:
+				must(t, f.db.Exec("DROP TABLE starter_audit_events").Error)
+				f.call(0, "POST", f.path("alpha", ""), string(spec.Acceptance.Create), 500)
+				f.call(0, "PATCH", alpha, f.update(1), 500)
+				f.call(0, "DELETE", alpha, `{"version":1}`, 500)
+				rows := f.list(0, "alpha", "")
+				if len(rows) != 1 || rows[0]["version"] != float64(1) {
+					t.Fatal("audit failure changed business data")
+				}
+				f.fields(f.call(0, "GET", alpha, "", 200), spec.Acceptance.Create)
+			case 23:
+				for _, field := range spec.Fields {
+					values := object(spec.Acceptance.Create)
+					delete(values, field.Name)
+					f.call(0, "POST", f.path("alpha", ""), encoded(values), 400)
+					for _, bad := range []interface{}{nil, []interface{}{}} {
+						values = object(spec.Acceptance.Create)
+						values[field.Name] = bad
+						f.call(0, "POST", f.path("alpha", ""), encoded(values), 400)
+					}
+					values = object(spec.Acceptance.Create)
+					switch field.Type {
+					case "string":
+						values[field.Name] = ""
+					case "integer":
+						values[field.Name] = *field.Maximum + 1
+					case "boolean":
+						values[field.Name] = "true"
+					}
+					f.call(0, "POST", f.path("alpha", ""), encoded(values), 400)
+				}
+				f.call(0, "POST", f.path("alpha", ""), string(spec.Acceptance.Create)+` {}`, 400)
+				first := spec.Fields[0].Name
+				body := string(spec.Acceptance.Create)
+				body = body[:len(body)-1] + fmt.Sprintf(",%q:null}", first)
+				f.call(0, "POST", f.path("alpha", ""), body, 400)
+			case 24:
+				for _, q := range []string{"?limit=0", "?limit=101", "?offset=-1", "?offset=100001", "?limit=nope"} {
+					f.call(0, "GET", f.path("alpha", "")+q, "", 400)
+				}
+			case 25:
+				for j := 0; j < 3; j++ {
+					f.create(1, "alpha")
+					f.create(0, "alpha")
+				}
+				seen := map[string]bool{}
+				for j := 0; j < 4; j++ {
+					rows := f.list(0, "alpha", fmt.Sprintf("?limit=1&offset=%d", j))
+					if len(rows) != 1 {
+						t.Fatal("scope applied after pagination")
+					}
+					id := rows[0]["id"].(string)
+					if seen[id] || rows[0]["ownerId"] != f.subjects[0] {
+						t.Fatal("duplicate or unscoped page")
+					}
+					seen[id] = true
+				}
+				if len(f.list(0, "alpha", "?limit=1&offset=4")) != 0 {
+					t.Fatal("pagination boundary incorrect")
+				}
+			case 26:
+				must(t, f.db.Exec("UPDATE sys_users SET enable=2 WHERE id=1").Error)
+				f.call(0, "GET", alpha, "", 401)
+			case 27:
+				must(t, f.db.Exec("UPDATE sys_users SET deleted_at=? WHERE id=1", time.Now()).Error)
+				f.call(0, "GET", alpha, "", 401)
+			case 28:
+				f.call(0, "GET", f.path("alpha", "not-a-uuid"), "", 400)
+				f.call(0, "GET", f.path("bad!", ""), "", 400)
+				f.call(0, "DELETE", alpha, `{"version":0}`, 400)
+			default:
+				t.Fatal("acceptance check missing implementation")
+			}
+		})
+	}
+}

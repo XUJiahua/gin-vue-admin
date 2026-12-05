@@ -172,7 +172,7 @@ router.beforeEach(async (to, from) => {
 
   // Starter business access is decided by its authenticated API and live tenant
   // memberships; it does not require permission to load the legacy admin menus.
-  if (to.name === 'StarterProjects') {
+  if (to.meta.starterBusiness) {
     if (token) return true
     try {
       const session = await getStarterSession()

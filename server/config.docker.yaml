@@ -5,6 +5,7 @@ starter:
     development-tools: false
     bootstrap: true
     projects: false
+    modules: []
 
 # github.com/flipped-aurora/gin-vue-admin/server Global Configuration
 

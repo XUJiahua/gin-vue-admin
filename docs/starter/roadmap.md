@@ -22,7 +22,7 @@ JSON 测试错误报告兼容当前 go vet。没有跳过这些测试或依赖�
 | 后续阶段 | 内容 | 完成条件 |
 | --- | --- | --- |
 | P1 外部身份 | 已实现：Code/PKCE、显式绑定、多 issuer、加密会话及逐次 introspection | 见 oidc-task.md、oidc.md 与 keycloak CI job |
-| P2 生成闭环 | 独立 CLI、模块 manifest、Starter 模板、隔离输出、migration/seed 一起生成 | 从业务任务全新生成第二个模块，通过固定验收矩阵；记录手改量 |
+| P2 生成闭环 | 已实现：独立 CLI、manifest、隔离输出、迁移/seed、工单与库存候选、故障注入 | 见 generator-task.md、generator.md 与 generated CI；工单生成源码手改 0 |
 | P3 迁移管理域 | legacy schema/seed 离线化、公开路由/附件/导出逐项治理、成员管理 UI | 新库重放及已有数据 backfill；业务用户不能触达管理域 |
 | P4 生产交付 | 独立 DB roles、部署/备份恢复、readiness、request ID/metrics/trace、审计检索 | staging E2E、备份恢复演练、发布回退、负载与故障测试 |
 | P5 Starter 演进 | 下游模块契约版本、上游升级策略、脚手架复制与升级验证 | 两个独立应用验证底座更新可传播，且业务代码改动可控 |
