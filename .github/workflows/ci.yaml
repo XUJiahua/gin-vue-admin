@@ -306,7 +306,6 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       STARTER_DELIVERY_CI: '1'
-      STARTER_DELIVERY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -329,6 +328,8 @@ jobs:
           bash scripts/build-starter-release.sh
           cmp "$RUNNER_TEMP/first-release-sha256" starter-release/SHA256SUMS
       - name: Real production container, runtime role and backup restore drill
+        env:
+          STARTER_DELIVERY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: python3 scripts/verify-delivery.py
       - name: Verify reviewed sources are unchanged by delivery verification
         run: |
