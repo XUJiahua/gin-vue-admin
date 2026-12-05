@@ -64,3 +64,29 @@
 - `operator.json` stays with trusted acceptance only; implementer receives separated
   `runtime.env` and never operator credentials. No secrets recorded in this ledger.
 - Next: await final preparation commit/full SHA/hash/commands notification, then review freeze.
+
+
+### P01 submission / P02 independent review started
+
+- Oracle preparation submitted `fde928f1e33dd87beb22664f6dc8f795b618c3fc` on
+  `experiment/stock-oracle`; not formally frozen and implementation still prohibited.
+- Lead verified 25/25 `sha256sum -c SHA256SUMS` entries pass, inspected contract,
+  full oracle, browser, gate runner/Dockerfile, bootstrap and allowlist checker.
+- Seed independently verified: `b860ccdb88ec422080fcc91d7885f9fe2f6ff43b`, clean app;
+  starter.base.json hash `e23bfe674e4e35587e3287f76e640715fc8bae6eb2a0e5b84085a141c88b949b`.
+- Reported SHA256SUMS self hash: `be0613ed78218908f84a2ccde6beb0d6b6529d549fa39f3da693bb5db3332bc0`.
+- Preparation manifest: 77 cases, group counts R01–R11 = 2/9/7/20/5/3/10/10/3/4/4;
+  R12 reuses R02.downgrade-release with R01 smoke prerequisite.
+- Fresh independent Reviewer: `b3c101af-3c9d-42ed-a6d1-54bd064c7372`, same oracle
+  workspace wks_188380f4dfa1098d, Reviewer profile auto-review/high, read-only task,
+  notifyOnFinish=true. Reviews requirement completeness, actual assertions, boundaries,
+  fixture credentials and executable full gate isolation. No status polling.
+- Lead review questions forwarded: bootstrap grants must not mask missing app ACL;
+  allowlist must accommodate mandatory docs/offline seeds/requirement memory;
+  actual strict-DTO and list/response assertions must match contract.
+- Preparation reports actual successful bootstrap/replay, embedded foundation build,
+  six password/JWT/me baseline checks, runtime environment isolation and syntax checks.
+  Business 77 cases, R12, browser domain traces, full gate, Keycloak, evolution and
+  nested gate image build remain NOT_RUN. Preparation checks are not domain passes.
+- Next: receive independent review; return findings to original preparation Worker as
+  necessary, then approve/freeze exact oracle commit before starting business work.
