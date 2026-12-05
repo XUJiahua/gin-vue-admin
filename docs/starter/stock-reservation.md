@@ -56,4 +56,27 @@ STARTER_DATABASE_DSN 必须由operator显式注入专用disposable数据库；�
 - seed --help 与Python语法检查通过；未连接operator库运行seed。
 - modern-web-guidance已先读取并执行accessible data table检索；npm镜像/官方在线超时，离线ENOTCACHED，未取得guide，使用原生table/caption/th scope/label和ElementPlus按钮。
 - 尚未执行PG并发、PG权限故障、embedded browser、80-case/R12或完整verify.sh；按冻结分工由Lead执行，不宣称starter-gate绿色，无新CI/PR。
-- 新API客户端复用既有用户token store，页面自行显示命令错误，避免共享客户端全局错误遮罩阻挡显式刷新。own-write预留操作在关联lot不在当前库存页时保守禁用；可切换库存分页查到lot后操作。
+- 新API客户端复用既有用户token store，页面自行显示命令错误，避免共享客户端全局错误遮罩阻挡显式刷新。首候选的库存分页归属判断缺陷在Round1修复，见下。
+
+## Round1 修复范围（实施前记录）
+
+首候选e4f34ab6实际80-case为3pass/77fail，11组无全通过。独立review确认：
+全局边界按模块名拼CRUD使五类路由在handler前404；UI命令归属依赖库存展示分页。
+本轮仅修两项，原schema、双资源服务权限、身份链、80-case分母不变。
+Lead SCOPE-EXCEPTION-01.json明确允许额外修改server/middleware/starter_admin.go：
+模块启用时精确允许GET stocklots/GET reservations/POST reservations/POST release/POST fulfill；
+跳过stockreservation通用CRUD，不开放整个前缀，不开legacy-admin。
+UI按当前租户解析当前预留页关联lot归属，不依赖库存展示页；刷新/切租户使归属失效。
+验收补充：五个路由到达业务认证；模块关闭及其他method/pattern仍404；第21个自有lot预留可操作、他人lot不可操作、切租户归属不残留。
+本地验证：新包Go回归、middleware/initialize/config/starterd相关测试；新包内Node UI回归；lint/build两次与mapping clean重放、diff check。
+冻结checker预期因精确例外路径拒绝，保留失败输出，由Lead按例外独立审核，不修改oracle/allowlist。
+
+Round1本地结果：新boundary回归在修复前实际失败（五类404与推测CRUD误放行）；
+UI第21lot回归在修复前实际失败。修复后：
+`go test ./internal/starter/stockreservation ./middleware ./initialize ./config ./cmd/starterd`通过；
+`go test -race ./internal/starter/stockreservation`、`go vet ./internal/starter/stockreservation`通过；
+`node --test server/internal/starter/stockreservation/ui_test.mjs`四项通过（执行实际Vue script，API/ref seam，非浏览器验收）。
+`corepack pnpm lint:starter`、两次`corepack pnpm build`通过，pathInfo与首候选提交完全一致；`git diff --check`通过。
+日志：/tmp/stock-round1-{boundary-red,ui-red,go,ui,race-vet,lint,build,build-replay,mapping}.log。
+本轮modern-web-guidance分页表格检索再次超时退出124，未取得指南。
+实际PG/embedded HTTP、80-case/R12与完整gate未重跑，由Lead独立执行。没有新CI或PR。

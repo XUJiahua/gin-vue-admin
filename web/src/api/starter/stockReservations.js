@@ -14,8 +14,8 @@ async function request(config) {
 }
 
 const base = (tenant) => `/starter/tenants/${encodeURIComponent(tenant)}`
-export const listStockLots = (tenant, offset = 0) => request({
-  url: `${base(tenant)}/stocklots`, method: 'get', params: { limit: 20, offset }
+export const listStockLots = (tenant, offset = 0, limit = 20) => request({
+  url: `${base(tenant)}/stocklots`, method: 'get', params: { limit, offset }
 })
 export const listReservations = (tenant, offset = 0) => request({
   url: `${base(tenant)}/reservations`, method: 'get', params: { limit: 20, offset }

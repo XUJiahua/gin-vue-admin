@@ -66,6 +66,7 @@ const tenant = ref('')
 const lots = ref([])
 const reservations = ref([])
 const quantities = ref({})
+const lotOwners = ref({})
 const lotOffset = ref(0)
 const reservationOffset = ref(0)
 const loading = ref(false)
@@ -76,9 +77,30 @@ const canWriteLot = (lot) => membership.value?.writeScope === 'tenant' ||
   (membership.value?.writeScope === 'own' && lot.ownerId === subject.value)
 const canWriteReservation = (row) => membership.value?.writeScope === 'tenant' ||
   (membership.value?.writeScope === 'own' && row.ownerId === subject.value &&
-    lots.value.some((lot) => lot.id === row.lotId && lot.ownerId === subject.value))
+    lotOwners.value[row.lotId] === subject.value)
 const errorText = (err) => err.response?.status === 409
   ? '数据已变化，请刷新后重试' : err.response?.data?.msg || err.message || '请求失败'
+
+// Resolve only the current reservation page's needed owners, independently of
+// the inventory display offset. These rows are hints for UI controls; every
+// command still rechecks both resources and live membership on the server.
+async function resolveLotOwners(selected, inventory, held, me, current) {
+  const owners = Object.fromEntries(inventory.map((lot) => [lot.id, lot.ownerId]))
+  const scope = me.memberships.find((m) => m.tenantId === selected)?.writeScope
+  if (scope !== 'own') return owners
+  const needed = new Set(held.filter((row) => row.status === 'held' &&
+    row.ownerId === me.principal.subject && !Object.hasOwn(owners, row.lotId)).map((row) => row.lotId))
+  for (let offset = 0; needed.size && offset <= 100000; offset += 100) {
+    const result = await listStockLots(selected, offset, 100)
+    if (current !== generation) return {}
+    for (const lot of result.data) {
+      owners[lot.id] = lot.ownerId
+      needed.delete(lot.id)
+    }
+    if (result.data.length < 100) break
+  }
+  return owners
+}
 
 async function refresh() {
   const current = ++generation
@@ -86,12 +108,16 @@ async function refresh() {
   const selected = tenant.value
   loading.value = true
   error.value = ''
+  lotOwners.value = {}
   try {
     // Membership discovery is live too; do not infer write scope from visible rows.
     const [inventory, held, me] = await Promise.all([
       listStockLots(selected, lotOffset.value), listReservations(selected, reservationOffset.value), getMemberships()
     ])
     if (current !== generation) return
+    const owners = await resolveLotOwners(selected, inventory.data, held.data, me.data, current)
+    if (current !== generation) return
+    lotOwners.value = owners
     lots.value = inventory.data
     reservations.value = held.data
     memberships.value = me.data.memberships
@@ -105,6 +131,7 @@ function switchTenant() {
   lots.value = []
   reservations.value = []
   quantities.value = {}
+  lotOwners.value = {}
   error.value = ''
   lotOffset.value = 0
   reservationOffset.value = 0

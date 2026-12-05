@@ -69,6 +69,15 @@ func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gi
 		add("POST", "/init/initdb")
 	}
 	for _, name := range append([]string{"projects"}, cfg.Starter.Modules...) {
+		if name == "stockreservation" {
+			// This command module has two resources and no generic CRUD API.
+			add("GET", "/starter/tenants/:tenantID/stocklots")
+			add("GET", "/starter/tenants/:tenantID/reservations")
+			add("POST", "/starter/tenants/:tenantID/reservations")
+			add("POST", "/starter/tenants/:tenantID/reservations/:id/release")
+			add("POST", "/starter/tenants/:tenantID/reservations/:id/fulfill")
+			continue
+		}
 		path := "/starter/tenants/:tenantID/" + name
 		for _, method := range []string{"GET", "POST"} {
 			add(method, path)
