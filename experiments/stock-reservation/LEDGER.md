@@ -1,6 +1,7 @@
 # Experiment ledger
 
-- Status: workspace created; Lead Agent launch pending.
+- Status: Lead active; reading contract and preparing independent oracle.
+- Lead agent ID: `098251a2-fae2-425b-b4f1-82ea8be3e843` (Paseo).
 - Host: `srv_pIa8PvOvdsHF`.
 - Workspace: `wks_22cf0bedf72c6f39`.
 - Branch: `experiment/stock-reservation-lab`.
@@ -13,3 +14,37 @@
   then launch the single implementation Worker and independent Reviewer.
 - Risks: downstream foundation-evolution gate applicability; fixed host ports; oracle must
   freeze before implementation. No implementation or experiment result is claimed yet.
+
+
+## Execution stages and dependencies
+
+| Task | Input / scope | Acceptance / deliverable | Agent / workspace / branch | Status |
+| --- | --- | --- | --- | --- |
+| P01 trusted preparation | TASK + unchanged proposal + fixed foundation; independent app CLI, concrete HTTP/schema/UI protocol, fixtures, golden oracle, gate applicability | Runnable frozen R01–R12 cases, fixed denominator, SHA256SUMS and trusted commit; app base-lock commit; environment inventory | af245bf9-bb89-45b7-8014-33aca71594e6 / wks_188380f4dfa1098d / experiment/stock-oracle | running |
+| P02 preparation review/freeze | P01 commit | Lead checks actual assertions/coverage and applicability, independent reviewer; freeze before business launch | Lead + fresh Reviewer, IDs pending | waits P01 |
+| I01 single business implementation | Frozen P02 only | Ordinary Go/Vue downstream source, appended migration, ACL, docs and offline seed commands; committed first candidate | One Worker, separate downstream worktree, pending | waits P02 |
+| V01 independent review + first execution | Immutable first candidate + frozen oracle | Requirement/diff/boundary review; actual R01–R11 results preserved, complete applicable regressions once | Fresh Reviewer + Lead | waits I01 |
+| F01/F02 optional repairs | Fixed review/oracle feedback | At most two repairs by same implementer; relevant reruns and independent rereview; unchanged denominator | Original Worker | conditional |
+| M01 defect control | Normal passing final candidate | Runnable release linked-lot owner mutant, sole diff/SHA, same oracle detects designated scope-downgrade defect | Lead coordinates isolated copy | waits final passing candidate |
+| D01 evidence/draft PR | All actual results | Manifest, logs, traces, SHAs, Chinese report, experimental do-not-merge PR and actual CI status | Lead | waits validation |
+
+### Decisions / authorization audit
+
+- 2026-12-05: read TASK, LEDGER, full proposal, AGENT.MD/AGENTS.md, root README,
+  aiDoc index/Starter boundaries/contracts, Starter README/architecture/operations and production delivery.
+- Read GitHub issue #14 and open PR list; only existing open PR is documentation #17.
+  Parent owns that PR/issue closeout. Foundation main ref verified at pinned 12779c4e.
+- All three Paseo profiles inspected. Preparation uses Worker Agent
+  codex-proxy/gpt-6.1-sol, full-access, high. Reviewer will use Reviewer Agent
+  codex-proxy/gpt-6.1-sol, auto-review, high with fresh context.
+- `starter-app.py:create` explicitly rejects a foundation commit containing `starter.base.json`
+  (lines 129–130); `verify-evolution.py` creates children from its ROOT and requires a clean
+  source. Thus downstream must retain base lock; foundation evolution runs at fixed clean
+  foundation, app runs all other applicable original checks. Preparation must freeze exact commands.
+- Business launch is prohibited until complete concrete oracle/contracts/fixtures/case IDs/
+  allowlist and hashes are committed and reviewed. Preparation has no business-code authority.
+- No main push/merge/deployment/new remote repository. No existing service/container changes.
+- Notifications: notifyOnFinish=true; no worker status polling. Lead resumes on completion.
+- First candidate SHA/results: pending; repairs used 0/2; normal groups 0/11 executed;
+  defect control 0/1 executed. No experiment pass or downstream CI green is claimed.
+- Next action: receive P01 completion, inspect preparation diff and run independent preparation review.
