@@ -518,3 +518,16 @@
   failed entry and unknown discrepancy. Lead will review genuine coverage before R11.
 - Fixed-foundation npmci still downloading; pending. Oracle/80case unchanged, no final
   pass or R12 execution yet. All2 business repairs exhausted.
+
+
+### Parent gate ruling: unresolved local failure cannot be covered by CI alone
+
+- Explicitly enforce frozen R11: same-SHA CI green cannot alone override local
+  attachments failed assertion. Worker must record expected/actual, request/response
+  Content-Disposition, browser/runtime differences, then prove reversible environment
+  cause and rerun only affected unchanged original case/mode if resolved.
+- If candidate regression/unknown cause/environment attribution unproved, retain unresolved
+  failure and verify/R11 fail. No third source repair (2/2 used), no assertion edits,
+  no new gate exclusions. Finishing as bounded experiment incomplete/failed is valid.
+- Continue other original commands and fixed-foundation evolution. Final actual80 run
+  uses truthful manifest; R12 NOT_RUN unless normal all-pass prerequisite satisfied.
