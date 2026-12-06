@@ -1,6 +1,6 @@
-# Starter独立化：当前执行契约（003第1轮修订）
+# Starter独立化：当前执行契约（003第2轮定点修订）
 
-状态：**等待父与原独立Reviewer复审，不写RBAC源码/DDL。** 用户已明确代码未投入使用，无需兼容。
+状态：**等待父安排接替Reviewer e843e0da定点复审，不写RBAC源码/DDL。** 用户已明确代码未投入使用，无需兼容。
 [003单一RBAC设计](003-starter-roles-and-oidc.md)是当前实施候选；[003-REVIEW](003-REVIEW.md)记录原设计REVISE及逐项处置。
 7c85ed30复杂版已被替代，不再作为实施要求；002留历史。PR20保持Draft，不合并/部署。
 基线仍PR19最终91a0feaf7b27d1903191d465f8c974183c8aa792，不改PR19原分支/worktree。
@@ -13,6 +13,7 @@ platform/tenant隔离，无默认superadmin/active-role；tenant-owner硬边界�
 operator创建固定行政role/profile，HTTP不能编辑行政权限/profile，仅在有限keys/range/tenant/行政UUID内委派；普通role动态CRUD实际影响业务。
 本地/OIDC统一Principal和本地DB角色，新管理group真实Cookie/Origin/introspection/live-account、不回退验证。
 首日：空库install → 精确账号/绑定计划 → 一组access-check/apply显式bootstrap（行政/业务/成员/Manager分开列明）→ 静态管理UI。
+正常成员流程：先开户，合格Manager首次create或re-enable member时不要求目标写前enabled；目标live唯一账号、精确tenant及post-image ceiling/新增有效权限另查，角色须显式当前generation绑定。离职dormant holder不锁死共享role编辑。
 后续自升业务权须第二合格管理员审批；Manager授新/验证/撤旧；单管理员限制明确，不增加HTTP兜底。
 
 排除并删除复杂版承诺：membership-v1/三模式/资格snapshot/adopt/激活、旧role导入/manager-only适配、legacy/v2互通/数据回填、
@@ -28,13 +29,14 @@ operator创建固定行政role/profile，HTTP不能编辑行政权限/profile，
 | list/get/download | module.read × 有效membership.read；tenant/owner先于分页 |
 | create/upload | module.create(own) × membership.write；只自身新记录，无冲突对象泄露 |
 | update/delete/rename/自定义mutation | 一次AuthorizeAll(read + 对应mutation)的交集 × 独立read/write上限；查行/写均同一Decision |
-| tenant管理 | enabled member（可零数据）+管理keys+固定profile，全部changed项在单profile内 |
+| tenant管理actor | 写前enabled member（可零数据）+管理keys+固定profile，全部changed项在单profile内 |
 | platform管理 | 仅platform keys/profile，不推导tenant/owner/Manager |
-| members管理 | enabled member+members.read/manage+独立Manager；写再查ceiling/共享scope放大 |
+| members管理actor | 写前enabled member+members.read/manage+独立Manager；写再查ceiling/共享scope放大；不是对目标写前member资格的要求 |
 | operator | 离线明确计划/精确SHA/锁/版本/审计；HTTP不能冒充 |
 
-role变更检查该完整role+全部holders；binding hash防丢更新，授权仅检查changed bindings，未改混合来源项保留。
-禁止自绑定/重启/共享role间接升权；最后管理员统一live唯一账号、当前generation/keys/完整委派，Manager另查；CLI/HTTP锁后重读。
+role变更检查该完整role+全部holders；dormant holder参与raw潜在权限/自提升报告，但不因缺失/停用membership或旧generation本身阻塞合法编辑，旧绑定不激活。binding hash防丢更新，授权仅检查changed bindings，未改混合来源项保留。
+目标资格按操作分时点：新增/启用tenant binding须live唯一账号+enabled member+当前generation；member create/re-enable须live账号+精确tenant+post-image ceiling/新增E(p)，不要求写前enabled，重启用不改旧binding generation；撤销可处理disabled账号/停用member但仍校验原授权/版本/最后管理员。具体表见003§3。
+禁止给自己新增/重新启用binding及共享role/成员变更间接升权；最后管理员统一live唯一账号、当前generation/keys/完整委派，Manager另查；CLI/HTTP锁后重读。
 
 ## 当前schema与格式
 
@@ -51,7 +53,7 @@ role变更检查该完整role+全部holders；binding hash防丢更新，授权�
 3. 逐key范围无交叉放大，AuthorizeAll一致快照；PG双连接barrier混合状态反例与SQLite/服务直调/HTTP无foreign副作用。
 4. CRUD逐动作read依赖、无read/own-tenant反向组合、phone/metadata无泄露、拒绝无成功审计/审计失败回滚；漏read/漏role/owner mutants拒绝。
 5. 有限独立委派；行政role HTTP不可改，超key/range/tenant/行政UUID、自绑定/共享role或membership间接升权拒绝，普通role不产生Manager。
-6. role完整影响检查，binding仅changed项；混合来源保留/合法增删、越界变更拒绝、stale hash409与batch单profile覆盖通过。
+6. role完整影响检查，binding仅changed项；混合来源保留/合法增删、越界变更拒绝、stale hash409与batch单profile覆盖通过。service+HTTP首次create member、re-enable不活旧绑定、含dormant holder角色合法编辑；超ceiling/跨tenant/self-raise拒绝、stale409与审计全回滚。
 7. generation防复活，所有CLI/HTTP锁后重读，last-admin并发/Manager交接/版本与预览竞争/审计失败无半成功。
 8. 密码/OIDC同本地权，真实OIDC角色管理/撤权，Origin/invalid Cookie/no fallback/live账号/IdP故障/external-only与realm-admin负例通过。
 9. 单一当前schema/格式，历史字节/新PG与SQLite独立catalog/漂移/最小grants/恢复、当前生成下游真实迭代与显式新key检查通过。
@@ -61,7 +63,7 @@ role变更检查该完整role+全部holders；binding hash防丢更新，授权�
 
 具体命令按003第8节：verify.sh、临时PG全部受影响包race、Role/OIDC真实浏览器、28+新负例与mutants、README/fresh/delivery/当前evolution、依赖测量。
 新Role suites/PG barrier当前未实施，不伪称已运行；旧兼容测试退役原因及有效安全断言替代逐项见003-REVIEW。
-先父送原Reviewer完整复审，再明确继续实施，不自行创建reviewer或宣告通过。
+原2P1+P2已在设计层closed；新增P2-4定点修订待父送接替Reviewer e843e0da复审，再明确继续实施，不自行创建reviewer、联系Reviewer或宣告通过。
 PR20可作叠加角色Draft基础但不能先合并丢角色；旧ade74662绿CI与历史本地证据仅归对应旧scope/source SHA。
 
 ---

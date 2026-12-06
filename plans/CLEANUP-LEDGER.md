@@ -142,3 +142,11 @@
 - 委派采纳固定operator行政role/profile、HTTP动态business role；有限keys/flags/member ceilings/行政UUID，无目标表达式/嵌套模板比较。enabled+generation单一撤权机制；所有CLI/HTTP Namespace锁后重读、last-admin及Manager独立资格。首日显式bootstrap行政/业务分离；单管理员不能自增业务权、第二管理员审批与Manager授新→验新→撤旧路径明确。
 - capabilities/context用最终动作范围/依赖交集/管理资格，零数据member与无tenant平台入口；本地/OIDC真实同权不变，外部role同步不在本轮。新增命令从三组bootstrap/adopt/profile缩为一组access-check/apply；生成只当前完整格式，文件数不是安全不变量。旧测试退役原因与有效安全断言替代逐项列明，未实际删测试换绿。
 - 设计阶段验证：git diff --check；核对原customers DELETE返回phone、attachments metadata及context.js旧scope/manager推断，确认需在实施中替换。新Role/read-dependency/barrier/last-admin用例尚未实施，现有cleanup PG/浏览器绿不代表新scope完成。
+
+### 003第2轮/最后一轮定点设计修订（P2-4，等待复审）
+
+父转达接替Reviewer e843e0da-9210-4b63-8e21-4ba62dea40c5 对固定4f8529bf完整复审：REVISE；P1-1/P1-2/P2-3均closed（仅设计），新增P2-4目标资格时点冲突。本轮按父明确授权修改设计，不扩大scope、不写RBAC源码/DDL、不恢复兼容路径。
+- 003§3新增逐操作资格/时点表：新增/启用tenant binding仍需live唯一账号+enabled member+当前generation；member首次create/re-enable不要求目标写前enabled，actor写前权限独立、锁内校验目标live/精确tenant/post-image ceiling/新增E(p)；重新启用不改旧binding generation或自动启用。
+- 共享role全部holders仍进入影响/潜在raw grants/自我提升检查；dormant本身不阻塞合法role编辑，编辑不激活任何旧binding。revoke可处理disabled账号/停用member/旧generation，但原role/Namespace/actor委派/版本/last-admin与审计不豁免。
+- 同步003正常操作/AC6、003-REVIEW状态与处置、CLEANUP-EXECUTION正常流程/目标矩阵/AC6；补service+HTTP首次create、re-enable不活旧绑定、dormant共享role合法编辑及超ceiling/跨tenant/self-raise、stale409、审计失败全回滚要求。P2-4待父送接替Reviewer定点复审，未标closed/通过。
+- 设计验证仅git diff --check及跨文档规则核对；新增用例未实施未运行。未直接联系Reviewer，里程碑仅向父notifyOnFinish:false。

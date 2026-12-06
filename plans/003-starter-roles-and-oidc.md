@@ -1,6 +1,6 @@
-# 003 — 单一 Starter RBAC 与 OIDC 设计（第1轮修订）
+# 003 — 单一 Starter RBAC 与 OIDC 设计（第2轮定点修订）
 
-状态：**待父与原独立 Reviewer 复审；只改设计，不实施 RBAC 源码或 DDL。**
+状态：**待父安排接替 Reviewer e843e0da 定点复审；只改设计，不实施 RBAC 源码或 DDL。**
 用户已明确当前代码未投入使用，**无需兼容旧产品/旧授权/旧生成格式**。本版取代固定提交
 `7c85ed3035dbc07ccb480fd811f267c42fefe0e5` 中的复杂版；旧稿仅作为 Git 历史，不是实施要求。
 审查发现和处置见 [003-REVIEW.md](003-REVIEW.md)。PR20保持 Draft，不合并/部署。
@@ -24,7 +24,8 @@
 3. platform bootstrap 建立有限平台管理授权；tenant bootstrap 可在**同一显式计划**为首位成员配置最低业务角色与独立行政角色，且逐项显示实际数据权。不是迁移 seed，也不自动授权所有账号。
 4. 登录后进入静态“授权管理”，管理普通角色/矩阵/分配。行政角色/profile 的内容只能由 operator 计划修改，界面只读并明确来源；管理员可以在有限白名单内给他人分配已有行政角色。
 5. 单管理员上线后不能给自己追加业务权或编辑自己持有的角色升权；必须由第二位有合适委派资格的管理员批准。无第二人时由显式离线审阅计划处理，不能 HTTP 切换成 operator。首次 bootstrap 已列明的最小业务授权不受普通 HTTP 自绑定流程冒充。
-6. Manager 交接：离线显式授予新人 Manager → 分配所需 members keys/委派 → 验证其实际管理请求 → 撤旧。不得先撤最后一个可用 Manager。
+6. 新同事先显式开户；合格 Manager 可为其首次创建 membership，也可重新启用已停用 membership，无须目标写前已经是 member。随后由合格授权管理员显式分配当前 generation 的角色；重新启用不恢复旧 bindings。共享 role 的离职/停用 holders 保留在影响报告中，不因其 dormant 状态锁死正常角色编辑。
+7. Manager 交接：离线显式授予新人 Manager → 分配所需 members keys/委派 → 验证其实际管理请求 → 撤旧。不得先撤最后一个可用 Manager。
 
 现有 `grant` 和 member-manager-grant/revoke 如保留为便捷 CLI，仅调用同一写服务：grant 只改 membership，不产生 role；
 不承诺旧参数/结果兼容，不保留旧授权模式。首日 README 只教 account + access 计划，避免必须组合多套授权命令。
@@ -94,7 +95,7 @@ profile 固定附着一个行政 role UUID，只有这些显式字段：
 - 精确 Namespace；有限 `permissionKey → max range`，无未来 key/tenant 通配。
 - `canEditRoles`、`canBindRoles`；members 写另需明确 membership read/write ceiling。
 - 精确可分配行政 role UUID 白名单（可含自身 UUID，供分配**别人**），不做递归继承/动态嵌套模板比较。
-- platform 目标为唯一 live 本地账号；tenant 目标必须是该 tenant 的有效 member。无通用目标表达式语言。
+- 无通用目标表达式语言。新增/启用 platform binding 的目标为唯一 live 本地账号；新增/启用 tenant binding 另须该 tenant 的 enabled member 和当前 generation。member 写入、共享 role 的潜在 holders 与撤销按下表分别检查，不套用绑定新增的目标前提。
 
 普通 business binding 比较完整 raw key/range ceiling；行政 binding 检查预设行政 UUID 白名单、合法且未被HTTP修改的固定role/profile和目标，不把另一份 profile 嵌套进入逐字段委派比较。
 对行政 role 的分配，以 operator 预先审阅的 UUID 白名单为边界；profile 内容 HTTP 不可变，不需要每次递归比较模板。
@@ -103,12 +104,27 @@ operator 修改已分配行政 role/profile 时必须显示全部 holders 与完
 
 ### 写入与影响对象（避免整套绑定所有权自锁）
 
-- **普通 role 变更**：检查该 role 完整 raw grants 的 post-image；收权/删除也须覆盖旧允许项。检查该 role 全部有效及潜在 holders（含 disabled 账号/陈旧 generation），禁止借共享 role 修改间接提升自己。未改变的其他 role 不纳入委派覆盖。
+- **普通 role 变更**：检查该 role 完整 raw grants 的 post-image；收权/删除也须覆盖旧允许项。检查该 role 全部有效及潜在 holders（含 disabled 账号、缺失/停用 membership、陈旧 generation），用于影响报告、潜在 raw grants 和自我提升检查；不得仅因 holder 不再是 live/有效 member 而拒绝合法编辑。role 编辑不更改 holder 的 membership、binding enabled/generation，不会激活 dormant binding。未改变的其他 role 不纳入委派覆盖。
 - **binding 集合变更**：客户端给绑定集合 hash 防丢更新；diff 明确 added/enabled/disabled/removed/repointed 项。只对每个 **changed binding** 的完整 role/profile 和目标检查授权；未改 binding 原样保持，不要求 actor 拥有它们的委派权。UUID/Namespace 不可原地改换；repoint 是撤旧+添新。
 - 同一批可以要求单份 profile 覆盖全部 changed 项，不能跨模板拼一个 role。目标已有另一管理员授予的 customers role，不阻止只增删可委派的 projects binding；不得顺手改掉 customers 项。
 - 所有 HTTP 判定用写前 actor 权限；禁给自己新增/重新启用 binding，禁角色编辑/成员变更增加自己的 raw/effective 权利。自撤/缩权仍受最后管理员保护。
 - membership 上调还须逐 key 覆盖由此次变化放大的目标 E(p)，不能通过共享 writeScope 放大无权委派的其他模块；无变化的其他 binding 不因此要求整套所有权，但**此次扩大**的效果必须覆盖。
-- 无 profile、超 keys/range/tenant/行政 UUID、无 membership 目标均拒绝。撤销可处理 disabled 账号/停用 member，但仍检查原角色、Namespace 和最后管理员。
+- 无 profile、超 keys/range/tenant/行政 UUID 均拒绝。只有新增/启用 tenant binding 要求目标有效 membership；不能把这一前提复用于 member create/re-enable 或 role 的 dormant holder。撤销按下表处理，但仍检查原角色、Namespace 和最后管理员。
+
+### 按操作区分目标资格与检查时点（P2-4）
+
+**actor 与 target 独立。** 每次操作先以 actor 写前权限判定，Namespace 锁内重读；不能使用本次给目标增加的 membership/role 来授权 actor 自己。下表目标校验同在锁内，member post-image/影响必须在实际写入前计算，再条件写入与审计。tenant 来自明确资源 Namespace，独立验证，不能借目标输入换租户。
+
+| 操作 | 目标前提/时点 | 变更影响与不复活约束 |
+| --- | --- | --- |
+| 新增/启用 tenant binding（含重绑） | 写入时唯一 live 本地账号 + 该精确 tenant 的 enabled membership；绑定写入其当前 generation | 完整角色/profile/委派与禁自绑定仍检查；不能用重绑请求顺带启用 member。离线计划若先创建 member，绑定步骤也须满足已建立的目标状态，actor仍按计划写前身份授权 |
+| 首次 create member | 目标为唯一 live 本地账号、精确 tenant；写前不存在 membership 是正常前提，不要求目标先有 enabled member | actor须 members.read/manage + Manager + 独立 profile；校验目标 post-image enabled/scopes、read/write ceiling、所有新增 E(p) 与自我提升。首次创建无角色/Manager暗授；已存在行409，不覆盖 |
+| re-enable member | 目标为唯一 live 本地账号、该精确 tenant 已有停用 membership；读取其 version/generation，不要求写前 enabled | 校验与 create 同样的 post-image ceiling/新增有效权限；保持撤销后当前 generation，不能把旧 binding 改成该 generation或自动启用。需要角色时另走显式 binding 操作 |
+| 更新 enabled member 的 scope | 目标唯一 live 账号 + 该 tenant 的现有 enabled member，版本匹配 | ceiling和本次新增 E(p) 逐 key 校验，禁止借 scope 变化自提升；不扩展别的绑定 |
+| 编辑共享 role，检查 dormant holders | role与所有binding须属于同一 Namespace；holder 不要求 live/当前enabled member/generation匹配 | dormant holders仍计入潜在 raw grants/影响与自我提升检查；不因这一状态本身拒绝。完整role委派/全部holders影响规则不变，不更新或激活旧binding |
+| revoke/disable binding 或 member | 精确 Namespace中已存在的subject/对象、匹配version/hash；无需目标仍是live账号/有效member或current-generation holder | 允许收回disabled账号、停用member/旧binding的授权；仍检查actor资格、被撤销原角色/范围、最后管理员与审计；缺行404，不创建新授权 |
+
+本表不豁免超 ceiling/跨 tenant/自我提升/最后管理员保护。每个被拒绝的操作无状态改变和成功审计；stale409、审计写失败全事务回滚。
 
 role 是独立对象，改共享 role 会影响所有 holders，预览必须如此显示。批量 hash 仅防并发丢更新，不是授权凭据。
 首版 profile 只读与动态 business role 分开显示，解释为何某行政角色不可在线改。
@@ -121,7 +137,7 @@ membership 保留 read/write 硬上限，追加 enabled + generation，**只用�
 - 停用 membership：enabled=false、scopes=none/none、generation+1；tenant binding 必须匹配当前 generation。
 - 再启用不会恢复旧 bindings；需要明确重新绑定当前 generation。不同时批量停用全部 bindings，避免双重撤权机制。
 - Manager 是独立 DB grant。roles、membership scope 和外部 roles 都不能产生 Manager。
-  members 请求必须 enabled member + members keys + live Manager；写入另查 profile。没有 manager-only 旧行为适配。
+  members 请求的 **actor** 必须 enabled member + members keys + live Manager；写入另查 profile。没有 manager-only 旧行为适配。
 
 每个已 bootstrap Namespace 至少保留一个可管理授权的管理员：唯一 live 账号、启用行政 role/current-generation binding、
 完整本 Namespace 管理 keys，以及具备 canEditRoles/canBindRoles、白名单包含本行政 role UUID 的固定完整有限 profile。
@@ -150,7 +166,7 @@ tenant 还需有效 membership；members 模块启用时另保留一名满足 me
 
 前端新增 `api/starter/access.js`、`view/starter/access/{index,roles,bindings}.vue`、`starter/modules/access/index.js`；
 改现有 context.js/descriptor/me/capabilities，不加第二套 session。路由为 `/starter/access/platform/{roles,bindings,permissions}` 与
-`/starter/tenants/:tenantID/access/{roles,bindings,permissions}`；受限 assignable-subjects 只返回本次可分配的 subject/显示名/状态，不恢复全局账号资料后台。
+`/starter/tenants/:tenantID/access/{roles,bindings,permissions}`；用于 binding 新增/启用的受限 assignable-subjects 只返回符合本次绑定资格的 subject/显示名/状态，不恢复全局账号资料后台。
 
 capabilities 投影**最终 E(p)、动作依赖交集和管理资格**，不是 scope/manager 的旧快捷推断。
 capabilities在单个Namespace的一致读取中带回enabled membership和可用动作；context不把并发me/capabilities的不同授权版本拼成新权限。
@@ -226,7 +242,7 @@ fresh/delivery/evolution 统一当前生成消费者：新建独立应用、显�
 3. 逐key scope不跨动作/模块放大；复合keys一次一致快照。PG双连接barrier的A/B混合反例、SQLite依赖交集、服务直调及HTTP全部无foreign副作用/泄露。
 4. CRUD/read依赖覆盖完整表；无read、read-own/write-tenant及反向、phone/metadata不泄露、拒绝无成功审计；审计故障全回滚。有效receipt的漏read、漏role、owner mutants被独立拒绝。
 5. 委派有限且独立；普通role不能承载access.*或profile/产生Manager，行政role HTTP不可编辑；超key/range/tenant/行政UUID、自绑定与共享role/成员间接提升拒绝。
-6. role变更检查该完整role及全部holders；binding只查changed项，混合来源未改binding保留，越界增删拒绝、stale hash409；批量单profile完整覆盖。
+6. role变更检查该完整role及全部holders；binding只查changed项，混合来源未改binding保留，越界增删拒绝、stale hash409；批量单profile完整覆盖。service与HTTP均验证首次创建member、re-enable不复活旧binding、含dormant holder的role合法编辑；同时超ceiling/跨tenant/self-raise拒绝、stale409和审计失败全回滚。
 7. generation撤权不复活；所有CLI/HTTP路径Namespace锁后重读；双连接last-admin竞态、Manager交接、版本/preview冲突和审计失败均拒绝半成功。
 8. 密码/OIDC同本地权，真实OIDC管理与会话内撤权；CSRF/invalid Cookie/no fallback/live账号/绑定/IdP故障通过；external-only无密码fallback，realm-admin无自动grant。
 9. 唯一当前schema/格式：历史SQL字节保留，真实新PG/SQLite catalog/漂移/最小grants/备份恢复通过；当前生成重放/下游迭代/显式新key拒绝再授予有完整证据。

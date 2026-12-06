@@ -4,9 +4,9 @@
 `7c85ed3035dbc07ccb480fd811f267c42fefe0e5`。
 父指定 Reviewer `720bde79-899c-4912-9ab2-6993f3c55d86` 阶段结论：**REVISE，2 P1 + 1 P2**。
 父已转达用户最高优先级新约束：“目前代码没有真正投入使用，不用考虑兼容性问题”。
-因此第1轮修订整体替换复杂稿，不继续叠兼容分支。新稿待父送原 Reviewer 完整复审；Worker不能宣布通过。
+因此第1轮修订整体替换复杂稿，不继续叠兼容分支。原Reviewer已归档；父安排接替Reviewer `e843e0da-9210-4b63-8e21-4ba62dea40c5` 对固定 `4f8529bfddc75952225fb6519ef31a12993d90ce` 完整复审，结论 **REVISE：原P1-1/P1-2/P2-3均closed（仅设计），新增P2-4必修**。下面记录第2轮定点处置，待父送该接替Reviewer复审；不表示源码/测试通过。
 
-## 必修项与处置
+## 首轮三项处置（接替Reviewer已在设计层closed）
 
 | 发现 | 第1轮设计处置 | 实施后独立证明 |
 | --- | --- | --- |
@@ -17,10 +17,28 @@
 负例不能被“14+28都通过”替代：保留原28项安全断言，新增上述实际反例与独立mutants；具体套件数量不是安全证明。
 barrier测试必须控制真实两个PG连接的提交/读取次序，不靠sleep/放宽超时；assert旧行、审计计数与无泄露字段。一次SQL设计与测试缺一不可。
 
+## 第2轮定点修订：P2-4目标资格/时点冲突
+
+反例：已开户B无membership，若成员创建也要求目标已enabled，Manager不能首次创建或re-enable；C离职停member留下R的旧generation binding，若共享role检查对所有holders套用enabled目标门槛，R会被正常离职锁死。首次创建成员是当前产品需求，不是历史兼容。
+
+处置落在003§1正常流程、§3操作资格/时点表、§4actor表述与§8 AC6；CLEANUP-EXECUTION同步正常流程/矩阵/AC6：
+
+| 操作 | 定点规则 | 实施验收（service与HTTP） |
+| --- | --- | --- |
+| 新增/启用tenant binding | live唯一账号 + 精确tenant的enabled member + 当前generation仍为硬要求；actor写前独立授权 | 无member/停member、foreign tenant、越key/range或自绑定拒绝，不能顺带启用member |
+| 首次create member | 不要求写前member；目标live唯一账号/精确tenant，actor须写前members依赖/Manager/profile；校验post-image ceiling和全部新增E(p)，不暗授role/Manager | B已开户无member，合法create成功；重复create409；超ceiling/跨tenant/self-raise拒绝，无半成功/成功审计 |
+| re-enable member | 目标live唯一账号和现存停用membership，校验version/generation、post-image/新增E(p)；不要求写前enabled | 合法re-enable成功，旧generation binding不活、业务仍拒绝；只有后续合法显式重绑可恢复，stale version409 |
+| 编辑role的dormant holders检查 | dormant账号/缺失或停用member/旧generation仍计入报告、潜在raw grants与自提升校验；不能仅因该状态拒编辑；不更新membership/binding资格 | R含离职C的旧binding，合格管理员合法编辑成功，C旧绑定仍不活；完整role超ceiling/跨namespace/共享role自提升仍拒绝 |
+| revoke | 目标可disabled/不再member/旧generation；按已存对象定位，不用live账号/有效member门槛阻止撤权 | 合法撤回成功；原role/Namespace/actor委派、version/hash和last-admin保护不豁免 |
+
+以上允许和拒绝路径均验证状态/绑定generation/成功审计数量；注入审计故障，member创建、重启用和共享role编辑均全事务回滚，stale409不覆盖他人写入。并发与单快照/changed-binding范围沿用已closed的三项设计，不在本轮另建授权机制。
+
+状态：**P2-4已作设计修订，尚待e843e0da定点复审；不能标closed或宣告通过。** 本轮不恢复任何兼容路径，不写实现/DDL，不新增其他scope。
+
 ## 简化建议的采纳
 
 - **单一当前模型：采纳。** 删除membership-v1、三模式、资格snapshot、adopt/激活、manager-only适配、旧角色导入、旧Module零diff、历史receipt/lock读取。一次性fixture明确重建，五Module/README/生成器全部新RBAC。
-- **固定行政role/profile：采纳。** HTTP只动态配置business role；行政内容operator-only，有限keys/ranges、canEditRoles/canBindRoles、members ceiling、精确可分配行政UUID。无通用目标表达式/递归模板比较；tenant目标始终有效member。
+- **固定行政role/profile：采纳。** HTTP只动态配置business role；行政内容operator-only，有限keys/ranges、canEditRoles/canBindRoles、members ceiling、精确可分配行政UUID。无通用目标表达式/递归模板比较；新增/启用tenant binding目标须有效member；成员创建/重新启用与dormant holders按第2轮操作资格表处理。
 - **enabled+generation：采纳。** 撤成员只换generation，不再额外批量停所有binding，重新启用不自动恢复旧绑定。
 - **last-admin统一资格与锁后重读：采纳。** live唯一账号、当前generation、tenant有效member、实际管理keys/完整有限委派；Manager另查。所有保留CLI/HTTP路径调用同一Module，不能留upsert旁路。
 - **正常可用路径：采纳。** 003§1展示行政/业务分离、首日bootstrap显式最小业务权、第二管理员批准自身业务升权、单管理员的限制、Manager授新→验新→撤旧。不是以无限自授权修复可用性。
@@ -43,5 +61,5 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 
 ## 复审交付条件
 
-003与CLEANUP-EXECUTION当前scope/10AC一致，旧002仅历史；本文件三项必修逐项有规则和验收。
-提交固定新SHA后通知父送原Reviewer复审；父明确继续前不写实现/DDL，不自行宣告通过。
+003与CLEANUP-EXECUTION当前scope/10AC一致，旧002仅历史。原三项仅设计closed，新P2-4按不同操作给资格/时点和验收，提交固定SHA后仅通知父安排e843e0da定点复审。
+父明确继续前不写实现/DDL，不向Reviewer发消息，不订阅父完成，不自行宣告通过。
