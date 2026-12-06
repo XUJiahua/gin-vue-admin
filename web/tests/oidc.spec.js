@@ -43,7 +43,7 @@ test('external-only Keycloak browser login, scoped CRUD, CSRF rejection and logo
   await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await expect(page.getByRole('cell', { name: 'OIDC customer', exact: true })).toBeVisible()
-  await page.getByRole('link', { name: '返回项目管理' }).click()
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '项目管理', exact: true }).click()
   await page.getByRole('link', { name: '成员管理', exact: true }).click()
   await expect(page.getByRole('heading', { name: '成员管理' })).toBeVisible()
   const memberCsrf = await page.request.post('/api/starter/tenants/alpha/members', {
@@ -57,7 +57,7 @@ test('external-only Keycloak browser login, scoped CRUD, CSRF rejection and logo
   await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await expect(page.getByRole('cell', { name: 'gva:00000000-0000-0000-0000-000000000010', exact: true })).toBeVisible()
-  await page.getByRole('link', { name: '返回项目管理' }).click()
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '项目管理', exact: true }).click()
   await page.getByRole('button', { name: '新建项目' }).click()
   await page.getByRole('dialog').getByRole('textbox').fill('OIDC project')
   await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/i }).click()

@@ -45,7 +45,7 @@ test('runtime grants preserve read-only membership and no implicit access', asyn
 })
 test('ungranted account stays empty and local logout revokes the old token', async ({ page }) => {
   await login(page, 'delivery.ungranted')
-  await expect(page.getByText('你还没有租户访问权限，请联系管理员。')).toBeVisible()
+  await expect(page.getByText('当前租户尚无可用业务，请联系管理员。')).toBeVisible()
   const auth = await headers(page)
   expect((await page.request.get('/api/starter/tenants/alpha/projects', { headers: auth })).status()).toBe(403)
   await page.getByRole('button', { name: '退出登录' }).click()

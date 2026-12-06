@@ -27,7 +27,7 @@ test('business user with legacy admin role cannot enter enabled management domai
 })
 test('offline platform grant enables header requests but rejects ambient login cookie', async ({ page }) => {
   const token = await signIn(page, 'operator')
-  await expect(page.getByText('你还没有租户访问权限，请联系管理员。')).toBeVisible()
+  await expect(page.getByText('403：没有此租户的页面访问权限')).toBeVisible()
   const path = '/sysParams/getSysParamsList?page=1&pageSize=10'
   const allowed = await legacyRequest(page, path, token)
   expect(allowed.status).toBe(200)
