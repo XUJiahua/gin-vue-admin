@@ -58,17 +58,21 @@ test('write-only projects create without issuing a list GET', async ({ page }) =
 })
 for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 }); await context(page); await page.goto('/#/starter')
+  await expect(page.getByRole('heading', { name: '工作台', exact: true })).toBeVisible()
+  await expect(page.getByText('当前账号：gva:alice', { exact: true })).toBeVisible()
   if (width < 800) {
     const button = page.getByRole('button', { name: '打开业务导航' })
     await button.click(); await expect(page.getByRole('dialog', { name: '业务导航' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: '业务导航', includeHidden: true })).toBeHidden()
     await expect(button).toBeFocused()
+  } else {
+    await expect(page.getByRole('navigation').getByRole('link', { name: '项目管理' })).toBeVisible()
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.evaluate(() => document.fonts.ready)
   const directory = process.env.STARTER_UI_EVIDENCE_DIR
-  if (directory) { await mkdir(directory, { recursive: true }); await page.screenshot({ path: `${directory}/application-${width}.png`, fullPage: true }) }
+  if (directory) { await mkdir(directory, { recursive: true }); await page.screenshot({ path: `${directory}/application-${width}.png`, fullPage: true, animations: 'disabled' }) }
 })
 
 test('late old-view 401 invalidates the same session after tenant navigation', async ({ page }) => {
