@@ -156,7 +156,7 @@ def application(tmp, reports, generator, verifier, historical_web, setup, config
     env={**os.environ,'STARTER_DATABASE_DSN':str(db),'STARTER_FIXTURE_SUBJECT':subject,'STARTER_FIXTURE_INPUT':json.dumps(manifest['acceptance']['create'])}
     ctl=tmp / (name+'-ctl')
     run(['go','build','-o',str(ctl),'./cmd/starterctl'],cwd=repo / 'server')
-    for command in ['install']:
+    for command in ['legacy-schema-apply','migrate']:
         run([str(ctl),command,'-driver','sqlite'],env=env)
     plan=tmp / (name+'-account.json')
     plan.write_text(json.dumps({'format':'starter-account-provision/v1','uuid':subject[4:],'username':'fixture.'+module,'nickname':name,'mode':'external-only'}))

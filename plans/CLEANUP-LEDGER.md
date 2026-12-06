@@ -66,3 +66,10 @@
 - Keycloak首轮因服务尚未ready发现失败，discovery HTTP200后重跑4/4浏览器用例通过。环境启动错误与源码fixture问题分开留证。
 - Docker拉取postgres:16未完成，停止本Worker的pull客户端后使用本机已缓存postgres:17；新建专用label集群cleanup-pg-11my3o3u，127.0.0.1:25432。Keycloak专用cleanup-keycloak-11my3o3u，28090。未接触已有数据库或其他workspace进程。
 - 完整累计verify、fresh README/下游、最小权限/恢复delivery、evolution、CI仍待下一步，不宣称AC全部完成。
+
+### 父审阅修正与累计验证进展
+
+- 父指出openDocument.js保护约束：已从91a0feaf恢复原字节，保留文件但不重新接通旧产品。此前删除超出合同，已纠正；qa-licensed-demo为独立旧演示退役，不混同。
+- 历史schema证明分层：固定hash仅保护历史字节；schema_test独立执行实际SQL并查catalog、缺表/索引/约束漂移、精确snapshot接管、数据保留与JSON roundtrip，不把自洽hash当完整schema证明。
+- 新v2迁移子目录触发starter-app严格树校验失败；现显式扩展独立lineage文件规则，保留旧v1 lock读取和旧repo元信息，新v2 lock声明compatibilityMajor2与正确仓库。升级计划明确major变化且要求review，不声称自动兼容。
+- 最终PG将重跑全部受影响包race；首轮成功包与runtime重测不代替最终累计结果。
