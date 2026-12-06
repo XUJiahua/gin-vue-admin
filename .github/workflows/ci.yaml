@@ -373,7 +373,17 @@ jobs:
           python3 scripts/verify-fresh-runtime.py --fixture "$RUNNER_TEMP/starter-fresh" --pg-container "$STARTER_DELIVERY_POSTGRES_CONTAINER" --pg-port 5432
           cd "$RUNNER_TEMP/starter-fresh/application"
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/verification-context.py
-          bash scripts/verify-generated.sh
+          bash scripts/verify.sh
+          (cd server && STARTER_TEST_POSTGRES_DSN='postgres://starter:starter-ci-only@127.0.0.1:5432/starter?sslmode=disable' go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/starterctl ./utils)
+          python3 scripts/verify-dependencies.py
+          python3 scripts/render-test-keycloak.py "$RUNNER_TEMP/starter-fresh-keycloak"
+          docker run --rm -d --name starter-fresh-keycloak -p 127.0.0.1:18090:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=starter-ci-admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=starter-ci-admin-password -v "$RUNNER_TEMP/starter-fresh-keycloak:/opt/keycloak/data/import:ro" quay.io/keycloak/keycloak:26.8.2 start-dev --import-realm --hostname=http://127.0.0.1:18090
+          trap 'docker stop starter-fresh-keycloak' EXIT
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:18090/realms/starter-test/.well-known/openid-configuration >/dev/null; then break; fi
+            sleep 2
+          done
+          (cd web && STARTER_E2E_KEYCLOAK_ISSUER=http://127.0.0.1:18090/realms/starter-test pnpm run test:e2e)
       - name: Verify reviewed sources are unchanged by delivery verification
         run: |
           git restore -- web/src/pathInfo.json
@@ -393,6 +403,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONDONTWRITEBYTECODE: '1'
+      npm_config_registry: https://registry.npmjs.org
+      npm_config_replace_registry_host: always
     steps:
       - uses: actions/checkout@v4
         with:
