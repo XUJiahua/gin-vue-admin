@@ -133,3 +133,12 @@
 
 - 7c85ed30最终累计PG复验：容器cleanup-pg-11my3o3u（label starter.disposable=frontend-application-v2，data bind本任务tmpfs，127.0.0.1:25432）正常。server内source /tmp/cleanup-env.sh，`STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd` exit0；覆盖全部受影响PG包和签名888 fixture，不只runtime单包。日志cleanup-postgres-7c85ed30.log；不据此声称新RBAC通过。
 - PR20描述更新为003待设计复审/未实现角色，保留PR19最终基线/累计Draft限制。gh pr edit因Projects classic GraphQL弃用报错，改用明确repo的REST PATCH成功；这是工具接口问题，与源码/测试失败分开。
+
+### 用户“未投入使用、无需兼容”steering + 003设计第1轮REVISE
+
+父取消固定7c85ed30不改设计的暂缓安排，明确要求简化后交同一Reviewer完整复审。本轮只改设计/合同/审查记录，未写RBAC源码、未执行DDL。
+- 003整体替换为单一最终模型；CLEANUP-EXECUTION当前scope/10AC/矩阵/schema/首日路径同步，原002仅历史。删除membership-v1/三模式、资格snapshot/adopt/激活、旧role转换、manager-only适配、legacy/v2互通与回填、旧Module零diff/旧receipt-lock-reader/冻结历史verifier等实施承诺；历史SQL字节/checksum不改，当前新库唯一manifest，fixture可明确重建而非自动drop。
+- 父转达原独立设计review结论REVISE（2P1+1P2），逐项处置见plans/003-REVIEW.md，仍待复审，不能宣称通过。P1复合keys改为一次SQL一致快照AuthorizeAll/单Decision，PG双连接barrier原子A/B反例单独验收；P1 CRUD read依赖逐动作列出，所有既有对象mutation需read交集，phone/metadata不泄露，新增漏read有效receipt mutant；P2区分完整role/全部holders与changed bindings，集合hash仅防丢更新，保留未改混合来源项。
+- 委派采纳固定operator行政role/profile、HTTP动态business role；有限keys/flags/member ceilings/行政UUID，无目标表达式/嵌套模板比较。enabled+generation单一撤权机制；所有CLI/HTTP Namespace锁后重读、last-admin及Manager独立资格。首日显式bootstrap行政/业务分离；单管理员不能自增业务权、第二管理员审批与Manager授新→验新→撤旧路径明确。
+- capabilities/context用最终动作范围/依赖交集/管理资格，零数据member与无tenant平台入口；本地/OIDC真实同权不变，外部role同步不在本轮。新增命令从三组bootstrap/adopt/profile缩为一组access-check/apply；生成只当前完整格式，文件数不是安全不变量。旧测试退役原因与有效安全断言替代逐项列明，未实际删测试换绿。
+- 设计阶段验证：git diff --check；核对原customers DELETE返回phone、attachments metadata及context.js旧scope/manager推断，确认需在实施中替换。新Role/read-dependency/barrier/last-admin用例尚未实施，现有cleanup PG/浏览器绿不代表新scope完成。
