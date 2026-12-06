@@ -1,8 +1,11 @@
 # Starter独立化：当前执行契约（003已批准实施版）
 
-状态：**独立设计APPROVE（固定7809df56）；五里程碑实现及本地累计验证已完成，最终新head CI与独立源码review待完成。** 用户已明确代码未投入使用，无需兼容。
+状态：**已交付：PR #20 已于2026-12-06合并；main基线 b1fe4e6f28c833450c38dcab9b7f9512b0cf4eaa 的实际CI 14/14成功。**
+[当前交接](../docs/starter/handoff.md)记录最新能力、证据边界与待办；[main CI](https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47656515587)是该基线的运行结果。
+以下scope/排除与AC保留原实施契约；其中“不合并/部署”等约束描述当时任务授权，不能据此推断PR20仍待审或待合并。真实部署仍未执行。
+用户已明确代码未投入使用，无需兼容。
 [003单一RBAC设计](003-starter-roles-and-oidc.md)是已批准的当前实施契约；[003-REVIEW](003-REVIEW.md)记录原设计REVISE及逐项处置。
-7c85ed30复杂版已被替代，不再作为实施要求；002留历史。PR20保持Draft，不合并/部署。
+7c85ed30复杂版已被替代，不再作为实施要求；002留历史。PR20已合并，不再处于Draft。
 基线仍PR19最终91a0feaf7b27d1903191d465f8c974183c8aa792，不改PR19原分支/worktree。
 
 ## 当前scope/排除与首日路径
