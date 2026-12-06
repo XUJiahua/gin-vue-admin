@@ -72,6 +72,32 @@ def integrate(repo, name, label):
     run(['gofmt', '-w', str(registry), str(config)])
 
 
+def merge_fixture(repo, name, target, reports):
+    result=app.git(repo,'-c','user.name=Starter CI','-c','user.email=starter-ci@example.invalid','merge','--no-edit',target,check=False)
+    if not result.returncode:return
+    conflicts=app.text(repo,'diff','--name-only','--diff-filter=U').splitlines()
+    path='server/internal/starter/modules/registry.go'
+    if conflicts != [path]:
+        raise RuntimeError('unreviewed fixture merge conflicts: '+str(conflicts))
+    old=app.git(repo,'show',':2:'+path).stdout.decode()
+    foundation=app.git(repo,'show',':3:'+path).stdout.decode()
+    assert name+'.Register(group' in old and 'func Routes(' in foundation
+    (reports/(name+'-registry-conflict.txt')).write_text((repo/path).read_text())
+    # Explicit historical-fixture resolution: preserve its seven business files
+    # byte-for-byte while collecting the existing registrar's exact handlers.
+    # This compatibility wiring lives only in the disposable upgrade app; new
+    # production modules use v2 Routes and no product legacy adapter is added.
+    foundation=foundation.replace('"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"','"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"\n"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/'+name+'"')
+    foundation=foundation.replace('name != "workorders" || seen[name]','(name != "workorders" && name != "'+name+'") || seen[name]')
+    handler='case "'+name+'":\ncollector:=gin.New()\n'+name+'.Register(collector.Group(""),'+name+'.New(db))\nfor _,registered:=range collector.Routes(){routes=append(routes,routecontract.Route{Method:registered.Method,Path:registered.Path,Handler:registered.HandlerFunc})}\n'
+    foundation=foundation.replace('case "workorders":',handler+'case "workorders":')
+    (repo/path).write_text(foundation)
+    run(['gofmt','-w',path.removeprefix('server/')],cwd=repo/'server')
+    app.git(repo,'add',path)
+    app.git(repo,'-c','user.name=Starter CI','-c','user.email=starter-ci@example.invalid','commit','--no-edit')
+    (reports/(name+'-registry-resolution.json')).write_text(json.dumps({'conflicts':conflicts,'resolution':'preserve historical registrar through exact collected handlers; preserve new framework validation and registration','businessFilesModified':False},indent=2)+'\n')
+
+
 def fixture_source(name, after=False):
     tags = '//go:build !starter_upgrade\n' if not after else '//go:build starter_upgrade\n'
     extra = '' if not after else '"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta";'
@@ -136,7 +162,7 @@ def application(tmp, reports, generator, verifier, setup, config):
     upgrade=app.check_upgrade(repo,config['targetCommit'])
     (reports / (name+'-upgrade-plan.json')).write_text(json.dumps(upgrade,indent=2)+'\n')
     # This merge is confined to the disposable application. No external branch is changed.
-    app.git(repo,'-c','user.name=Starter CI','-c','user.email=starter-ci@example.invalid','merge','--no-edit',config['targetCommit'])
+    merge_fixture(repo,module,config['targetCommit'],reports)
     after_commit=app.text(repo,'rev-parse','HEAD')
     upgraded_dependency_lock=frontend_lock(repo)
     if upgraded_dependency_lock!=dependency_lock:
