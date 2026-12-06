@@ -52,6 +52,7 @@ export function createSessionController({ readToken, writeToken, changed = () =>
       if (readToken() === observedToken) return false
       observedToken = readToken(); isolate('unconfirmed'); return true
     },
+    allowsRequests() { return ['unconfirmed', 'ready'].includes(state.status) },
     token: readToken,
     confirm() { state.status = 'ready'; changed(state) }
   }

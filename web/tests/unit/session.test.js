@@ -22,6 +22,7 @@ test('delayed logout blocks replacement login before it can reach network', asyn
 })
 test('ambiguous logout failure locks authentication until explicit retry', async () => {
   const { s } = fixture(); await assert.rejects(s.authenticate(async () => { throw Error('timeout') }))
+  assert.equal(s.allowsRequests(), false)
   await assert.rejects(s.authenticate(async () => ({ token: 'b' })), /结果未知/)
   s.retryAuthentication(); await s.authenticate(async () => ({}))
 })

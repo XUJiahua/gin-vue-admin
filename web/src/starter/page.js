@@ -1,4 +1,5 @@
 import { computed, onUnmounted, watch } from 'vue'
+import { epochs } from './session'
 import { application } from './context'
 // A page receives only the committed application context; selection is never
 // inferred again from a separate /me request or a private tenant dropdown.
@@ -8,7 +9,7 @@ export function usePageContext() {
     principal: computed(() => application.context?.principal.subject || ''),
     tenant: computed(() => application.tenant),
     capabilities: computed(() => application.context?.capabilities || {}),
-    available: computed(() => application.status === 'ready')
+    available: computed(() => application.status === 'ready' && epochs.status === 'ready')
   }
 }
 export function useDirty(value) {

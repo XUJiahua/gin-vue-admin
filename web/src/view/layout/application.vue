@@ -24,7 +24,7 @@
         <el-button @click="refresh">重试</el-button><router-link to="/login">登录</router-link>
       </template>
       <template v-else-if="blocked"><h1>{{ route.meta.title }}</h1><el-result :title="blocked"><template #extra><router-link to="/starter">返回工作台</router-link></template></el-result></template>
-      <div v-else :inert="application.status !== 'ready' || authBusy"><router-view v-slot="{ Component }"><component :is="Component" :key="epochs.viewEpoch" /></router-view></div>
+      <div v-else :inert="application.status !== 'ready' || epochs.status !== 'ready' || authBusy"><router-view v-slot="{ Component }"><component :is="Component" :key="epochs.viewEpoch" /></router-view></div>
       <BottomInfo />
     </main>
   </LayoutFrame>
