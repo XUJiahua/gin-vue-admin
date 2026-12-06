@@ -306,7 +306,7 @@ func TestAuditAndLedgerFailuresRollBackAccount(t *testing.T) {
 }
 func TestBoundedStrictPlans(t *testing.T) {
 	base := Plan{Format: Format, UUID: "01234567-89ab-4cde-8fab-0123456789ab", Username: "firstuser", Nickname: "First user", Mode: LocalPassword}
-	for _, mode := range []string{"format", "username", "unicode-name", "short-name", "path-name", "nil-uuid", "uppercase-uuid", "nickname", "long-nickname", "mode", "unknown", "duplicate", "case-alias", "password", "tenant", "trailing", "oversize"} {
+	for _, mode := range []string{"format", "username", "unicode-name", "short-name", "four-name", "path-name", "nil-uuid", "uppercase-uuid", "nickname", "long-nickname", "mode", "unknown", "duplicate", "case-alias", "password", "tenant", "trailing", "oversize"} {
 		t.Run(mode, func(t *testing.T) {
 			p := base
 			switch mode {
@@ -316,6 +316,8 @@ func TestBoundedStrictPlans(t *testing.T) {
 				p.Username = "ADMIN"
 			case "unicode-name":
 				p.Username = "管理员"
+			case "four-name":
+				p.Username = "abcd"
 			case "short-name":
 				p.Username = "ab"
 			case "path-name":

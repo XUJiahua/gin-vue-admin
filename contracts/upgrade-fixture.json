@@ -1,9 +1,15 @@
 {
-  "format": "starter-upgrade-fixture/v1",
-  "baseCommit": "646fc236ccec4e4c6ccbbf766e0d045b4ec6eccb",
-  "targetCommit": "46d219f4349c415b15021d0967a6658d2133f881",
+  "format": "starter-current-evolution/v1",
   "applications": [
-    { "name": "warehouse-app", "module": "stockitems", "migration": "0100_stockitems", "shape": "inventory" },
-    { "name": "service-app", "module": "servicetickets", "migration": "0101_servicetickets", "shape": "workorders" }
+    {
+      "name": "warehouse-app",
+      "module": "stockitems",
+      "shape": "inventory"
+    },
+    {
+      "name": "service-app",
+      "module": "servicetickets",
+      "shape": "workorders"
+    }
   ]
 }

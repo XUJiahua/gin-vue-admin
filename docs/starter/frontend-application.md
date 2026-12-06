@@ -1,47 +1,25 @@
 # Starter 前端应用
 
-主入口 `/#/starter`。业务账号无需旧菜单或平台 grant；身份及权限仍由服务端实时校验。
-保留 `/starter/projects`、`workorders`、`customers`、`attachments`、`members` 深链。
+入口 `/#/starter`，五业务模块及 `/#/starter/access` 静态角色入口在同一Vue共享布局。
+`web/src/starter/modules/index.js` 显式导入本地descriptor，一份声明派生路由、导航、工作台与标题。
+代码声明不是授权：server capabilities 给出逐namespace最终 E(key)、依赖交集动作、委派profile和管理资格。
+entry只投影最终动作；不从membership scope、旧authority、manager提示或角色名字猜权限。
+零数据member仍可有管理入口，platform角色可无tenant；平台权限不会产生tenant数据入口。
 
-## 接入方式
+唯一当前生成格式是starter-bundle/v3、startergen/v3、tenant-permissions-v1；没有旧reader/receipt兼容。
+安装还需显式Go Catalog/registry/config、starterd模块列表与PG grant。权限不因生成或导航安装自动授予。
+当前各CRUD页面分别按read/create/update/delete最终范围控制，不把可更新等同可删除。
+角色编辑用逐key矩阵与完整holder预览，binding未改项保留，dormant重审批显式选择；行政profile只读。
 
-静态 `web/src/starter/modules/index.js` 显式导入本地 descriptor，一份声明派生路由、侧栏、工作台、标题。
-已启用模块与本租户 entry 提示共同决定导航；entry 不授予任何服务权限。`dataAccessible`
-是 `dataReadable OR dataCreatable`；读取目标的自定义命令使用 `dataReadable`。manager 独立于 membership。
-普通页使用 PageContainer；复杂业务可以用普通 Vue 内容，复用相同应用上下文和生命周期。
+session/controller是唯一凭据写入口；业务client独立于旧Axios singleton。外部Cookie无效不回退；
+任何同session迟到401整体失效，旧session响应不能写token/清新会话，非401迟到view响应丢弃。
+未知退出结果锁定请求并串行重试，不能自动发替代认证；保留原unknown-auth恢复流程。
 
-生成器产物为 `starter-bundle/v2`、`startergen/v2`，原 manifest `starter-crud/v1` 不变。
-新增第八文件 `web/src/starter/modules/<name>/index.js`。v1 bundle 必须重新生成；历史 v1 七文件
-升级实验继续使用其固定基线工具，不能把历史证据称为当前 v2 安装验收。
-安装需显式改中央 descriptor registry、Go registry/config、starterd 实际模块列表、追加 SQL 与最小 runtime grant。
-构建执行静态注册校验；不要手改公共 Layout/guard 或增加中央 HTTP 例外。
+/me与/capabilities共同提交。普通刷新/改名不重挂载；实际权限/动作范围/委派fingerprint变化清除保护视图。
+503/网络失败保留草稿并锁定提交；409保留输入，用户刷新再预览。mutation不自动重放。
+导航守卫在dirty确认后才共同提交URL/tenant/history/tabs/storage，tenant来自有效namespace动作投影。
+角色页namespace选择同样经过导航守卫，无第二套active-role。标签保留入口，不缓存业务数据。
 
-## 生命周期
-
-`session/controller.js` 是凭据写入口。Starter 请求独立于 legacy Axios；登录、验证码、SSO、退出均不经旧拦截器。
-同 session 任意 view 的401触发整体失效；旧 session 响应不能写 token、退出或弹新会话错误。
-非401迟到 view 响应被拒绝。页面本地 requestId 再裁决同视图读取先后。
-同窗口认证变更互斥；退出超时进入未知态，必须重试退出，不能自动发替代认证。
-HttpOnly Cookie 的浏览器处理不受 JavaScript epoch 控制；跨标签重新聚焦确认本人，未承诺跨标签并行换账号。
-
-应用上下文以 `/me` 和 `/capabilities` 两条 no-store 请求共同提交，Promise 去重。
-普通刷新不增加 epoch、不重挂载相同视图；临时503/网络失败保留草稿，锁定操作并提供重试。
-确认账号/权限变化清除受保护视图；403重读权限；409保留输入，用户明确刷新后再确认版本。
-mutation 不自动重放；响应丢失提示结果未知。
-
-导航守卫是唯一提交点：tenant、侧栏、标签、query 和 history 先确认 dirty，再在成功后同步 URL/tenant/storage/tabs。
-全局 tenant 只选资源；服务端仍查 membership。URL及本标签上次选择必须属于本人有效租户范围。
-标签只保留入口，不缓存业务数据；关闭当前标签先完成下一次导航，再删除旧入口。
-
-## 旧前端退役清单
-
-| 保留代码 | 当前用途与后续删除条件 |
-| --- | --- |
-| `pinia/modules/router.js`、`utils/asyncRouter.js`、`api/menu.js` | 旧角色菜单链，已从主 permission/login 完成路径移除；删除前清点旧管理页面和插件引用 |
-| `view/layout/index.vue`、旧 header/aside/tabs | 未注册为 Starter 主入口；共享 frame/header chrome 已被提取复用。未承诺旧管理产品兼容 |
-| `utils/request.js`、legacy API/view/plugin 目录 | 未迁移旧页面的请求；Starter 不导入其 singleton。迟到401/token不再修改公共凭据；删除前逐项查引用 |
-| user store 的 GetUserInfo/legacy display fields | 旧页面引用暂留；Starter 显示本人上下文，不给业务账号伪造 authority |
-| 旧后端路由/表/平台授权/Casbin/audit | 旧API/平台授权/Casbin已退役；历史表和审计保留，按独立lineage升级 |
-
-没有永久 LegacyLayoutAdapter。本轮不删除旧业务数据或改写历史迁移、冻结实验与验收 Oracle。
-实现与验证台账见 执行证据保留在 Git 历史。
+原动态菜单、active-role、旧插件/API页面及旧布局链已删除；共享frame/header/aside/tabs已提取到真实消费者。
+必要品牌/版权和受保护web/openDocument.js保留；不为保留法律资产重连旧产品。
+真实浏览器覆盖主题、320/390/1280/1440响应式、键盘、200%文本、迟到响应/unknown-auth和角色/成员/Keycloak。

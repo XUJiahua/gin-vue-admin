@@ -90,7 +90,7 @@ func (r *Runtime) registerStarter(engine *gin.Engine, businessRoutes []routecont
 
 		attachments.Register(attachmentGroup, attachments.New(r.DB))
 	}
-	memberGroup := group.Group("")
+	memberGroup := management.Group("")
 
 	members.Register(memberGroup, members.New(r.DB, modules.Catalog()), r.Config.Starter.MemberManagement)
 	routecontract.Register(group.Group(""), businessRoutes)

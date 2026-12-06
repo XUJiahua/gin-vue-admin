@@ -39,7 +39,7 @@ CA文件可只读挂载；不需要可写uploads或本地数据库目录。
 
 使用独立owner与app角色，app必须NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOINHERIT/NOBYPASSRLS，
 且不拥有数据库/schema/表、不属于owner角色。专用库public schema归owner，PUBLIC无CREATE。
-新空库用owner执行 `starterctl install`；已有库先检查/显式adopt原legacy lineage再migrate。执行必要的开户与授权后，再执行：
+新空库用owner执行 `starterctl install`；已有当前库仅追加migrate，不接管历史产品schema。执行必要的开户与授权后，再执行：
 
 ```bash
 psql "$OWNER_DSN" -v ON_ERROR_STOP=1 -v app_role=your_app_role -f deploy/starter/runtime-grants.sql
@@ -47,9 +47,12 @@ psql "$OWNER_DSN" -v ON_ERROR_STOP=1 -v app_role=your_app_role -f deploy/starter
 
 这是专用库的固定权限清单，会撤销app在public现有表/sequence上的权限再重授。
 owner由部署secret隔离；不注入HTTP容器。运行时可管理经manager委派的普通membership，
-不能自行委派manager/平台权限、创建账号、绑定身份、修改migration/import/provision证明。
+可在固定profile上限/精确行政role白名单内管理role/binding，不能修改profile/首位bootstrap/Manager grant、创建账号、绑定外部身份或修改migration/import/provision证明。
 审计仅INSERT和关联列SELECT；全局审计读、备份由operator完成。
-迁移追加0009的三个审计关联列，旧记录与离线操作为空，0001–0008不可修改。生成模板复用公共AuditEvent；工单service由模板重放更新，其余生成文件不变。已有下游内联审计类型需经单独diff审阅迁移到公共模型。
+当前manifest保留历史SQL字节并追加0010角色/代次/审计detail。生成模板复用窄audit.Event。
+最小权限同时覆盖普通业务和受限授权管理：app仅可更新Namespace revision，不可写bootstrap/version/profile或硬删role/binding。
+整库恢复必须包括角色、逐key grants、profiles、bindings、generation和授权审计detail，不能只比行数。
+
 先备份，再离线迁移/权限变更，再启动新版本。旧二进制拒绝未知migration；回退须使用
 与当前ledger兼容的构建，或在独立目标恢复备份，经确认后切换；没有自动down/删表脚本。
 

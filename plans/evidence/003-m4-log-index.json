@@ -1,0 +1,96 @@
+{
+  "milestoneCommit": "920eb5b423e273b24bf2e6e50b46efb146fcdfa0",
+  "files": [
+    {
+      "path": "plans/evidence/003-m4-application-corrected.log.gz",
+      "rawSHA256": "25194db7544f6899ecfd0cf1fc0979ee6b9310118859f3921588aa98eb2fca21",
+      "rawBytes": 6299,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-build-final.log.gz",
+      "rawSHA256": "2cb5e6df30b980fa7b448749c288bd97f14b9f0a9e3f4b70e0c59bd032222e3f",
+      "rawBytes": 6168,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-cli-current.log.gz",
+      "rawSHA256": "53065d47080a3ac026fa79a43e7522672a602281f1c3050b3ff1423a3677589c",
+      "rawBytes": 232,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-keycloak-current.log.gz",
+      "rawSHA256": "57bfe0a027aaa383d1c8bab78c28317c6d7aa3089c684273c773ef35824e9e69",
+      "rawBytes": 5706,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-keycloak-role-initial.log.gz",
+      "rawSHA256": "4b9097af25077b973891102b6f78b003982d7e3f4e3f18492781cd74da4d7f93",
+      "rawBytes": 2973,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-keycloak-role-second.log.gz",
+      "rawSHA256": "a06e03986a627938c8ee1e14fff350a723edc91ec8a02de1250df25deb9866af",
+      "rawBytes": 8321,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-lint-completion.log.gz",
+      "rawSHA256": "00ec6005c73dc60046510aebaf63f0483d1da48aff93e722df109c0a53951b90",
+      "rawBytes": 474,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-members-corrected.log.gz",
+      "rawSHA256": "4af8a423c4aaa38941c35823b09b903579b7fdb3116cb71f16ac3a85b846954d",
+      "rawBytes": 5704,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-members-current.log.gz",
+      "rawSHA256": "5316ae9bb6402aa3646f219bba094a2828af4d7c07ad4e59aa557e517ea2869b",
+      "rawBytes": 8577,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-provisioning-current.log.gz",
+      "rawSHA256": "f59e16be3768680844107ac7ef5fbd2e8082bad93be13c6d958b58f8a2d4918e",
+      "rawBytes": 5427,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-role-browser-initial.log.gz",
+      "rawSHA256": "89997c4ed72650e6fe7d4198a12bf34cf7ac12f889ba1016bce8b51a4147e49c",
+      "rawBytes": 14156,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-role-browser-second.log.gz",
+      "rawSHA256": "61bfff4b61cb01328e498f40330e62116d3bf421af80ccea6f730446772c8d2f",
+      "rawBytes": 8163,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-roles-completion.log.gz",
+      "rawSHA256": "9805ef3c0e88be23dd257ac83ffd9056e20c828224a0ca104fe533faacedb008",
+      "rawBytes": 5704,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-roles-current.log.gz",
+      "rawSHA256": "6e9bf2b846f25bfef15bc2ffcc5360c058ec2369cc6e450be9483813108d7dd2",
+      "rawBytes": 5704,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    },
+    {
+      "path": "plans/evidence/003-m4-state.log.gz",
+      "rawSHA256": "7ccc2ce216bf833f79afec55a7c239fc4b1c0edea8ff286bf95d32c266d336d4",
+      "rawBytes": 1372,
+      "encoding": "gzip; decompression preserves original bytes including terminal whitespace"
+    }
+  ],
+  "read": "gzip -dc plans/evidence/FILE.log.gz"
+}

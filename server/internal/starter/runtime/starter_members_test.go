@@ -335,18 +335,18 @@ func TestMembersDisabledSurfaceAndCookieGuard(t *testing.T) {
 	}
 }
 
-func TestMembersRejectAmbientGVACookieWrites(t *testing.T) {
+func TestMembersManagementRejectsAmbientGVACookieForEveryMethod(t *testing.T) {
 	f := memberSetup(t)
-	// A real valid local login token in a cookie still permits reading, but never
-	// authorizes a membership mutation without an explicit token header.
+	// Current management credential policy is header-only for local identity,
+	// including reads. Business development cookie reads remain a separate policy.
 	for _, tc := range []struct {
 		method, path, body string
 		status             int
 	}{
-		{"GET", memberPath("alpha", ""), "", 200},
-		{"POST", memberPath("alpha", ""), `{"subject":"` + f.subjects[2] + `",` + ownMemberValues + `}`, 403},
-		{"PATCH", memberPath("alpha", f.subjects[2]), `{"version":1,` + ownMemberValues + `}`, 403},
-		{"DELETE", memberPath("alpha", f.subjects[2]), `{"version":1,"ackSharedPolicy":true}`, 403},
+		{"GET", memberPath("alpha", ""), "", 401},
+		{"POST", memberPath("alpha", ""), `{"subject":"` + f.subjects[2] + `",` + ownMemberValues + `}`, 401},
+		{"PATCH", memberPath("alpha", f.subjects[2]), `{"version":1,` + ownMemberValues + `}`, 401},
+		{"DELETE", memberPath("alpha", f.subjects[2]), `{"version":1,"ackSharedPolicy":true}`, 401},
 	} {
 		r := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
 		r.Header.Set("Content-Type", "text/plain")

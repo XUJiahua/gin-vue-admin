@@ -102,7 +102,7 @@ func parse(raw []byte) (Plan, error) {
 		}
 	}
 	id, err := uuid.Parse(p.UUID)
-	if err != nil || id == uuid.Nil || p.UUID != id.String() || p.Format != Format || !regexp.MustCompile(`^[a-z][a-z0-9._-]{2,63}$`).MatchString(p.Username) || !validText(p.Nickname, 100) || (p.Mode != LocalPassword && p.Mode != ExternalOnly) {
+	if err != nil || id == uuid.Nil || p.UUID != id.String() || p.Format != Format || !regexp.MustCompile(`^[a-z][a-z0-9._-]{4,63}$`).MatchString(p.Username) || !validText(p.Nickname, 100) || (p.Mode != LocalPassword && p.Mode != ExternalOnly) {
 		return p, fmt.Errorf("invalid account plan")
 	}
 	return p, nil

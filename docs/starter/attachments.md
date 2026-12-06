@@ -15,7 +15,7 @@ starter:
 
 默认 `attachments: false`。启用后从项目页进入 `/#/starter/attachments`。
 入口使用静态路由、`/starter/me` 和 `/starter/capabilities`，不依赖 legacy 管理菜单。
-每次服务调用重新检查唯一、启用且未删除的账号及目标 tenant 的 membership。
+每次服务调用重新检查唯一、启用且未删除的账号及目标 tenant 的有效membership、角色key与read/mutation依赖交集。
 
 | 共享 membership | 行为 |
 | --- | --- |
@@ -118,3 +118,6 @@ metadata/blob/import ledger/audit 整批同一事务；PG用事务 advisory lock
 两套测试均由 postgres job 在PG16重跑。CLI另有真实命令/临时SQLite库测试。
 `attachments`浏览器job覆盖导入字节、上传下载、改名撤销、tenant切换、只读、平台账号无数据权限及旧版本冲突；
 `keycloak`job额外验证Cookie上传下载和Origin拒绝。所有业务附件验证纳入 `starter-gate`。
+
+当前业务角色/动作依赖与数据硬上限见 [角色](roles.md)。update/delete 均要求read，最终范围同快照取交集，不能通过返回旧记录泄露phone/metadata。
+离线导入是operator显式数据映射；它不授业务role、member或Manager，不恢复旧管理产品。

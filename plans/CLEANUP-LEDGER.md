@@ -211,3 +211,10 @@
 - CLI grant/seed/Manager入口补用modules.Catalog，与runtime/access plan同catalog审计；唯一schema检查命名IsCurrent，不提供第二lineage。split-snapshot mutant重测发现脚本变异后fmt未使用而只编译失败，不接受此假证据；已保留fmt真实错误包装，最终clean HEAD必须再跑并证明行为反例。
 - 根README首日示例与contracts/access有限JSON、角色手册、AGENT/架构/OIDC同步当前模型；README全新副本尚待里程碑5实际重放。CI frontend纳入roles、PG纳入真实barrier mutant，仍待最终新HEAD全CI。
 继续当前下游生成/业务与permission演进、最小PG嵌入交付及完整备份恢复、收益测量、全verify/全部PG与最终CI。此阶段浏览器绿不代替全部10AC或独立源码review，PR20继续Draft。
+
+### 003里程碑5验证候选（运行全新副本/完整门禁前的clean源码检查点）
+
+M4固定源码920eb5b4。其终端原始log含尾空格，现无损gzip存档（003-m4-log-index.json含原字节SHA；gzip -dc读取），不改写失败/成功内容或放宽源码检查。920eb5b4 snapshot mutant重新实际PG验证：正常通过、split-key mutant出现“A.update and B.read were mixed”行为失败；baseline/mutant/report归档，不接受此前fmt未用的编译失败作为变异证据。
+当前演进实现已替换历史模式：两个当前生成应用各28+14；业务普通diff新增activate Spec/单Decision/新key默认拒绝→显式role授权/追加列/审计与owner负例，当前Git审阅更新与record-base。无历史生成器、lock/receipt读取或零业务diff。当前fresh下游注册Catalog、custom read+activate同快照、role显式授予；delivery计划在最小runtime凭据真实role/binding写和整库23表全行摘要恢复。新脚本尚待实际运行，不能套用旧历史112/112。
+同步operations/schema/legacy存档/members/frontend/generator/evolution/开户/交付手册当前入口。集成发现另两点：members同access统一immutable header-only本地管理组（包括GET，业务Cookie只读不变），原Cookie写安全断言加强为全方法拒绝；开户原允许3字符而密码登录要求5，现开户5..64并加4字符负例，不放宽登录。目标回归通过后仍须最终累计回归。
+此检查点用于clean tracked源码运行生成、README/fresh/evolution/delivery；所有最终AC、依赖测量、完整verify/PG/CI与独立源码review尚未完成。
