@@ -13,20 +13,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/config"
-	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
-	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
-	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
-	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/songzhibin97/gkit/cache/local_cache"
-	"go.uber.org/zap"
 	"gorm.io/gorm"
 )
 
@@ -129,26 +123,16 @@ func setup(t *testing.T, spec modulecontract.Manifest, register Register) *fixtu
 	t.Helper()
 	must(t, spec.Validate())
 	gin.SetMode(gin.TestMode)
-	oldConfig, oldDB, oldLog, oldCache := global.GVA_CONFIG, global.GVA_DB, global.GVA_LOG, global.BlackCache
-	t.Cleanup(func() {
-		global.GVA_CONFIG = oldConfig
-		global.GVA_DB = oldDB
-		global.GVA_LOG = oldLog
-		global.BlackCache = oldCache
-	})
 	db := testutil.Open(t)
-	global.GVA_DB = db
-	global.GVA_LOG = zap.NewNop()
-	global.GVA_CONFIG.JWT = config.JWT{SigningKey: "independent-fixture-only-key-with-32-bytes", Issuer: "independent-verifier", ExpiresTime: "1h", BufferTime: "0s"}
-	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
+	local := localauth.New(db, "independent-fixture-only-key-with-32-bytes", "independent-verifier")
 	must(t, migrate.Apply(context.Background(), db))
+	must(t, db.Exec("CREATE TABLE jwt_blacklists (jwt TEXT, created_at TIMESTAMP, updated_at TIMESTAMP)").Error)
 	must(t, db.Exec("CREATE TABLE sys_users (id BIGINT PRIMARY KEY, uuid VARCHAR(36), enable INTEGER, deleted_at TIMESTAMP)").Error)
 	f := &fixture{t: t, db: db, spec: spec, engine: gin.New()}
 	for i := 0; i < 4; i++ {
 		uid := uuid.New()
 		must(t, db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (?,?,1)", i+1, uid.String()).Error)
-		claims := utils.NewJWT().CreateClaims(request.BaseClaims{UUID: uid, ID: uint(i + 1), AuthorityId: 888})
-		jwtToken, e := utils.NewJWT().CreateToken(claims)
+		jwtToken, e := local.Issue(uint(i+1), uid, "", "")
 		must(t, e)
 		f.tokens = append(f.tokens, jwtToken)
 		f.subjects = append(f.subjects, "gva:"+uid.String())
@@ -160,7 +144,7 @@ func setup(t *testing.T, spec modulecontract.Manifest, register Register) *fixtu
 	auth, err := externalauth.New(context.Background(), externalauth.Options{DB: db})
 	must(t, err)
 	group := f.engine.Group("/starter")
-	group.Use(middleware.StarterAuthentication(auth)...)
+	group.Use(local.Authentication(auth))
 	register(group, db)
 	f.alice = f.create(0, "alpha")
 	f.bob = f.create(1, "alpha")

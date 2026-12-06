@@ -37,3 +37,13 @@
 - `corepack pnpm run build`、`test:state`（11/11）、`lint:starter` 通过；日志见 evidence/cleanup-frontend-*。
 - 浏览器：默认18080被其他进程占用，改18081后 Vite readiness 超时，正在排查；未宣称浏览器通过。
 - runtime/auth 提取另在实施，不混入本次前端提交。
+
+### 独立 runtime/auth 提取（批3中间提交，旧闭包尚待退役）
+
+- starterd 使用 internal/starter/runtime；新 starterdev 支持离线准备的临时SQLite库。
+- localauth 注入 DB/key/issuer，验证HS256/issuer/GVA audience/expiry、实时enabled/deleted account和数据库撤销；外部Cookie优先且失败不回退。密码策略继续拒绝external-only，验证码为独立内存store。
+- 固定28项 acceptance 切换独立认证；新增签名/issuer/audience/expiry/disabled/deleted/revoked断言与真实注册路由表检查。
+- `go test -race ./internal/starter/localauth ./internal/starter/runtime ./internal/starter/acceptance ./cmd/starterd` 通过；`go build -tags=starter_e2e` 与 starterdev build/test通过。
+- 无DDL；历史SQL未改。旧initialize及安全测试仍保留，尚待迁移后删除。
+- 浏览器环境证据：启动 `STARTER_E2E_WEB_PORT=18081 STARTER_E2E_APPLICATION=1 corepack pnpm run test:e2e`，探测 http://127.0.0.1:18081；ss显示18080/18081/18082已有监听，Vite实际自动选18083，导致readiness超时。仅停止本Worker手动诊断的Vite，不操作其他workspace进程。改28081后27/27通过，见cleanup-frontend-browser.log。
+- 固定生成脚本前两次分别因report在源码内、tracked工作区非clean被拒绝；将在提交后以外部report目录重跑，不改变门禁。

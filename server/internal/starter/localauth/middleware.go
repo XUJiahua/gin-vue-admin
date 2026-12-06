@@ -1,0 +1,36 @@
+package localauth
+
+import (
+	"errors"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
+	"github.com/gin-gonic/gin"
+	"net/http"
+)
+
+// Authentication gives a present external cookie precedence, including on failure.
+func (s *Service) Authentication(external *externalauth.Service) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var p identity.Principal
+		var err error
+		if external.HasSession(c.Request) {
+			p, err = external.Authenticate(c.Request.Context(), c.Request)
+			if err == nil && c.Request.Method != http.MethodGet && c.Request.Method != http.MethodHead && c.Request.Method != http.MethodOptions && !external.RequireOrigin(c.Request) {
+				c.AbortWithStatusJSON(403, gin.H{"code": 403, "msg": "request origin denied"})
+				return
+			}
+		} else {
+			p, err = s.Authenticate(c.Request.Context(), c.GetHeader("x-token"))
+		}
+		if err != nil {
+			status := 503
+			if errors.Is(err, identity.ErrUnauthenticated) {
+				status = 401
+			}
+			c.AbortWithStatusJSON(status, gin.H{"code": status, "msg": "authentication unavailable; sign in again"})
+			return
+		}
+		c.Request = c.Request.WithContext(identity.WithPrincipal(c.Request.Context(), p))
+		c.Next()
+	}
+}

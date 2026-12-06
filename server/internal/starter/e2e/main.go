@@ -11,13 +11,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
-	"github.com/flipped-aurora/gin-vue-admin/server/global"
-	"github.com/flipped-aurora/gin-vue-admin/server/initialize"
+
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
+
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
@@ -29,13 +27,13 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
-	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
-	"github.com/flipped-aurora/gin-vue-admin/server/utils"
+
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
-	"github.com/songzhibin97/gkit/cache/local_cache"
 	"go.uber.org/zap"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -51,42 +49,43 @@ func main() {
 	defer os.RemoveAll(root)
 	db, err := gorm.Open(sqlite.Open(filepath.Join(root, "fixture.sqlite")), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	must(err)
-	global.GVA_DB = db
-	global.GVA_LOG = zap.NewNop()
-	global.GVA_CONFIG.JWT = config.JWT{SigningKey: "browser-fixture-test-only-key-32-bytes", Issuer: "fixture", ExpiresTime: "1h", BufferTime: "0s"}
-	global.GVA_CONFIG.Captcha = config.Captcha{OpenCaptcha: 99999, OpenCaptchaTimeOut: 60, KeyLong: 6, ImgWidth: 240, ImgHeight: 80}
-	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
+	cfg := config.Server{}
+	cfg.JWT = config.JWT{SigningKey: "browser-fixture-test-only-key-32-bytes", Issuer: "fixture", ExpiresTime: "1h", BufferTime: "0s"}
+	cfg.Captcha = config.Captcha{OpenCaptcha: 99999, OpenCaptchaTimeOut: 60, KeyLong: 6, ImgWidth: 240, ImgHeight: 80}
+
 	_, err = legacyschema.Apply(context.Background(), db)
 	must(err)
 	if statePath := os.Getenv("STARTER_E2E_PROVISIONING_STATE"); statePath != "" {
 		// Start an empty business DB in the real production profile. Browser tests
 		// invoke the operator CLI as a separate process; no test-only HTTP seed exists.
-		global.GVA_CONFIG.Starter = config.Starter{Environment: "production", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}}
-		global.GVA_CONFIG.System.DbType = "sqlite"
-		global.GVA_CONFIG.System.DisableAutoMigrate = true
+		cfg.Starter = config.Starter{Environment: "production", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}}
+		cfg.System.DbType = "sqlite"
+		cfg.System.DisableAutoMigrate = true
 		must(migrate.Apply(context.Background(), db))
-		must(global.GVA_CONFIG.ValidateStarter())
+		must(cfg.ValidateStarter())
 		state, err := json.Marshal(map[string]string{"dsn": filepath.Join(root, "fixture.sqlite"), "root": root})
 		must(err)
 		must(os.WriteFile(statePath, state, 0600))
 		gin.SetMode(gin.TestMode)
-		log.Fatal(http.ListenAndServe("127.0.0.1:18888", initialize.Routers()))
+		engine, err := runtime.New(db, cfg, zap.NewNop())
+		must(err)
+		log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))
 		return
 	}
 	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
-	must(db.Create(&system.SysParams{Name: "Boundary probe", Key: "probe", Value: "operator-only"}).Error)
-	global.GVA_CONFIG.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
-	global.GVA_CONFIG.System.DbType = "sqlite"
-	global.GVA_CONFIG.System.DisableAutoMigrate = true
-	global.GVA_CONFIG.Local.StorePath = filepath.Join(root, "files")
-	must(os.Mkdir(global.GVA_CONFIG.Local.StorePath, 0700))
-	must(os.WriteFile(filepath.Join(global.GVA_CONFIG.Local.StorePath, "private.html"), []byte("fixture-private"), 0600))
+
+	cfg.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	cfg.System.DbType = "sqlite"
+	cfg.System.DisableAutoMigrate = true
+	cfg.Local.StorePath = filepath.Join(root, "files")
+	must(os.Mkdir(cfg.Local.StorePath, 0700))
+	must(os.WriteFile(filepath.Join(cfg.Local.StorePath, "private.html"), []byte("fixture-private"), 0600))
 	must(migrate.Apply(context.Background(), db))
 	service := projects.New(db)
 	orders := workorders.New(db)
 	var aliceUUID string
 	for _, name := range []string{"alice", "bob", "reader", "operator", "newmember"} {
-		user := system.SysUser{UUID: uuid.New(), Username: name, Password: utils.BcryptHash("starter-e2e-password"), Enable: 1, AuthorityId: 888}
+		user := fixtureAccount{UUID: uuid.New(), Username: name, Password: passwordHash("starter-e2e-password"), Enable: 1, AuthorityId: 888}
 		if name == "newmember" {
 			user.UUID = uuid.MustParse("00000000-0000-0000-0000-000000000010")
 		}
@@ -109,7 +108,6 @@ func main() {
 			continue
 		}
 		if name == "operator" {
-			must(adminaccess.Set(context.Background(), db, p.Subject, true))
 			continue
 		}
 		read, write := "own", "own"
@@ -176,12 +174,13 @@ func main() {
 	if issuer := os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER"); issuer != "" {
 		must(os.Setenv("STARTER_E2E_OIDC_KEY", base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))))
 		must(os.Setenv("STARTER_E2E_OIDC_SECRET", "starter-e2e-client-secret"))
-		global.GVA_CONFIG.Starter.OIDC = config.StarterOIDC{PublicBaseURL: "http://127.0.0.1:" + webPort() + "/api", SessionKeyEnv: "STARTER_E2E_OIDC_KEY", Providers: []config.StarterOIDCProvider{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecretEnv: "STARTER_E2E_OIDC_SECRET"}}}
+		cfg.Starter.OIDC = config.StarterOIDC{PublicBaseURL: "http://127.0.0.1:" + webPort() + "/api", SessionKeyEnv: "STARTER_E2E_OIDC_KEY", Providers: []config.StarterOIDCProvider{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecretEnv: "STARTER_E2E_OIDC_SECRET"}}}
 		must(externalauth.Bind(context.Background(), db, issuer, "00000000-0000-0000-0000-000000000001", "gva:"+aliceUUID, false))
 	}
-	must(global.GVA_CONFIG.ValidateStarter())
+	must(cfg.ValidateStarter())
 	gin.SetMode(gin.TestMode)
-	engine := initialize.Routers()
+	engine, err := runtime.New(db, cfg, zap.NewNop())
+	must(err)
 	log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))
 }
 
@@ -190,4 +189,21 @@ func webPort() string {
 		return p
 	}
 	return "18080"
+}
+
+type fixtureAccount struct {
+	ID          uint `gorm:"primaryKey"`
+	UUID        uuid.UUID
+	Username    string
+	Password    string
+	Enable      int
+	AuthorityId uint
+	Email       string
+}
+
+func (fixtureAccount) TableName() string { return "sys_users" }
+func passwordHash(raw string) string {
+	v, err := bcrypt.GenerateFromPassword([]byte(raw), bcrypt.DefaultCost)
+	must(err)
+	return string(v)
 }

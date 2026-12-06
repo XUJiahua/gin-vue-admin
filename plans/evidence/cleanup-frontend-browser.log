@@ -2,15 +2,46 @@
 > gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
 > playwright test
 
-[WebServer] (node:2246647) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:2258453) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:2246683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:2258534) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 [WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
 [WebServer]   - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
 [WebServer]   - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:9:27). Import the index file directly
 [WebServer]   - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
 [WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
-Error: Timed out waiting 60000ms from config.webServer.
 
- ELIFECYCLE  Command failed with exit code 1.
+Running 27 tests using 1 worker
+
+(node:2258766) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/application.spec.js:16:1 › one declaration supplies navigation, home, title and deep links without admin menus (3.2s)
+  ✓   2 tests/application.spec.js:28:1 › tenant and same-route query navigation cancel atomically with dirty input (2.0s)
+  ✓   3 tests/application.spec.js:38:1 › focus refresh retains dirty form and 503 preserves draft while locking submit (1.9s)
+  ✓   4 tests/application.spec.js:48:1 › write-only projects create without issuing a list GET (2.2s)
+  ✓   5 tests/application.spec.js:59:45 › navigation reachable at 1440px (1.7s)
+  ✓   6 tests/application.spec.js:59:45 › navigation reachable at 1280px (1.5s)
+  ✓   7 tests/application.spec.js:59:45 › navigation reachable at 390px (1.6s)
+  ✓   8 tests/application.spec.js:59:45 › navigation reachable at 320px (1.6s)
+  ✓   9 tests/application.spec.js:78:1 › late old-view 401 invalidates the same session after tenant navigation (2.3s)
+  ✓  10 tests/application.spec.js:90:1 › old-session token and 401 cannot mutate replacement login (1.4s)
+  ✓  11 tests/application.spec.js:106:1 › A B A rejects first A payload even with identical tenant string (2.9s)
+  ✓  12 tests/application.spec.js:124:1 › 320px with 200 percent text and dark theme retains task access (1.8s)
+  ✓  13 tests/application.spec.js:137:1 › browser Back and closing current tab keep dirty navigation atomic (3.5s)
+  ✓  14 tests/application.spec.js:166:1 › confirmed permission reduction removes draft; manager-only entry grants no projects (2.0s)
+  ✓  15 tests/application.spec.js:177:1 › ambiguous mutation response preserves input without automatic replay (2.4s)
+  ✓  16 tests/application.spec.js:192:1 › delayed logout completes before replacement password or SSO authentication (1.7s)
+  ✓  17 tests/application.spec.js:211:1 › failed logout locks business requests until explicit successful retry (1.9s)
+  ✓  18 tests/application.spec.js:228:1 › old bootstrap promise cannot overwrite a replacement login context (1.5s)
+  ✓  19 tests/application.spec.js:248:1 › 320px business form remains usable with 200 percent text (2.4s)
+  ✓  20 tests/application.spec.js:258:1 › foreign URL tenant hint is canonicalized without a foreign data request (1.5s)
+  ✓  21 tests/application.spec.js:268:1 › incompatible capabilities never commit a partial application context (1.7s)
+  ✓  22 tests/application.spec.js:278:1 › forced session invalidation dismisses an outstanding dirty confirmation (1.9s)
+  ✓  23 tests/application.spec.js:291:1 › known logout stays committed when a replacement password is rejected (2.0s)
+  ✓  24 tests/application.spec.js:308:1 › leaving a confirmed-action view cannot start its old mutation (1.6s)
+  ✓  25 tests/application.spec.js:323:1 › late captcha success and token header do not affect the replacement session (1.6s)
+  ✓  26 tests/application.spec.js:342:47 › login UI recovers unknown logout without replay or concurrent authentication (2.1s)
+  ✓  27 tests/application.spec.js:342:47 › login UI recovers unknown password without replay or concurrent authentication (1.8s)
+
+  27 passed (59.1s)
