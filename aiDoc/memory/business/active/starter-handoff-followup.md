@@ -1,12 +1,21 @@
 # Starter 交接后续
 
-- 来源：用户要求接手 Issue #14，先审查后按报告建议继续。
-- 状态：进行中；本轮独立修复 PR，不含合并或部署。
-- 基线：d358e38b4c21277931133238e89efa94d371a59a。
-- 已确认：保持 Go/Gin/GORM + Vue/Element Plus；按显式权限契约与 Git/PR/CI 交付。
-- 范围及验收：[接手整改任务](https://github.com/XUJiahua/gin-vue-admin-v2/blob/91a0feaf7b27d1903191d465f8c974183c8aa792/docs/starter/handoff-fixes-task.md)。
-- 优先修复 record-base 目标新增迁移完整性；统一 legacy/Starter 工程规范与接口文档规则。
-- 后续按依赖链审阅 #1–#13；合并需明确授权，staging 需目标和 secret 引用，不猜测环境。
-- 不在本轮进行公共授权/审计大重构，S3 先记录边界与后续验收要求。
-- 用户随后明确选择统一回上游 pnpm；独立后续 PR 同步 lock、CI、Docker、audit 与升级演练，范围见 `docs/starter/pnpm-task.md`。旧基线应用仍按旧锁验收，不重写历史证据。
-- 用户进一步明确：不考虑上游部署兼容，退役CentOS7二合一与独立Nginx前端部署，生产统一Vue dist嵌入Go starterd；开发Vite+Go，无需Nginx。Makefile及部署入口按该方向收敛。
+- 来源：用户要求同步交接资料，并质疑再建“对话平台”的复杂度。
+- 更新：2026-12-06（Asia/Shanghai）；本条记录当前阶段，不代表新业务/平台建设已启动。
+- 当前代码基线：b1fe4e6f28c833450c38dcab9b7f9512b0cf4eaa；#19统一业务应用、#20独立运行时/受限本地RBAC均已合并。
+- 该main实际CI：14/14成功；代码与隔离验收已交付，真实业务/部署/容量仍待验证。
+- 单一交接入口：[当前交接](../../../../docs/starter/handoff.md)；
+  协调记录：[Issue #14](https://github.com/XUJiahua/gin-vue-admin-v2/issues/14)。
+- 当前约束：Go/Gin/GORM + Vue/Element Plus，保留上游module/版权/品牌；独立worktree、普通源码、PR/review/CI；不直接推main。
+- 当前格式：v3 bundle/base lock、tenant-permissions-v1；生成8文件、28+14角色断言，两当前下游共84项；历史112/112与旧npm计数不作为现状。
+- 已有共享access/audit、动态业务角色/矩阵/绑定、固定行政profile、显式Manager；旧“公共授权/审计待抽取”不再是准确待办。
+- 建议而非已批准实施：先用现有对话/Coding Agent、Git/PR/CI与交付脚本完成真实业务试点，技术人员负责审阅/部署；
+  根据实际重复步骤补薄自动化，完整对话平台不作为Starter前置。
+- 用户本轮授权为资料同步；不合并/部署、不关闭旧PR、不新增Agent控制面。
+- 独立库存实验#18仍Draft/DO NOT MERGE：领域80/80经两次修复通过，整体CI12/14失败，未合入当前main。
+
+## 历史上下文
+
+早期d358e38b基线的接手修复、#1–#13阶段链、pnpm统一与嵌入式交付已集成；不再逐阶段重做。
+只支持当前安装与追加迁移，不恢复历史产品/旧role/旧receipt兼容；旧SQL字节与原始证据保留。
+真实staging仍需目标/secret引用/备份责任人；不猜测部署环境。
