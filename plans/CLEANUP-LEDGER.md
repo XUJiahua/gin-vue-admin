@@ -85,3 +85,5 @@
 - README复现脚本scripts/verify-readme.py从精确HEAD archive全新副本执行三个实际bash代码块，监督文档中的starterdev/Vite并做真实密码登录/版本CRUD。发现默认8080被现存进程占用，文档显式改28080/strictPort；开户计划/CLI产物均使用独立STARTER_DEV_ROOT，不覆盖公共/tmp文件。不放宽readiness。
 
 - tmpfs临时PG最终累计命令：`STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd`，独立TMPDIR/GOTMPDIR/GOCACHE且GOFLAGS=-p=2，全部通过。见cleanup-postgres-final.log。
+
+- 迁移断言核对发现固定28项第17项的旧签名AuthorityId=888需显式保留：先前使用生产Issue默认0，虽runtime完全忽略平台角色，但会削弱该负例。已在独立acceptance/runtime fixture直接签发888 claims，恢复原负例强度；生产Issue不添加角色能力。后续固定生成与PG重测覆盖此修正。

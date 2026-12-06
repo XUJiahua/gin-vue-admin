@@ -7,6 +7,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
@@ -15,6 +16,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Suite-local test state replaces legacy process globals. Tests do not run in parallel.
@@ -62,7 +64,7 @@ func Routers() *gin.Engine {
 	return engine
 }
 func issueToken(db *gorm.DB, id uint, uid uuid.UUID) (string, error) {
-	return localauth.New(db, suiteConfig.JWT.SigningKey, suiteConfig.JWT.Issuer).Issue(id, uid, "", "")
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, localauth.Claims{UUID: uid, ID: id, AuthorityId: 888, RegisteredClaims: jwt.RegisteredClaims{Issuer: suiteConfig.JWT.Issuer, Audience: jwt.ClaimStrings{"GVA"}, ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))}}).SignedString([]byte(suiteConfig.JWT.SigningKey))
 }
 func adminCall(t *testing.T, engine http.Handler, method, path, token string, status int) *httptest.ResponseRecorder {
 	t.Helper()

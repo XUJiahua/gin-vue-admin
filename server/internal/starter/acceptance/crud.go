@@ -20,6 +20,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
@@ -132,7 +133,7 @@ func setup(t *testing.T, spec modulecontract.Manifest, register Register) *fixtu
 	for i := 0; i < 4; i++ {
 		uid := uuid.New()
 		must(t, db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (?,?,1)", i+1, uid.String()).Error)
-		jwtToken, e := local.Issue(uint(i+1), uid, "", "")
+		jwtToken, e := jwt.NewWithClaims(jwt.SigningMethodHS256, localauth.Claims{UUID: uid, ID: uint(i + 1), AuthorityId: 888, RegisteredClaims: jwt.RegisteredClaims{Issuer: "independent-verifier", Audience: jwt.ClaimStrings{"GVA"}, ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))}}).SignedString([]byte("independent-fixture-only-key-with-32-bytes"))
 		must(t, e)
 		f.tokens = append(f.tokens, jwtToken)
 		f.subjects = append(f.subjects, "gva:"+uid.String())
