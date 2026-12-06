@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import socket
 import urllib.error
 import urllib.request
 import uuid
@@ -18,6 +19,9 @@ def run(args, *, env=None, data=None, cwd=None, check=True):
     return r.stdout.decode().strip()
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--fixture',required=True);parser.add_argument('--pg-container',required=True);parser.add_argument('--pg-port',type=int,required=True);parser.add_argument('--web-port',type=int,default=18189);args=parser.parse_args()
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        if probe.connect_ex(('127.0.0.1',args.web_port))==0:raise RuntimeError('fresh runtime port occupied; no existing process was stopped')
     out=Path(args.fixture).absolute();report=json.loads((out/'report.json').read_text());repo=Path(report['application']);release=Path(report['release'])
     labelled=run(['docker','inspect','-f','{{index .Config.Labels "starter.disposable"}}',args.pg_container])=='frontend-application-v2'
     ci_fixture=os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('STARTER_DELIVERY_CI')=='1' and args.pg_container==os.environ.get('STARTER_DELIVERY_POSTGRES_CONTAINER')
@@ -123,7 +127,7 @@ def main():
         process=subprocess.Popen([str(out/'starterd-missing-registry')],env=env,stdout=log,stderr=subprocess.STDOUT)
         assert process.wait(timeout=15)!=0, 'missing registry was not rejected at startup'
         report.pop('runtimeChecks',None)
-        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline install/account-apply/access-check/apply/runtime-grants','starterd embedded release','new key default-deny then reviewed local role grant; read+activate one Decision, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
+        report.update(status='runtime-passed',runtime={'readiness':{'command':str(release/'starterd'),'host':'127.0.0.1','port':args.web_port,'probeURL':base+'/readyz','status':200},'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline install/account-apply/access-check/apply/runtime-grants','starterd embedded release','new key default-deny then reviewed local role grant; read+activate one Decision, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(out/'report.json')
     finally:process.terminate();process.wait(timeout=15);log.close()
 if __name__=='__main__':main()

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import socket
 import urllib.error
 import urllib.request
 import uuid
@@ -80,6 +81,9 @@ def grants(db='starter_delivery'):
     run(['docker', 'exec', '-i', '-e', 'PGPASSWORD=owner-ci-only', PG, 'psql', '-h', '127.0.0.1', '-U', OWNER, '-d', db, '-v', 'app_role=starter_app', '-v', 'ON_ERROR_STOP=1'], data=(ROOT / 'deploy/starter/runtime-grants.sql').read_bytes())
 
 def start(name, port, db):
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        if probe.connect_ex(('127.0.0.1',port))==0:raise RuntimeError(f'delivery port {port} occupied; no existing process was stopped')
     public = f'http://127.0.0.1:{port}'
     env = {'STARTER_LISTEN': f'127.0.0.1:{port}', 'STARTER_PUBLIC_URL': public, 'STARTER_LOOPBACK_TEST': '1', 'STARTER_DATABASE_DSN': f'postgres://{APP}:app-ci-only@127.0.0.1:{PG_PORT}/{db}?sslmode=disable', 'STARTER_JWT_KEY': JWT, 'STARTER_OBSERVE_TOKEN': OBSERVE}
     args = ['docker', 'run', '-d', '--name', name, '--network', 'host', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges']
@@ -254,7 +258,7 @@ def main():
     for secret in [JWT, OBSERVE, PASSWORD, token, revoked_token, 'private-contact-ci', 'private-attachment-ci']:
         assert secret.encode() not in logs, 'runtime log redaction failed'
     (REPORT / 'runtime.jsonl').write_bytes(logs)
-    report = {'format': 'starter-delivery-verification/v1', 'status': 'passed', 'checks': checks, 'sourceSnapshot': before, 'restoredSnapshot': after, 'backupSha256': hashlib.sha256(dump).hexdigest(), 'releaseManifestSha256': hashlib.sha256((OUT / 'manifest.json').read_bytes()).hexdigest(), 'limitations': ['synthetic isolated CI only', 'no real staging/production target', 'no capacity/availability guarantee']}
+    report = {'format': 'starter-delivery-verification/v1', 'status': 'passed', 'checks': checks, 'readiness':{'command':'starterd in read-only container, user 65532:65532, host network','host':'127.0.0.1','ports':[BASE_PORT,BASE_PORT+1,BASE_PORT+2],'probeURLs':[f'http://127.0.0.1:{p}/readyz' for p in [BASE_PORT,BASE_PORT+1,BASE_PORT+2]],'expectedStatus':200},'sourceSnapshot': before, 'restoredSnapshot': after, 'backupSha256': hashlib.sha256(dump).hexdigest(), 'releaseManifestSha256': hashlib.sha256((OUT / 'manifest.json').read_bytes()).hexdigest(), 'limitations': ['synthetic isolated CI only', 'no real staging/production target', 'no capacity/availability guarantee']}
     (REPORT / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({'status': 'passed', 'checks': checks}, indent=2))
 
