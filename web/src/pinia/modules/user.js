@@ -1,4 +1,4 @@
-import { session } from '@/starter/session'
+import { session, epochs } from '@/starter/session'
 import { clearContext } from '@/starter/context'
 import { endStarterSession, passwordLogin } from '@/api/starter/auth'
 import { getUserInfo } from '@/api/user'
@@ -6,8 +6,6 @@ import router from '@/router/index'
 import { ElLoading } from 'element-plus'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useCookies } from '@vueuse/integrations/useCookies'
-import { useStorage } from '@vueuse/core'
 
 import { useAppStore } from '@/pinia'
 
@@ -21,9 +19,8 @@ export const useUserStore = defineStore('user', () => {
     headerImg: '',
     authority: {}
   })
-  const token = useStorage('token', '')
-  const xToken = useCookies()
-  const currentToken = computed(() => token.value || xToken.get('x-token') || '')
+  // Read-only projection: legacy display consumers cannot create another writer.
+  const currentToken = computed(() => { void epochs.sessionEpoch; return session.token() })
 
   const setUserInfo = (val) => {
     userInfo.value = val

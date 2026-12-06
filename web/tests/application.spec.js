@@ -125,3 +125,77 @@ test('320px with 200 percent text and dark theme retains task access', async ({ 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: '打开业务导航' })).toBeFocused()
 })
+
+test('browser Back and closing current tab keep dirty navigation atomic', async ({ page }) => {
+  await context(page); await page.goto('/#/starter/projects')
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '客户管理' }).click()
+  await page.getByRole('button', { name: '新建客户' }).click()
+  await page.getByRole('textbox', { name: '客户名称' }).fill('历史导航草稿')
+  const committed = page.url()
+  await page.evaluate(() => history.back())
+  await page.getByRole('button', { name: '继续编辑' }).click()
+  await expect(page).toHaveURL(committed)
+  await expect(page.getByRole('button', { name: '继续编辑' })).toBeHidden()
+  await expect(page.getByRole('textbox', { name: '客户名称' })).toHaveValue('历史导航草稿')
+  // Dialog modality intentionally prevents pointer access to background tabs.
+  // Exercise the same exported tab action without bypassing its guard.
+  await page.evaluate(async () => {
+    const { default: router } = await import('/src/router/index.js')
+    const { application } = await import('/src/starter/context.js')
+    const { closeApplicationTab } = await import('/src/starter/navigation.js')
+    window.closeAttempt = closeApplicationTab(router, application.tabs.find((t) => t.fullPath === router.currentRoute.value.fullPath))
+  })
+  await page.getByRole('button', { name: '继续编辑' }).click()
+  await page.evaluate(() => window.closeAttempt)
+  await expect(page).toHaveURL(committed)
+  await expect(page.getByRole('navigation', { name: '已打开页面' }).getByRole('link', { name: '客户管理' })).toHaveCount(1)
+  await page.getByRole('dialog', { name: '新建客户' }).getByRole('button', { name: '取消', exact: true }).click()
+  await page.getByRole('button', { name: '关闭客户管理', exact: true }).click()
+  await expect(page).toHaveURL(/starter\/projects/)
+  await expect(page.getByRole('navigation', { name: '已打开页面' }).getByRole('link', { name: '客户管理' })).toHaveCount(0)
+})
+
+test('confirmed permission reduction removes draft; manager-only entry grants no projects', async ({ page }) => {
+  await customerDraft(page)
+  await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: { ...me, memberships: [] } } }))
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByRole('dialog', { name: '新建客户' })).toBeHidden()
+  await expect(page.getByText('403：没有此租户的页面访问权限')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '项目管理' })).toHaveCount(0)
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '成员管理' }).click()
+  await expect(page.getByRole('heading', { name: '成员管理' })).toBeVisible()
+})
+
+test('ambiguous mutation response preserves input without automatic replay', async ({ page }) => {
+  await customerDraft(page); let mutations = 0
+  await page.route('**/api/starter/tenants/alpha/customers', (route) => {
+    if (route.request().method() === 'POST') { mutations++; return route.abort('failed') }
+    return route.fulfill({ json: { code: 0, data: [] } })
+  })
+  await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: '客户名称' })).toHaveValue('未保存客户')
+  await expect(page.getByRole('dialog').getByRole('button', { name: '保存', exact: true })).toBeDisabled()
+  await expect(page.getByText('请求结果未知，请刷新确认；系统不会自动重试写入。')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByRole('dialog').getByRole('button', { name: '保存', exact: true })).toBeEnabled()
+  expect(mutations).toBe(1)
+})
+
+test('delayed logout completes before replacement password or SSO authentication', async ({ page }) => {
+  await context(page)
+  await page.route('**/api/starter/auth/providers', (route) => route.fulfill({ json: { code: 0, data: [{ id: 'company', label: '企业', loginUrl: '/unexpected-sso' }] } }))
+  let logout; const calls = []
+  await page.route('**/api/starter/auth/logout', (route) => { calls.push('logout-start'); logout = route })
+  await page.route('**/api/base/login', (route) => { calls.push('password-login'); return route.fulfill({ json: { code: 0, data: { token: 'replacement' } } }) })
+  await page.goto('/#/login')
+  await page.getByPlaceholder('请输入用户名').fill('alice')
+  await page.getByPlaceholder('请输入密码', { exact: true }).fill('password')
+  await page.getByRole('button', { name: /^登\s*录$/ }).click()
+  await expect.poll(() => Boolean(logout)).toBe(true)
+  await page.getByRole('button', { name: '使用 企业 登录' }).click()
+  expect(calls).toEqual(['logout-start'])
+  await expect(page).toHaveURL(/#\/login/)
+  await logout.fulfill({ json: { code: 0, data: {} } })
+  await expect(page).toHaveURL(/#\/starter/)
+  expect(calls).toEqual(['logout-start', 'password-login'])
+})
