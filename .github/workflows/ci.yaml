@@ -364,6 +364,16 @@ jobs:
         env:
           STARTER_DELIVERY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: python3 scripts/verify-delivery.py
+      - name: Fresh downstream static module and embedded minimum-privilege acceptance
+        env:
+          STARTER_DELIVERY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          git restore -- web/src/pathInfo.json
+          python3 scripts/verify-fresh-application.py --out "$RUNNER_TEMP/starter-fresh"
+          python3 scripts/verify-fresh-runtime.py --fixture "$RUNNER_TEMP/starter-fresh" --pg-container "$STARTER_DELIVERY_POSTGRES_CONTAINER" --pg-port 5432
+          cd "$RUNNER_TEMP/starter-fresh/application"
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verification-context.py
+          bash scripts/verify-generated.sh
       - name: Verify reviewed sources are unchanged by delivery verification
         run: |
           git restore -- web/src/pathInfo.json
@@ -375,6 +385,8 @@ jobs:
           retention-days: 7
           path: |
             starter-release
+            ${{ runner.temp }}/starter-fresh/report.json
+            ${{ runner.temp }}/starter-fresh/runtime.log
             web/test-results
 
   evolution:

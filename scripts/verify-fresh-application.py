@@ -50,7 +50,11 @@ func(s *Service) Activate(ctx context.Context,tenant,id string,version int64)(Re
 }
 ''')
     p=repo/'web/src/api/starter/generated/stocktasks.js';p.write_text(p.read_text()+"\nexport const activate = (tenant, row) => request({ url: path(tenant, row.id) + '/activate', method: 'post', data: { version: row.version } })\n")
-    p=repo/'web/src/view/starter/generated/stocktasks.vue';p.write_text(p.read_text().replace('<el-button link :disabled="loading || !canWrite(row)" @click="open(row)">','<el-button link :disabled="loading || !canWrite(row)" @click="mutate(() => api.activate(tenant, row), tenant)">启用库存任务</el-button>\n            <el-button link :disabled="loading || !canWrite(row)" @click="open(row)">'))
+    p=repo/'web/src/view/starter/generated/stocktasks.vue'
+    button='<el-button link :disabled="!available || (loading || !canWrite(row))" @click="open(row)">'
+    assert p.read_text().count(button)==1, 'generated command insertion point changed'
+    command='<el-button link :disabled="!available || (loading || !canWrite(row))" @click="mutate(() => api.activate(tenant, row), tenant)">启用库存任务</el-button>\n            '
+    p.write_text(p.read_text().replace(button,command+button))
     p=repo/'web/src/starter/modules/stocktasks/index.js';p.write_text(p.read_text().replace("entry: 'dataAccessible'", "entry: 'dataReadable'"))
     run(['gofmt','-w','internal/starter/modules','config/starter.go','cmd/starterd/config.go'],cwd=repo/'server')
 
