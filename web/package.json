@@ -21,7 +21,6 @@
     "@vueuse/core": "^12.8.2",
     "axios": "1.22.0",
     "element-plus": "^2.13.6",
-    "mitt": "^3.0.1",
     "nprogress": "^0.2.0",
     "pinia": "^2.2.2",
     "gva-vite-svg": "^2.10.1",

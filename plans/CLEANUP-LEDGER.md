@@ -101,3 +101,6 @@
 
 - 静态资产核对：当前所有assets引用/动态构造/扫描器已逐项检查；仅assets/icons受glob消费。删除9个无保留消费者的旧banner/avatar/decorative图片，见cleanup-retired-assets.json；实际login/footer/error资源、public favicon/logo、logo系列/flipped-aurora/qm品牌资产、共享样式及受保护openDocument.js保留。原banner/customPic消费者分别为已退役dashboard/customPic，非仅按文件名猜测。
 - 新下游fresh-final已runtime-passed（foundation4c011c64）：真实install、低权限角色、custom activate/stale409/审计回滚、缺grant/config/registry负例、嵌入浏览器通过。报告中的旧“legacy schema”说明文字改为真实install，不改变测试。
+
+- 最后断边核对发现App仍挂载旧show-error全局弹窗，但全仓已无任何emit消费者（原utils/request/error-handel已退役）。移除这一空链及mitt；Starter自身ElAlert/页面错误处理、unknown-auth恢复与确认对话框不依赖该bus。共享主题/布局/品牌保留。后续针对性state/lint/build/application浏览器复验覆盖此收尾，最终CI全量验证。
+- 移除两处console中已退役Swagger/固定开发端口广告，实际监听地址由Vite/starterdev输出；原版权、公司署名、商用授权与品牌提示逐字保留，受保护openDocument原字节不变。
