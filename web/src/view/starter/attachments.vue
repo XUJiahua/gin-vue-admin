@@ -1,5 +1,5 @@
 <template>
-  <PageContainer title="业务附件">
+  <PageContainer :notice="notice" title="业务附件">
     <el-alert v-if="error && !dialog" :title="error" type="error" :closable="false" />
     <el-empty v-if="!loading && !enabled" description="业务附件尚未启用。" />
     <el-empty v-else-if="!loading && !memberships.length" description="你还没有附件访问权限，请联系管理员。" />
@@ -51,6 +51,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { session } from '@/starter/session'
 import { listAttachments, uploadAttachment, downloadAttachment, renameAttachment, deleteAttachment } from '@/api/starter/attachments'
+const notice = ref('')
 const rows = ref([]), enabled = computed(() => capabilities.value.attachments)
 const loading = ref(false), error = ref(''), offset = ref(0), dialog = ref(false), name = ref(''), file = ref(null), fileInput = ref(null)
 useDirty(() => !!file.value || (dialog.value && name.value !== (editing?.name || '')))
@@ -78,8 +79,9 @@ async function load() {
 async function refresh() { await load() }
 function page(delta) { offset.value += delta; return load() }
 async function mutate(run, target) {
+  notice.value = ''
   loading.value = true; error.value = ''
-  try { await run(); dialog.value = false; clearFile(); if (tenant.value === target) await load() }
+  try { const result = await run(); notice.value = '操作成功。' + (result?.data?.id ? ' 标识：' + result.data.id : ''); dialog.value = false; clearFile(); if (tenant.value === target) await load() }
   catch (err) {
     error.value = errorText(err)
   } finally { loading.value = false }

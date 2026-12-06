@@ -1,5 +1,5 @@
 <template>
-  <PageContainer title="成员管理">
+  <PageContainer :notice="notice" title="成员管理">
     <el-alert v-if="error && !dialog" :title="error" type="error" :closable="false" show-icon />
     <el-alert title="成员授权适用于该租户所有 Starter 业务模块；不授予成员管理或平台管理权限。" type="warning" :closable="false" />
     <el-empty v-if="!loading && !enabled" description="成员管理尚未启用。" />
@@ -62,6 +62,7 @@ import { computed, onMounted, ref } from 'vue'
 import { listMembers, createMember, updateMember, revokeMember } from '@/api/starter/members'
 
 const scopeLabels = { none: '无权', own: '本人数据', tenant: '本租户数据' }
+const notice = ref('')
 const rows = ref([]), offset = ref(0)
 const enabled = computed(() => capabilities.value.memberManagement), loading = ref(false), error = ref(''), dialog = ref(false)
 const subject = ref(''), readScope = ref('own'), writeScope = ref('none'), ack = ref(false)
@@ -98,6 +99,7 @@ function open(row = null, revoke = false) {
   dialog.value = true
 }
 async function save() {
+  notice.value = ''
   if (!ack.value || loading.value) return
   const target = targetTenant, row = editing.value
   const values = { readScope: readScope.value, writeScope: writeScope.value, ackSharedPolicy: ack.value }
@@ -107,6 +109,7 @@ async function save() {
     if (revoking.value) await revokeMember(target, row, ack.value)
     else if (row) await updateMember(target, row, values)
     else await createMember(target, subject.value.trim(), values)
+    notice.value = '成员授权已保存。'
     dialog.value = false
     if (tenant.value === target) await load()
   } catch (err) {

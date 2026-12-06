@@ -54,6 +54,7 @@ test('write-only projects create without issuing a list GET', async ({ page }) =
   await page.getByRole('dialog').getByRole('textbox').fill('只写创建')
   await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/ }).click()
   await expect(page.getByRole('dialog')).toBeHidden(); expect(lists).toBe(0)
+  await expect(page.getByRole('status').filter({ hasText: '操作成功。' })).toBeVisible()
 })
 for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 }); await context(page); await page.goto('/#/starter')

@@ -1,5 +1,5 @@
 <template>
-  <PageContainer title="客户管理">
+  <PageContainer :notice="notice" title="客户管理">
     <el-alert v-if="error && !dialog" :title="error" type="error" :closable="false" />
     <el-empty v-if="!loading && !enabled" description="客户管理尚未启用。" />
     <el-empty v-else-if="!loading && !memberships.length" description="你还没有客户访问权限，请联系管理员。" />
@@ -41,6 +41,7 @@ const subject = principal
 import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { listCustomers, createCustomer, updateCustomer, deleteCustomer } from '@/api/starter/customers'
+const notice = ref('')
 const rows = ref([]), enabled = computed(() => capabilities.value.customers)
 const loading = ref(false), error = ref(''), offset = ref(0), dialog = ref(false), name = ref(''), phone = ref(''), editing = ref(null)
 useDirty(() => dialog.value && (name.value !== (editing.value?.name || '') || phone.value !== (editing.value?.phone || '')))
@@ -62,13 +63,15 @@ function page(delta) { offset.value += delta; return load() }
 function create() { editing.value = null; targetTenant = tenant.value; name.value = ''; phone.value = ''; error.value = ''; dialog.value = true }
 function edit(row) { editing.value = { ...row }; targetTenant = tenant.value; name.value = row.name; phone.value = row.phone; error.value = ''; dialog.value = true }
 async function mutate(run, target) {
+  notice.value = ''
   loading.value = true; error.value = ''
-  try { await run(); dialog.value = false; if (tenant.value === target) await load() }
+  try { const result = await run(); notice.value = '操作成功。' + (result?.data?.id ? ' 标识：' + result.data.id : ''); dialog.value = false; if (tenant.value === target) await load() }
   catch (err) {
     error.value = errorText(err)
   } finally { loading.value = false }
 }
 async function save() {
+  notice.value = ''
   const target = targetTenant, row = editing.value, nextName = name.value.trim(), nextPhone = phone.value.trim()
   await mutate(() => row ? updateCustomer(target, row, nextName, nextPhone) : createCustomer(target, nextName, nextPhone), target)
 }

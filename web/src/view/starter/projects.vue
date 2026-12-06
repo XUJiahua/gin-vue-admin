@@ -1,5 +1,5 @@
 <template>
-  <PageContainer title="项目管理">
+  <PageContainer :notice="notice" title="项目管理">
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <el-empty v-if="!loading && !memberships.length" description="你还没有租户访问权限，请联系管理员。" />
     <section v-else>
@@ -43,6 +43,7 @@ const subject = principal
 import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { createProject, deleteProject, listProjects, updateProject } from '@/api/starter/projects'
+const notice = ref('')
 const rows = ref([]), dialog = ref(false), title = ref(''), editing = ref(null)
 useDirty(() => dialog.value && title.value !== (editing.value?.title || ''))
 const offset = ref(0)
@@ -70,10 +71,12 @@ async function load() {
 }
 function page(delta) { offset.value += delta; return load() }
 async function mutate(operation, targetTenant) {
+  notice.value = ''
   loading.value = true
   error.value = ''
   try {
-    await operation()
+    const result = await operation()
+    notice.value = '操作成功。' + (result?.data?.id ? ' 标识：' + result.data.id : '')
     dialog.value = false
     if (tenant.value === targetTenant) await load()
   } catch (err) { error.value = errorText(err) }
@@ -82,6 +85,7 @@ async function mutate(operation, targetTenant) {
 function create() { editing.value = null; title.value = ''; error.value = ''; dialog.value = true }
 function edit(row) { editing.value = row; title.value = row.title; error.value = ''; dialog.value = true }
 async function save() {
+  notice.value = ''
   const target = tenant.value, row = editing.value, value = title.value.trim()
   if (!value || [...value].length > 200) return
   await mutate(() => row ? updateProject(target, row, value) : createProject(target, value), target)
