@@ -2,48 +2,103 @@
 > gin-vue-admin@2.9.2 build /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
 > node scripts/validate-starter-modules.mjs && vite build --mode production
 
-node:internal/modules/package_json_reader:331
-  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
-        ^
+Validated 5 static application pages
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
+  - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:10:27). Import the index file directly
+  - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[32m> 欢迎使用Gin-Vue-Admin，开源地址：https://github.com/flipped-aurora/gin-vue-admin[0m
+[32m> 当前版本:v2.9.2[0m
+[32m> 加群方式:微信：shouzi_1994 QQ群：470239250[0m
+[32m> 项目地址：https://github.com/flipped-aurora/gin-vue-admin[0m
+[32m> 插件市场:https://plugin.gin-vue-admin.com[0m
+[32m> GVA讨论社区:https://support.qq.com/products/371961[0m
+[32m> 默认自动化文档地址:http://127.0.0.1:undefined/swagger/index.html[0m
+[32m> 默认前端文件运行地址:http://127.0.0.1:undefined[0m
+[32m--------------------------------------版权声明--------------------------------------[0m
+[32m** 版权所有方：flipped-aurora开源团队 **[0m
+[32m** 版权持有公司：北京翻转极光科技有限责任公司 **[0m
+[32m** 剔除授权标识需购买商用授权：https://plugin.gin-vue-admin.com/license **[0m
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'vite' imported from /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web/scripts/validate-starter-modules.mjs
-    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
-    at packageResolve (node:internal/modules/esm/resolve:784:25)
-    at moduleResolve (node:internal/modules/esm/resolve:873:18)
-    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
-    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
-    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
-    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
-    at #resolve (node:internal/modules/esm/loader:687:17)
-    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
-    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
-  code: 'ERR_MODULE_NOT_FOUND'
-}
 
-Node.js v24.22.0
- ELIFECYCLE  Command failed with exit code 1.
- WARN   Local package.json exists, but node_modules missing, did you mean to install?
-Command exited with non-zero status 1
-	Command being timed: "pnpm run build"
-	User time (seconds): 0.50
-	System time (seconds): 0.10
-	Percent of CPU this job got: 113%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.53
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 1781 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/087AC4D233B64EB0docs.DHdLpnBP.png                          4.70 kB
+dist/assets/087AC4D233B64EB0video.CGOnQqiM.png                         5.16 kB
+dist/assets/087AC4D233B64EB0kefu.DNqTOiJW.png                          6.77 kB
+dist/index.html                                                        7.63 kB │ gzip:   3.31 kB
+dist/assets/087AC4D233B64EB0github.4gfhYJGc.png                        7.79 kB
+dist/assets/087AC4D233B64EB0404.Bk63Q-R4.png                          43.98 kB
+dist/assets/087AC4D233B64EB0login_right_banner.Dgs3yKiB.jpg          719.02 kB
+dist/assets/087AC4D233B64EB0EntityId.CpBSH5SD.css                      0.14 kB │ gzip:   0.13 kB
+dist/assets/087AC4D233B64EB0home.BpGxVYwP.css                          0.16 kB │ gzip:   0.15 kB
+dist/assets/087AC4D233B64EB0attachments.CasMtBPC.css                   0.16 kB │ gzip:   0.13 kB
+dist/assets/087AC4D233B64EB0customers.D0tvaqvs.css                     0.16 kB │ gzip:   0.13 kB
+dist/assets/087AC4D233B64EB0workorders.GOQ08D_o.css                    0.18 kB │ gzip:   0.14 kB
+dist/assets/087AC4D233B64EB0projects.BIms11SX.css                      0.21 kB │ gzip:   0.15 kB
+dist/assets/087AC4D233B64EB0members.D9sCr3pi.css                       0.22 kB │ gzip:   0.15 kB
+dist/assets/087AC4D233B64EB0PageContainer.CLaLDPjG.css                 0.55 kB │ gzip:   0.28 kB
+dist/assets/087AC4D233B64EB0init.C6JGdgum.css                          0.78 kB │ gzip:   0.30 kB
+dist/assets/087AC4D233B64EB0scanUpload.Ci3lQXB6.css                    4.32 kB │ gzip:   1.33 kB
+dist/assets/087AC4D233B64EB0application.DefC61ow.css                   5.54 kB │ gzip:   0.95 kB
+dist/assets/087AC4D233B64EB0index.CymFjqRM.css                       405.34 kB │ gzip:  57.62 kB
+dist/assets/087AC4D233B64EB0_plugin-vue_export-helper.BDNMzG2s.js      0.08 kB │ gzip:   0.09 kB
+dist/assets/087AC4D233B64EB0initdb.CZFUSNzZ.js                         0.26 kB │ gzip:   0.21 kB
+dist/assets/087AC4D233B64EB0workorders.UFWq6JjM.js                     0.29 kB │ gzip:   0.26 kB
+dist/assets/087AC4D233B64EB0lock.CPfKi5di.js                           0.49 kB │ gzip:   0.27 kB
+dist/assets/087AC4D233B64EB0close.I2gbXQk9.js                          0.51 kB │ gzip:   0.27 kB
+dist/assets/087AC4D233B64EB0warn.BYc6zT3H.js                           0.53 kB │ gzip:   0.34 kB
+dist/assets/087AC4D233B64EB0PageContainer.0K4Rlb0f.js                  0.59 kB │ gzip:   0.36 kB
+dist/assets/087AC4D233B64EB0server.BBUkjkQC.js                         0.72 kB │ gzip:   0.32 kB
+dist/assets/087AC4D233B64EB0idea.Dif1VSir.js                           0.76 kB │ gzip:   0.45 kB
+dist/assets/087AC4D233B64EB0EntityId.BgaQJ1Mw.js                       0.85 kB │ gzip:   0.59 kB
+dist/assets/087AC4D233B64EB0home.DX1fqO4L.js                           0.93 kB │ gzip:   0.64 kB
+dist/assets/087AC4D233B64EB0page.CN1-MTCD.js                           1.22 kB │ gzip:   0.74 kB
+dist/assets/087AC4D233B64EB0error.Cm-FrZTH.js                          1.27 kB │ gzip:   0.89 kB
+dist/assets/087AC4D233B64EB0customer-gva.kyyneBnn.js                   1.32 kB │ gzip:   0.54 kB
+dist/assets/087AC4D233B64EB0bottomInfo.KRyfeRFk.js                     2.17 kB │ gzip:   1.24 kB
+dist/assets/087AC4D233B64EB0ai-gva.B4pDcBLQ.js                         2.29 kB │ gzip:   1.08 kB
+dist/assets/087AC4D233B64EB0projects.kTSy6vs8.js                       5.57 kB │ gzip:   2.36 kB
+dist/assets/087AC4D233B64EB0customers.Bi2tYsaM.js                      6.40 kB │ gzip:   2.55 kB
+dist/assets/087AC4D233B64EB0members.DqCYFh_W.js                        7.31 kB │ gzip:   2.94 kB
+dist/assets/087AC4D233B64EB0init.BT7B1BBP.js                           7.39 kB │ gzip:   2.82 kB
+dist/assets/087AC4D233B64EB0attachments.D962LGVX.js                    7.51 kB │ gzip:   3.09 kB
+dist/assets/087AC4D233B64EB0login.CtEEV_S0.js                          7.83 kB │ gzip:   3.39 kB
+dist/assets/087AC4D233B64EB0workorders.C6vdkyv7.js                     7.84 kB │ gzip:   3.10 kB
+dist/assets/087AC4D233B64EB0application.Cp4HhdSu.js                    8.37 kB │ gzip:   3.54 kB
+dist/assets/087AC4D233B64EB0scanUpload.DMmPf6tX.js                    34.45 kB │ gzip:  10.00 kB
+dist/assets/087AC4D233B64EB0index.CEjseEHP.js                      1,350.60 kB │ gzip: 431.74 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.30s
+	Command being timed: "corepack pnpm run build"
+	User time (seconds): 6.49
+	System time (seconds): 0.93
+	Percent of CPU this job got: 177%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.19
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 115052
+	Maximum resident set size (kbytes): 855308
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 25753
-	Voluntary context switches: 351
-	Involuntary context switches: 33
+	Minor (reclaiming a frame) page faults: 143930
+	Voluntary context switches: 40391
+	Involuntary context switches: 11409
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 8
+	File system outputs: 19936
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
 	Page size (bytes): 4096
-	Exit status: 1
+	Exit status: 0

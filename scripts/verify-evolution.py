@@ -197,7 +197,6 @@ def application(tmp, reports, generator, verifier, historical_web, setup, config
     run(['go','build','./...'],cwd=repo / 'server')
     # Built production entry compiles; enabling new modules/DB ACL remains an explicit app diff.
     run([upgraded_dependency_lock['manager'],'run','build'],cwd=repo / 'web')
-    app.git(repo,'restore','--','web/src/pathInfo.json')
     app.record(repo,config['targetCommit']);lock_commit=commit(repo,'Record reviewed and verified Starter base')
     app.clean(repo)
     return {'application':name,'module':module,'baseCommit':config['baseCommit'],'targetCommit':config['targetCommit'],'beforeCommit':before_commit,'afterMergeCommit':after_commit,'lockCommit':lock_commit,'before':before,'after':after,'dependencyLocks':{'before':dependency_lock,'after':upgraded_dependency_lock,'independentInstall':True},'historicalWebVerifierSHA256':hashlib.sha256(historical_web.read_bytes()).hexdigest(),'businessFileHashes':business,'businessFilesChanged':0,'database':'independent SQLite; old row/audits/ledger preserved; new correlated audit verified','checks':['full Go vet/race/test/build','Vue production build','starterd compile','explicit static registry/config/router integration retained'],'productionModuleActivation':'requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled'}

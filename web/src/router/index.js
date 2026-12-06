@@ -12,26 +12,12 @@ const routes = [
   },
   {
     path: '/',
-    redirect: import.meta.env.VITE_STARTER_ENTRY === '1' ? '/starter' : '/login'
-  },
-  {
-    path: '/init',
-    name: 'Init',
-    component: () => import('@/view/init/index.vue')
+    redirect: '/starter'
   },
   {
     path: '/login',
     name: 'Login',
     component: () => import('@/view/login/index.vue')
-  },
-  {
-    path: '/scanUpload',
-    name: 'ScanUpload',
-    meta: {
-      title: '扫码上传',
-      client: true
-    },
-    component: () => import('@/view/example/upload/scanUpload.vue')
   },
   {
     path: '/:catchAll(.*)',

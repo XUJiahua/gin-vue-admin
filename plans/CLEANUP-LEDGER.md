@@ -29,3 +29,11 @@
 ## 里程碑
 
 实施中，尚无完成声明。前三批 schema/权限不变；所有验收仍待执行。
+
+### 前端断边里程碑（批2先于文档最终重写，以可执行入口为准）
+
+- 移除164个旧UI/动态装配文件，精确列表见 evidence/cleanup-frontend-removed.json；另退役 componentName 扫描器，fresh/evolution 构建不再允许 pathInfo 副作用。
+- 保留静态五模块、共享 chrome/主题、品牌、OIDC/密码/验证码与 unknown-auth 恢复；删除登录初始化按钮。无 DDL/权限变化。
+- `corepack pnpm run build`、`test:state`（11/11）、`lint:starter` 通过；日志见 evidence/cleanup-frontend-*。
+- 浏览器：默认18080被其他进程占用，改18081后 Vite readiness 超时，正在排查；未宣称浏览器通过。
+- runtime/auth 提取另在实施，不混入本次前端提交。
