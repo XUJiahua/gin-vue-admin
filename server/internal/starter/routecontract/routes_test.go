@@ -24,7 +24,13 @@ func TestExactBusinessRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := gin.New()
+	if CheckRegistered(r, "/starter", g.Routes()) == nil {
+		t.Fatal("missing handlers accepted")
+	}
 	Register(r.Group("/starter"), g.Routes())
+	if err := CheckRegistered(r, "/starter", g.Routes()); err != nil {
+		t.Fatal(err)
+	}
 	if routes := r.Routes(); len(routes) != 1 || routes[0].Path != "/starter/tenants/:tenantID/widgets/:id/complete" {
 		t.Fatal(routes)
 	}

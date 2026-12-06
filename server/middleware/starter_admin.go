@@ -6,6 +6,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacytools"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -19,6 +20,19 @@ const starterAdminVerified = "starter.admin.authorized"
 // The positive allowlist uses Gin's matched route pattern, not caller path hints.
 // All other registered paths (including future plugins) inherit the admin gate.
 func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gin.HandlerFunc {
+	routes, err := modules.Routes(db, cfg.Starter.Modules)
+	if err != nil {
+		panic(err)
+	}
+	return StarterBoundaryRoutes(db, cfg, routes, staticPaths...)
+}
+
+// StarterBoundaryRoutes consumes the same immutable assembly subsequently
+// registered by startup; modules cannot nominate anonymous/public profiles.
+func StarterBoundaryRoutes(db *gorm.DB, cfg config.Server, routes []routecontract.Route, staticPaths ...string) []gin.HandlerFunc {
+	if err := routecontract.Validate(routes); err != nil {
+		panic(err)
+	}
 	prefix := cfg.System.RouterPrefix
 	public := map[string]bool{}
 	add := func(method, path string) { public[method+" "+prefix+path] = true }
@@ -77,10 +91,6 @@ func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gi
 		for _, method := range []string{"GET", "PATCH", "DELETE"} {
 			add(method, path+"/:id")
 		}
-	}
-	routes, err := modules.Routes(db, cfg.Starter.Modules)
-	if err != nil {
-		panic(err)
 	}
 	for _, route := range routes {
 		add(route.Method, "/starter"+route.Path)

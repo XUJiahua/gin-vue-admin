@@ -11,13 +11,13 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/gin-gonic/gin"
 )
 
-func registerStarter(engine *gin.Engine) {
+func registerStarter(engine *gin.Engine, businessRoutes []routecontract.Route) {
 	auth, err := starterOIDC()
 	if err != nil {
 		panic(fmt.Errorf("starter OIDC initialization failed: %w", err))
@@ -85,7 +85,5 @@ func registerStarter(engine *gin.Engine) {
 	memberGroup := group.Group("")
 	memberGroup.Use(middleware.StarterMemberWrites())
 	members.Register(memberGroup, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)
-	if err := modules.Register(group.Group("", middleware.StarterBusinessWrites()), global.GVA_DB, global.GVA_CONFIG.Starter.Modules); err != nil {
-		panic(err)
-	}
+	routecontract.Register(group.Group("", middleware.StarterBusinessWrites()), businessRoutes)
 }

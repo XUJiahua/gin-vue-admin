@@ -52,3 +52,17 @@ func Register(group *gin.RouterGroup, routes []Route) {
 		group.Handle(route.Method, route.Path, route.Handler)
 	}
 }
+
+// CheckRegistered rejects an incomplete assembly after handlers are installed.
+func CheckRegistered(engine *gin.Engine, prefix string, routes []Route) error {
+	registered := map[string]bool{}
+	for _, route := range engine.Routes() {
+		registered[route.Method+" "+route.Path] = true
+	}
+	for _, route := range routes {
+		if !registered[route.Method+" "+prefix+route.Path] {
+			return fmt.Errorf("business route not registered: %s %s", route.Method, route.Path)
+		}
+	}
+	return nil
+}

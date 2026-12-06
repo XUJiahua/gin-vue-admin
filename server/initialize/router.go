@@ -3,6 +3,8 @@ package initialize
 import (
 	"context"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtimehttp"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui"
 	"io"
@@ -68,7 +70,11 @@ func Routers() *gin.Engine {
 		}))
 	}
 
-	Router.Use(middleware.StarterBoundary(global.GVA_DB, global.GVA_CONFIG, paths...)...)
+	businessRoutes, err := modules.Routes(global.GVA_DB, global.GVA_CONFIG.Starter.Modules)
+	if err != nil {
+		panic(err)
+	}
+	Router.Use(middleware.StarterBoundaryRoutes(global.GVA_DB, global.GVA_CONFIG, businessRoutes, paths...)...)
 	if global.GVA_CONFIG.Starter.LegacyAdmin && global.GVA_DB != nil {
 		if err := migrate.Check(context.Background(), global.GVA_DB); err != nil {
 			panic(fmt.Errorf("legacy administration requires offline Starter migration: %w", err))
@@ -148,7 +154,10 @@ func Routers() *gin.Engine {
 
 	}
 
-	registerStarter(Router)
+	registerStarter(Router, businessRoutes)
+	if err := routecontract.CheckRegistered(Router, global.GVA_CONFIG.System.RouterPrefix+"/starter", businessRoutes); err != nil {
+		panic(err)
+	}
 	if observer != nil {
 		observer.Register(Router, starterReady)
 	}
