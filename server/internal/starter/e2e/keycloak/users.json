@@ -32,7 +32,12 @@
         "value": "starter-oidc-password",
         "temporary": false
       }
-    ]
+    ],
+    "clientRoles": {
+      "realm-management": [
+        "realm-admin"
+      ]
+    }
   },
   {
     "id": "00000000-0000-0000-0000-000000000003",
@@ -51,6 +56,11 @@
         "value": "starter-oidc-password",
         "temporary": false
       }
-    ]
+    ],
+    "clientRoles": {
+      "realm-management": [
+        "realm-admin"
+      ]
+    }
   }
 ]

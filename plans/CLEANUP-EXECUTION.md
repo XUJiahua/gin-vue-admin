@@ -1,7 +1,7 @@
 # Starter独立化：当前执行契约（003第2轮定点修订）
 
 状态：**独立设计APPROVE（固定7809df56）；父已明确授权实施全部10AC，源码尚未验收。** 用户已明确代码未投入使用，无需兼容。
-[003单一RBAC设计](003-starter-roles-and-oidc.md)是当前实施候选；[003-REVIEW](003-REVIEW.md)记录原设计REVISE及逐项处置。
+[003单一RBAC设计](003-starter-roles-and-oidc.md)是已批准的当前实施契约；[003-REVIEW](003-REVIEW.md)记录原设计REVISE及逐项处置。
 7c85ed30复杂版已被替代，不再作为实施要求；002留历史。PR20保持Draft，不合并/部署。
 基线仍PR19最终91a0feaf7b27d1903191d465f8c974183c8aa792，不改PR19原分支/worktree。
 
@@ -40,7 +40,7 @@ role变更检查该完整role+全部holders；dormant holder参与raw潜在权�
 
 ## 当前schema与格式
 
-本轮仅设计，无DDL。一个当前安装manifest/ledger，append-only新增0010_access_roles（按实际当前最高号预检）；
+实施阶段：一个当前安装manifest/ledger，已append-only新增0010_access_roles；历史SQL原字节未改。
 不自动legacy接管/分派/回填。历史SQL原位保留但不是产品入口，不改字节/checksum，不自动drop旧表。
 新增Namespace bootstrap布尔/role/permission/binding/固定operator profile/audit detail；membership仅enabled+generation撤权机制，不同时批量禁用binding。
 唯一当前生成策略/receipt/base-lock完整校验，无旧版本读取；文件数量不是安全不变量。

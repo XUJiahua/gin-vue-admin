@@ -3,7 +3,7 @@
 执行契约：CLEANUP-EXECUTION.md；基线 PR19 `91a0feaf7b27d1903191d465f8c974183c8aa792`。
 唯一 Worker；不操作 PR19 原分支，不合并/部署。不修改历史 SQL，不自动 drop 数据。
 
-## 能力决策（实施前）
+## 能力决策（002实施前历史；003当前角色/schema取舍覆盖）
 
 | 能力 | 决策与实际消费者证据 | 退出代价/替代 |
 | --- | --- | --- |
@@ -221,3 +221,18 @@ M4固定源码920eb5b4。其终端原始log含尾空格，现无损gzip存档（
 
 - 15d1c8aa首次累计verify：Go全vet/race/build通过、state/lint/build及Starter/Application/Role浏览器推进，generated表单Enter触发提前提交导致超时，未记全绿。恢复Element Plus switch的Enter默认阻止（原独立断言不改），当前generated浏览器5/5通过。仅第三方switch保留prevent，符合原生与组件行为区别。配置收尾去除四个旧产品开关/方法；当前schema dialect/离线/标准名检查常开，starterdev显式当前SQLite配置并Validate；定向config/starterd/starterdev race通过。
 - readonly发现28080已有0.0.0.0监听，不结束它。README独立端口改28180，verify-readme在启动前拒绝8888/28180已有监听，避免其他服务HTTP200冒充本副本ready，并记录精确启动/host/port/probe/status。源码及README需clean新提交再实际重验。
+
+### 003当前能力与M5阶段证据
+
+| 能力 | 当前决策/真实消费者 |
+| --- | --- |
+| runtime角色/矩阵/分配 | 保留并独立实现access/accesshttp/静态授权页，五Module服务真实requiredKeys；替代旧active-role/Casbin，不复活旧管理产品 |
+| 平台授权/OIDC | 独立platform namespace本地role；密码/OIDC同Principal，外部角色不grant，不实现外部同步；行政profile固定operator，业务role动态 |
+| 账号 | 保留localauth/accountprovision/离线身份绑定/live-account与实际登录/验证码；无在线密码重置/账号后台 |
+| 字典/邮件 | 无Starter运行时消费者，旧后台/插件退役；manifest枚举和生成类型静态消费保留 |
+| 旧增强上传 | 旧分片/URL/扫码/导出演示无Starter消费者退役；独立私有attachments、受限bytes与显式导入/证明保留，不声称等价替代 |
+| schema历史资产 | 原SQL/contract字节保留，当前唯一安装/追加与catalog/恢复实际验证；旧接管/双lineage升级/角色转换/历史receipt读取退役 |
+| 主题/品牌/布局 | 保留真实application/login共享布局、键盘/响应式/unknown-auth；openDocument受保护原字节保留不接线 |
+
+f75c1e3d：README全新副本三个bash块逐条执行、真实密码CRUD与starterdev8888/Vite28180探测200通过。当前新下游stocktasks build/runtime-passed（真实嵌入starterd、最小PG非owner角色、read+activate单Decision、新key403→显式role授予→成功、stale/audit回滚、外tenant404与缺config/注册/grant负例、4项嵌入浏览器）。两当前应用演进完成：每形状28+14，共84/84；实际追加业务列与activate代码/key，默认拒绝再显式授role、read-own/activate-tenant外owner404、审计失败回滚、stale、旧行/审计/checksum保留、显式Git更新与全Go vet/race/build+Vue build通过。底座fixture只改说明文档，真实业务演进另有代码/key/schema；不宣称历史零diff。报告随后归档，原M0历史成果不套用新scope。
+Keycloak补足字面realm-admin反例及platform Cookie管理UI：fixture显式赋realm-management/realm-admin，浏览器用真实Keycloak admin API核对映射后仍应本地无role403；尚待本轮新增断言重跑，不把旧starter-admin反例冒称realm-admin。

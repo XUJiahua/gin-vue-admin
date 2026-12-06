@@ -2,6 +2,19 @@ import { test, expect } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
+async function assertRealmAdministrator(request, subject) {
+  const root = process.env.STARTER_E2E_KEYCLOAK_ISSUER.replace('/realms/starter-test', '')
+  const login = await request.post(`${root}/realms/master/protocol/openid-connect/token`, { form: { grant_type: 'password', client_id: 'admin-cli', username: 'starter-ci-admin', password: 'starter-ci-admin-password' } })
+  expect(login.ok()).toBe(true)
+  const headers = { Authorization: `Bearer ${(await login.json()).access_token}` }
+  const clients = await request.get(`${root}/admin/realms/starter-test/clients`, { headers, params: { clientId: 'realm-management' } })
+  expect(clients.ok()).toBe(true)
+  const management = (await clients.json())[0]
+  const mappings = await request.get(`${root}/admin/realms/starter-test/users/${subject}/role-mappings/clients/${management.id}/composite`, { headers })
+  expect(mappings.ok()).toBe(true)
+  expect((await mappings.json()).map((r) => r.name)).toContain('realm-admin')
+}
+
 async function oidcSignIn(page, username) {
   await page.goto('/#/starter/projects')
   await expect(page).toHaveURL(/#\/login/)
@@ -78,7 +91,8 @@ test('external-only Keycloak browser login, scoped CRUD, CSRF rejection and logo
   expect(old.status()).toBe(401)
 })
 
-test('external admin with matching email is not automatically bound', async ({ page }) => {
+test('external realm-admin with matching email is not automatically bound', async ({ page }) => {
+  await assertRealmAdministrator(page.request, '00000000-0000-0000-0000-000000000002')
   await oidcSignIn(page, 'oidc-unbound')
   await expect(page.getByText(/身份未绑定/)).toBeVisible()
   const status = await page.request.get('/api/starter/auth/session')
@@ -135,6 +149,15 @@ test('Keycloak cookie session uploads and downloads private attachments with Ori
 test('password and Keycloak share local role management; external roles grant nothing and local revocation is immediate', async ({ page, browser }) => {
   await oidcSignIn(page, 'oidc-alice')
   await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  await page.goto('/#/starter/access?authorization=platform')
+  await expect(page.getByRole('combobox', { name: '授权作用域' })).toHaveValue('platform')
+  await page.getByRole('button', { name: '查看矩阵' }).first().click()
+  await expect(page.getByRole('combobox', { name: 'access.platform.roles.write', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: '关闭矩阵' }).click()
+  const platform = (await (await page.request.get('/api/starter/access/platform/roles')).json()).data
+  const validPlatformPreview = { kind: 'role', expectedRevision: platform.namespace.revision, role: { name: 'Uncommitted platform draft', enabled: true, version: 0, permissions: {} } }
+  for (const headers of [{}, { Origin: 'https://foreign.example' }]) expect((await page.request.post('/api/starter/access/platform/roles/preview', { headers, data: validPlatformPreview })).status()).toBe(403)
+  await assertRealmAdministrator(page.request, '00000000-0000-0000-0000-000000000003')
   const peerContext = await browser.newContext(), peer = await peerContext.newPage()
   const local = await peer.request.post('/api/base/login', { data: { username: 'local.bob', password: 'starter-e2e-password' } })
   const logged = await local.json(); expect(logged.code).toBe(0)
@@ -147,7 +170,7 @@ test('password and Keycloak share local role management; external roles grant no
   const oidcMe = (await (await peer.request.get('/api/starter/me')).json()).data
   expect(oidcMe.principal).toEqual(localMe.principal)
   const endpoint = '/api/starter/tenants/alpha/access'
-  // Bob has an external starter-admin realm role, but no local administrative binding.
+  // Bob has actual realm-management/realm-admin plus a realm starter-admin role, but no local administrative binding.
   expect((await peer.request.get(endpoint + '/roles')).status()).toBe(403)
   const origin = new URL(page.url()).origin
   async function grant(enabled) {
