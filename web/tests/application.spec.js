@@ -85,6 +85,7 @@ test('late old-view 401 invalidates the same session after tenant navigation', a
 })
 test('old-session token and 401 cannot mutate replacement login', async ({ page }) => {
   await context(page); await page.goto('/#/starter')
+  await expect(page.getByText('当前账号：gva:alice', { exact: true })).toBeVisible()
   let late
   await page.route('**/api/late-response', (route) => { late = route })
   await page.evaluate(async () => {
