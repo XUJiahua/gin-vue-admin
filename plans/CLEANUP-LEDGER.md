@@ -269,3 +269,15 @@ Keycloak补足字面realm-admin反例及platform Cookie管理UI：fixture显式�
 **SHA/PR/CI与下一步**：M1 4a49ded3，M2 c131eb67/c3e58b1f，M3 841bb875，M4 920eb5b4，M5 83635c55至0c242e89（逐次修正/证据归属见Git与本台账）。本批证据提交后累计push同Draft [PR20](https://github.com/XUJiahua/gin-vue-admin-v2/pull/20)，保留PR19最终91a0feaf依赖与diff基线；不另开PR/merge/deploy。[最终Checks入口](https://github.com/XUJiahua/gin-vue-admin-v2/pull/20/checks)按实际pushed head查询；具体最终run URL/状态更新PR正文和交付消息，避免为抄录CI结果循环改源码触发全量CI。父收到稳定累计成果后安排独立源码review，Worker不自行创建reviewer或宣布其通过。
 
 累计diff收尾检查另发现9个早期原始终端log含尾空格/空白EOF；同M4策略无损gzip并保留原SHA、原文件名→归档映射于cleanup-historical-log-archive-index.json，历史成功/失败内容未改，非测试源码修正。后续证据/文档提交不改变已测实现；原source快照清单中的log路径通过该索引解压取得。
+
+### 独立源码review第1/2轮：陈旧access plan覆盖修复
+
+父对固定1e8c5583源码转达：Standards APPROVE（0 P1/P2，62证据/历史SQL/保护hash核实）；Spec REVISE唯一P2。此前本地/CI总数不覆盖该锁等待窗口，AC7须补本次反例，不能称原全绿已证明此规则。
+
+先保存真实失败：1e8c5583仅加入回归，PG两连接、pg_locks确认真实等待、无sleep，`STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable go test -race -count=1 ./internal/starter/access -run TestPlanRejectsRevisionChangedWhileWaitingForNamespacePostgres -v` exit1；check错误成功，apply复活B并写成功audit。红log、原test字节与provenance先存，旧M1-M5证据未改。
+
+实现dc3e4de44fb2d406cc46b7645653d8b03b5d21b8仅plan.go新增9行：锁后再次核对revision/bootstrap；首次创建expected0→本事务初始锁读revision1单独处理，原advisory创建序列化保留。HTTP Mutate/预览及OperatorMember/Manager均锁后读取并校验，未共享该缺口，未扩展重构范围。新回归覆盖旧plan check/apply Conflict、B保持撤销/仅合法撤销audit、真实PG重复bootstrap竞争一成功一Conflict，以及SQLite preview/审计失败全回滚/已bootstrap匹配revision仍拒绝/陈旧Manager计划拒绝。
+
+固定实现后命令：`go vet ./internal/starter/access`通过；同DSN `go test -race -count=1 ./internal/starter/access -run 'TestPlan|TestConcurrentFirstBootstrap' -v`通过（含两PG barrier和强制SQLite场景）；SQLite/同DSN PG分别`go test -race -count=1 ./internal/starter/access ./internal/starter/accesshttp ./internal/starter/members ./internal/starter/runtime ./cmd/starterctl`全通过。最终targeted日志source为dc3e4de4；关键包日志为相同修复实现、最后附加SQLite已有bootstrap匹配revision断言之前的test版本，最终targeted run补该断言。详见003-review-r1-evidence-index.json各log/hash，不改写阶段归属。
+
+schema/生产PG权限/SQLite FK/认证/业务keys/生成协议无变化；pg_locks只用于一次性测试，非runtime新增权限。AC/无兼容scope不变，无skip或放宽断言。修复证据/审查记录提交后push同Draft PR20，最终新head完整CI必须另跑，旧1e8 CI不得套用；具体run链接更新PR正文。父安排Spec定向复审/必要Standards增量，Worker不自标P2 closed、不自行接触reviewer，不合并部署。

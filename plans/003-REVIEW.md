@@ -1,8 +1,8 @@
-# 003 设计审查记录
+# 003 设计与源码审查记录
 
-当前状态：固定7809df56独立设计APPROVE，全部设计发现closed。以下首审/两轮修订保留当时结论；后续实施证据见文末与CLEANUP-LEDGER。五里程碑实现与本地累计验证完成，最终CI和父安排的独立源码review待完成，不自行宣告源码APPROVE。
+当前状态：固定7809df56独立设计APPROVE；固定1e8c5583独立源码Standards APPROVE（0 P1/P2）、Spec REVISE（唯一P2：plan锁后漏revision重校验）。第1轮修复dc3e4de4已完成红绿回归，待父安排Spec定向复审与修复后head完整CI；不自行标源码问题closed。以下设计修订保留当时结论。
 
-本文件记录**设计审查**，不是源码实现/安全验收。原审查对象：
+以下原记录为**设计审查**，不是源码实现/安全验收；新增独立源码审查见文末。原设计审查对象：
 `7c85ed3035dbc07ccb480fd811f267c42fefe0e5`。
 父指定 Reviewer `720bde79-899c-4912-9ab2-6993f3c55d86` 阶段结论：**REVISE，2 P1 + 1 P2**。
 父已转达用户最高优先级新约束：“目前代码没有真正投入使用，不用考虑兼容性问题”。
@@ -102,3 +102,19 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 | schema/当前下游/恢复 | 全部当前迁移自引入字节不变，独立catalog/漂移/FK/CHECK证明、非owner18SQL拒绝与23表恢复；fresh嵌入下游、两当前下游84/84和真实业务permission迭代，不恢复旧历史兼容 |
 
 source逐项归属、原始log SHA和lossless gzip见evidence/003-m5-evidence-index.json。旧测试退役原因与安全替代仍适用；新模型并未只删测试或放宽超时。最终新head CI与源码独立审查由PR20 Checks/父安排的review继续记录。
+
+## 最终源码独立审查，第1/2轮修复（父转达，2026-12-06）
+
+固定审查范围91a0feaf→1e8c5583136688e9703213f48a6d2ebf4bf9fddb：Standards e25495b3-a0e7-4141-bcad-8f6391e5a4d1 **APPROVE，0 P1/P2**，核实62证据及历史SQL/保护文件hash；Spec/10AC 883c89bd-7b30-4e4a-aae9-09aef34829f6 **REVISE，唯一P2**。Worker未联系/创建reviewer，未将设计closed当源码批准。
+
+P2反例：RunPlan在Namespace锁前读取revision R并检查ExpectedRevision；另一连接OperatorManager持锁撤销Manager B。旧计划等待锁，锁后读到R+1却继续应用，将B复活。SHA校验/last-admin均不能补该陈旧覆盖。`access-check`共用该路径，也会错误返回可应用。
+
+先仅添加回归、未改实现，在1e8c5583真实PG两连接运行：`go test -race -count=1 ./internal/starter/access -run TestPlanRejectsRevisionChangedWhileWaitingForNamespacePostgres -v`。barrier要求writer先持Namespace行锁、reader通过preflight后实际等待，writer在同连接查询pg_locks确认reader有未授予锁再撤销/提交，**无sleep**。check错误成功；apply错误成功、B重新enabled，并多出revision/成功audit。原始失败log、当时完整test字节与source/命令/exit1/SHA在003-review-r1-*中先持久化，未改旧证据。
+
+修复实现提交**dc3e4de44fb2d406cc46b7645653d8b03b5d21b8**：保留锁前快速拒绝，锁后再次比较ExpectedRevision及bootstrap状态，冲突整事务回滚。首次创建仅允许bootstrap+expected0，事务插入的初始row必须锁读revision1；不把expected0误当existing row revision。仍沿用现有PG创建advisory锁，不新增兼容状态/授权功能/DDL。
+
+最终固定实现上`go vet ./internal/starter/access`及`STARTER_TEST_POSTGRES_DSN=... go test -race -count=1 ./internal/starter/access -run 'TestPlan|TestConcurrentFirstBootstrap' -v`通过：旧check/apply均Conflict、B仍撤销、无该计划成功audit/额外revision；真实两连接首次bootstrap竞争一成功一Conflict；SQLite preview/审计故障无残留Namespace/role/audit，重复bootstrap及匹配revision但已bootstrap也Conflict，过期Manager计划不覆盖。SQLite与PG的access/accesshttp/members/runtime/starterctl五包全race通过。原28/14及其他有效断言未删除或放宽。
+
+同类路径只读核对：Mutate先space(lock)再检查ExpectedRevision并计算preview hash；OperatorMember/OperatorManager先锁Namespace再读取目标/version；成员HTTP最终调用Mutate。它们不共享RunPlan的锁前权威校验缺口，无须改动。RunPlan的check/apply共用修复，预览冲突时space内部revision写也整事务回滚。
+
+源码变化仅plan.go锁后校验与新回归；schema/权限矩阵/最小runtime grants/认证/UI/生成协议不变，pg_locks只供本地一次性测试使用，不增生产权限。[原始红绿证据索引](evidence/003-review-r1-evidence-index.json)。修复后最终head须完整CI；旧1e8 CI仅归旧head，不套用。父收到固定修复head后交Spec reviewer定向复审，必要核Standards增量；当前P2处于**Worker已修复/待独立复审**，不自标closed。
