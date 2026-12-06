@@ -60,6 +60,13 @@ def main():
         row=http(path,'POST',{'stock':0,'enabled':False},token)['data']
         active=http(path+'/'+row['id']+'/activate','POST',{'version':row['version']},token)['data'];assert active['enabled'] is True
         http(path+'/'+row['id']+'/activate','POST',{'version':row['version']},token,409)
+        assert sql("SELECT count(*) FROM starter_audit_events WHERE resource_id='"+row['id']+"' AND tenant_id='alpha'",role=owner,database=db)=='2'
+        sql(f'REVOKE INSERT ON starter_audit_events FROM {app}',role=owner,database=db)
+        http(path+'/'+row['id']+'/activate','POST',{'version':active['version']},token,500)
+        assert http(path+'/'+row['id'],token=token)['data']['version']==active['version']
+        assert sql("SELECT count(*) FROM starter_audit_events WHERE resource_id='"+row['id']+"'",role=owner,database=db)=='2'
+        sql(f'GRANT INSERT ON starter_audit_events TO {app}',role=owner,database=db)
+
         http('/api/starter/tenants/beta/stocktasks/'+row['id'],token=token,expected=404)
         http(path+'/'+row['id']+'/undeclared','POST',{},token,404)
         http(path,'HEAD',token=token,expected=404)
@@ -98,7 +105,7 @@ def main():
         process=subprocess.Popen([str(out/'starterd-missing-registry')],env=env,stdout=log,stderr=subprocess.STDOUT)
         assert process.wait(timeout=15)!=0, 'missing registry was not rejected at startup'
         report.pop('runtimeChecks',None)
-        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command and stale409','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
+        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(out/'report.json')
     finally:process.terminate();process.wait(timeout=15);log.close()
 if __name__=='__main__':main()
