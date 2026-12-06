@@ -1,6 +1,14 @@
 # Starter 独立化清理执行契约
 
-状态：已授权实施，实施前记录。2026-12-06。
+状态：**角色部分已暂停，scope/AC待修订**。2026-12-06最新用户steering优先于下文旧契约。
+
+最新要求：开发定义稳定业务permission key与tenant/owner硬边界；运行时可配置角色-权限、用户-角色，委派范围/tenant归属/最大可授予权限须显式限制。
+同时考虑OIDC/Keycloak统一本地Principal后的平台授权；外部roles不自动可信、不推导membership/manager。
+暂停角色管理、用户角色关系、角色权限及相关CLI/schema进一步退役；不自行恢复整套旧产品或先行实现RBAC。
+AC2/4/6/7及角色相关provisioning/路由不注册断言须重新审阅；本地/CI绿色仅证明旧scope快照，不能作为最新角色目标完成证据。
+只读影响与建议顺序见CLEANUP-ROLE-IMPACT.md，恢复基线仍是91a0feaf。独立CI排障/非角色清理可继续。
+
+以下为此前已授权实施的历史执行契约，角色退役结论不再作为当前授权：
 基线：worktree 从 origin/main 创建，快进纳入 PR19 head 91a0feaf7b27d1903191d465f8c974183c8aa792；不修改原PR19分支。最终PR明确此依赖，不合并main。
 
 ## 范围与排除

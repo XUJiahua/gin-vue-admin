@@ -104,3 +104,12 @@
 
 - 最后断边核对发现App仍挂载旧show-error全局弹窗，但全仓已无任何emit消费者（原utils/request/error-handel已退役）。移除这一空链及mitt；Starter自身ElAlert/页面错误处理、unknown-auth恢复与确认对话框不依赖该bus。共享主题/布局/品牌保留。后续针对性state/lint/build/application浏览器复验覆盖此收尾，最终CI全量验证。
 - 移除两处console中已退役Swagger/固定开发端口广告，实际监听地址由Vite/starterdev输出；原版权、公司署名、商用授权与品牌提示逐字保留，受保护openDocument原字节不变。
+
+
+### 最新scope steering：角色与OIDC待修订（优先）
+
+用户要求运行时灵活配置角色-权限/用户-角色，并考虑OIDC/Keycloak统一平台授权。已立即暂停相关进一步退役，
+不实现新RBAC、不整套恢复旧产品。当前删除/CLI/v2 schema和角色缺失断言不代表最终设计；PR20维持Draft，禁止宣称最终交付。
+只读复用/删除/边界/OIDC权威来源与撤销时效影响报告见CLEANUP-ROLE-IMPACT.md；候选路径清单保留91a0feaf恢复依据。
+父通知ade7466220a0a1b91d49766b15c727cee8c49095检查通过，正在核实；这轮CI修复结果与动态角色新scope严格分开记录。
+独立本地evolution仍在历史npm锁安装阶段推进；既有README/fresh/PG/固定验收结果仅按其实际source SHA有效，不证明新角色协议已完成。
