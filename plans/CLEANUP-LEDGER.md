@@ -47,3 +47,9 @@
 - 无DDL；历史SQL未改。旧initialize及安全测试仍保留，尚待迁移后删除。
 - 浏览器环境证据：启动 `STARTER_E2E_WEB_PORT=18081 STARTER_E2E_APPLICATION=1 corepack pnpm run test:e2e`，探测 http://127.0.0.1:18081；ss显示18080/18081/18082已有监听，Vite实际自动选18083，导致readiness超时。仅停止本Worker手动诊断的Vite，不操作其他workspace进程。改28081后27/27通过，见cleanup-frontend-browser.log。
 - 固定生成脚本前两次分别因report在源码内、tracked工作区非clean被拒绝；将在提交后以外部report目录重跑，不改变门禁。
+
+### 文档入口改写（批1中间提交）
+
+根README/English入口、贡献与AGENT规则改为单一Starter工作流，保留许可、品牌及商业授权提示。
+新增需求记忆。README已写可执行本地命令，fresh副本逐行验证仍待完成；schema批次后将更新安装命令。
+其余旧教学/阶段任务文档在新入口最终验证后继续清理，当前不宣称批1全部完成。
