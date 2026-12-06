@@ -113,3 +113,9 @@
 只读复用/删除/边界/OIDC权威来源与撤销时效影响报告见CLEANUP-ROLE-IMPACT.md；候选路径清单保留91a0feaf恢复依据。
 父通知ade7466220a0a1b91d49766b15c727cee8c49095检查通过，正在核实；这轮CI修复结果与动态角色新scope严格分开记录。
 独立本地evolution仍在历史npm锁安装阶段推进；既有README/fresh/PG/固定验收结果仅按其实际source SHA有效，不证明新角色协议已完成。
+
+### 003可实施修订设计（等待独立设计review）
+
+已形成plans/003-starter-roles-and-oidc.md和纯术语CONTEXT.md；执行契约当前scope/12项AC/权限矩阵/schema/验证与PR顺序已改为003，002原文保留历史。
+具体推荐包括逐key scope并集再与membership相交、独立operator审阅委派模板/受限runtime分配、完整role/holder影响、自我提升与最后管理员、membership enabled+generation、旧tenant显式兼容/新tenant强制roles、生成策略与receipt版本、两lineage追加迁移，以及OIDC同本地角色的真实管理测试。没有RBAC源码或自动外部role grant。
+独立本地evolution已通过：target4c011c643291b249116ae5877eedfc49c8cef745，两应用112/112、businessFilesChanged=0；报告只证明兼容快照，不把它当作003角色接入完成。
