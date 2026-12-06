@@ -24,8 +24,21 @@ async function save(page) {
   await expect(page.getByRole('dialog')).not.toBeVisible()
 }
 async function token(page) { return page.evaluate(() => localStorage.getItem('token')) }
+async function assignBusinessRole(page, headers, reauthorize = false) {
+  const endpoint = '/api/starter/tenants/alpha/access'
+  const roles = (await (await page.request.get(endpoint + '/roles', { headers })).json()).data
+  const role = roles.roles.find((r) => r.name === 'Fixture explicit data permissions')
+  const set = (await (await page.request.get(endpoint + '/bindings', { headers, params: { subject: target } })).json()).data
+  const items = set.bindings.filter((b) => b.roleId !== role.id).map((b) => ({ roleId: b.roleId, enabled: b.enabled }))
+  items.push({ roleId: role.id, enabled: true, reauthorize })
+  const data = { kind: 'bindings', expectedRevision: roles.namespace.revision, bindings: { subject: target, setHash: set.setHash, items } }
+  const preview = await page.request.post(endpoint + '/bindings/preview', { headers, data }); expect(preview.status()).toBe(200)
+  data.previewHash = (await preview.json()).data.previewHash
+  expect((await page.request.put(endpoint + '/bindings', { headers, data })).status()).toBe(200)
+}
 
-test('manager creates, edits, revokes and restores shared business access', async ({ page, request }) => {
+
+test('manager creates and re-enables membership; only explicit current-generation roles allow business access', async ({ page, request }) => {
   await signIn(page)
   await page.getByRole('link', { name: '成员管理', exact: true }).click()
   await expect(page.getByRole('heading', { name: '成员管理' })).toBeVisible()
@@ -42,6 +55,8 @@ test('manager creates, edits, revokes and restores shared business access', asyn
   const logged = await login.json()
   expect(logged.code).toBe(0)
   const targetHeaders = { 'x-token': logged.data.token }
+  expect((await request.get('http://127.0.0.1:18888/starter/tenants/alpha/projects', { headers: targetHeaders })).status()).toBe(403)
+  await assignBusinessRole(page, headers)
   expect((await request.get('http://127.0.0.1:18888/starter/tenants/alpha/projects', { headers: targetHeaders })).status()).toBe(200)
   expect((await request.post('http://127.0.0.1:18888/starter/tenants/alpha/projects', { headers: targetHeaders, data: { title: 'readonly denied' } })).status()).toBe(403)
   await memberRow(page).getByRole('button', { name: '编辑', exact: true }).click()
@@ -59,9 +74,12 @@ test('manager creates, edits, revokes and restores shared business access', asyn
   }
   await memberRow(page).getByRole('button', { name: '编辑', exact: true }).click()
   await choose(page, '读取范围', '本人数据')
+  await page.getByRole('dialog').getByRole('switch', { name: '启用成员' }).click()
   await choose(page, '写入范围', '本人数据')
   await acknowledge(page)
   await save(page)
+  expect((await request.get('http://127.0.0.1:18888/starter/tenants/alpha/projects', { headers: targetHeaders })).status()).toBe(403)
+  await assignBusinessRole(page, headers, true)
   const created = await request.post('http://127.0.0.1:18888/starter/tenants/alpha/projects', { headers: targetHeaders, data: { title: 'Restored member project' } })
   expect(created.status()).toBe(200)
   expect((await created.json()).code).toBe(0)
@@ -83,7 +101,7 @@ test('stale member editor refreshes and never overwrites a newer grant', async (
   const headers = { 'x-token': await token(page) }
   let current = (await (await page.request.get('/api/starter/tenants/alpha/members', { headers })).json()).data.find((row) => row.subject === target)
   if (!current) {
-    const prepared = await page.request.post('/api/starter/tenants/alpha/members', { headers, data: { subject: target, readScope: 'own', writeScope: 'none', ackSharedPolicy: true } })
+    const prepared = await page.request.post('/api/starter/tenants/alpha/members', { headers, data: { subject: target, enabled: true, readScope: 'own', writeScope: 'none', ackSharedPolicy: true } })
     expect(prepared.status()).toBe(200)
     current = (await prepared.json()).data
   }
@@ -91,7 +109,7 @@ test('stale member editor refreshes and never overwrites a newer grant', async (
   await expect(memberRow(page)).toBeVisible()
   await memberRow(page).getByRole('button', { name: '编辑', exact: true }).click()
   const changed = await page.request.patch('/api/starter/tenants/alpha/members/' + encodeURIComponent(target), {
-    headers, data: { version: current.version, readScope: 'tenant', writeScope: 'none', ackSharedPolicy: true }
+    headers, data: { version: current.version, enabled: true, readScope: 'tenant', writeScope: 'none', ackSharedPolicy: true }
   })
   expect(changed.status()).toBe(200)
   await acknowledge(page)

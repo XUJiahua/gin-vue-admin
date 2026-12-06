@@ -90,8 +90,11 @@ func main() {
 	service := projects.New(db)
 	orders := workorders.New(db)
 	users := map[string]fixtureAccount{}
-	for _, name := range []string{"alice", "bob", "reader", "operator", "newmember"} {
+	for _, name := range []string{"alice", "bob", "reader", "operator", "newmember", "manager"} {
 		user := fixtureAccount{UUID: uuid.New(), Username: name, Password: passwordHash("starter-e2e-password"), NickName: name, Enable: 1}
+		if name == "bob" {
+			user.Username = "local.bob"
+		}
 		if name == "newmember" {
 			user.UUID = uuid.MustParse("00000000-0000-0000-0000-000000000010")
 		}
@@ -114,12 +117,14 @@ func main() {
 	aliceUUID := users["alice"].UUID.String()
 	subject := func(name string) string { return "gva:" + users[name].UUID.String() }
 	catalog := modules.Catalog()
-	alpha, e := testfixture.Bootstrap(context.Background(), db, catalog, "alpha", []access.MemberInput{{Subject: subject("alice"), Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: subject("bob"), Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: subject("reader"), Enabled: true, ReadScope: "tenant", WriteScope: "none"}}, []string{subject("alice"), subject("bob"), subject("reader")})
+	alpha, e := testfixture.Bootstrap(context.Background(), db, catalog, "alpha", []access.MemberInput{{Subject: subject("alice"), Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: subject("bob"), Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: subject("reader"), Enabled: true, ReadScope: "tenant", WriteScope: "none"}, {Subject: subject("manager"), Enabled: true, ReadScope: "none", WriteScope: "none"}}, []string{subject("alice"), subject("bob"), subject("reader")})
 	must(e)
 	_, e = testfixture.Bootstrap(context.Background(), db, catalog, "beta", []access.MemberInput{{Subject: subject("alice"), Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{subject("alice")})
 	must(e)
 	must(testfixture.BindRole(context.Background(), db, catalog, "alpha", subject("alice"), alpha.AdminRole, true))
 	must(members.SetManager(context.Background(), db, "alpha", subject("alice"), true))
+	must(testfixture.BindRole(context.Background(), db, catalog, "alpha", subject("manager"), alpha.AdminRole, true))
+	must(members.SetManager(context.Background(), db, "alpha", subject("manager"), true))
 	platform, e := testfixture.Bootstrap(context.Background(), db, catalog, "", nil, nil)
 	must(e)
 	must(testfixture.BindRole(context.Background(), db, catalog, "", subject("operator"), platform.AdminRole, true))
@@ -175,6 +180,7 @@ func main() {
 		must(os.Setenv("STARTER_E2E_OIDC_SECRET", "starter-e2e-client-secret"))
 		cfg.Starter.OIDC = config.StarterOIDC{PublicBaseURL: "http://127.0.0.1:" + webPort() + "/api", SessionKeyEnv: "STARTER_E2E_OIDC_KEY", Providers: []config.StarterOIDCProvider{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecretEnv: "STARTER_E2E_OIDC_SECRET"}}}
 		must(externalauth.Bind(context.Background(), db, issuer, "00000000-0000-0000-0000-000000000001", "gva:"+aliceUUID, false))
+		must(externalauth.Bind(context.Background(), db, issuer, "00000000-0000-0000-0000-000000000003", subject("bob"), false))
 	}
 	must(cfg.ValidateStarter())
 	gin.SetMode(gin.TestMode)

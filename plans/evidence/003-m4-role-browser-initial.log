@@ -1,0 +1,204 @@
+
+> gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> playwright test
+
+2026-12-06T11:37:44.966Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:44.975Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:44.975Z pw:webserver Starting WebServer process cd ../server && go run -tags=starter_e2e ./internal/starter/e2e...
+2026-12-06T11:37:44.982Z pw:webserver Process started
+2026-12-06T11:37:44.982Z pw:webserver Waiting for availability...
+2026-12-06T11:37:44.982Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:44.985Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:44.985Z pw:webserver Waiting 100ms
+2026-12-06T11:37:45.085Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:45.087Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:45.087Z pw:webserver Waiting 250ms
+2026-12-06T11:37:45.336Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:45.337Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:45.337Z pw:webserver Waiting 500ms
+2026-12-06T11:37:45.838Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:45.839Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:45.840Z pw:webserver Waiting 1000ms
+2026-12-06T11:37:46.840Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:46.842Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:46.842Z pw:webserver Waiting 1000ms
+2026-12-06T11:37:47.842Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:47.843Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:37:47.843Z pw:webserver Waiting 1000ms
+2026-12-06T11:37:48.844Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:37:48.850Z pw:webserver HTTP Status: 200
+2026-12-06T11:37:48.855Z pw:webserver WebServer available
+2026-12-06T11:37:48.855Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:37:48.857Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:37:48.858Z pw:webserver Starting WebServer process corepack pnpm exec vite --host 127.0.0.1 --port 28081 --strictPort --mode test...
+2026-12-06T11:37:48.866Z pw:webserver Process started
+2026-12-06T11:37:48.866Z pw:webserver Waiting for availability...
+2026-12-06T11:37:48.866Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:37:48.869Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:37:48.869Z pw:webserver Waiting 100ms
+[WebServer] (node:3615886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-06T11:37:48.970Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:37:48.971Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:37:48.972Z pw:webserver Waiting 250ms
+2026-12-06T11:37:49.222Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:37:49.223Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:37:49.223Z pw:webserver Waiting 500ms
+[WebServer] (node:3615955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-06T11:37:49.723Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:37:49.724Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:37:49.724Z pw:webserver Waiting 1000ms
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
+[WebServer]   - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:9:27). Import the index file directly
+[WebServer]   - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] > 欢迎使用Gin-Vue-Admin，开源地址：https://github.com/flipped-aurora/gin-vue-admin
+[WebServer] > 当前版本:v2.9.2
+[WebServer] > 加群方式:微信：shouzi_1994 QQ群：470239250
+[WebServer] > 项目地址：https://github.com/flipped-aurora/gin-vue-admin
+[WebServer] > 插件市场:https://plugin.gin-vue-admin.com
+[WebServer] > GVA讨论社区:https://support.qq.com/products/371961
+[WebServer] --------------------------------------版权声明--------------------------------------
+[WebServer] ** 版权所有方：flipped-aurora开源团队 **
+[WebServer] ** 版权持有公司：北京翻转极光科技有限责任公司 **
+[WebServer] ** 剔除授权标识需购买商用授权：https://plugin.gin-vue-admin.com/license **
+[WebServer] 
+[WebServer] 
+[WebServer] 
+[WebServer]   VITE v8.4.1   test   ready in 726 ms
+[WebServer] 
+[WebServer]   ➜  Local:   http://127.0.0.1:28081/
+2026-12-06T11:37:50.725Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:37:50.857Z pw:webserver HTTP Status: 200
+2026-12-06T11:37:50.858Z pw:webserver WebServer available
+
+Running 3 tests using 1 worker
+(node:3616129) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+T(node:3618725) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+F(node:3619522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+F2026-12-06T11:38:39.340Z pw:webserver Terminating the WebServer
+2026-12-06T11:38:39.378Z pw:webserver Terminated the WebServer
+2026-12-06T11:38:39.378Z pw:webserver Terminating the WebServer
+2026-12-06T11:38:39.384Z pw:webserver Terminated the WebServer
+
+
+  1) tests/roles.spec.js:37:1 › real role matrix, first member, explicit binding and immediate revocation constrain business APIs 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.check: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('checkbox', { name: '我确认本次变更影响该租户所有业务模块' })
+        - locator resolved to <input type="checkbox" class="el-checkbox__original"/>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+          - waiting 100ms
+        51 × waiting for element to be visible, enabled and stable
+           - element is not visible
+         - retrying click action
+           - waiting 500ms
+
+
+      48 |   await page.getByRole('dialog').getByRole('textbox', { name: '账号标识' }).fill(member)
+      49 |   await chooseMemberScope(page, '写入范围')
+    > 50 |   await page.getByRole('dialog').getByRole('checkbox', { name: '我确认本次变更影响该租户所有业务模块' }).check()
+         |                                                                                        ^
+      51 |   await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
+      52 |   await expect(page.getByRole('dialog')).toBeHidden()
+      53 |   const login = await page.request.post('/api/base/login', { data: { username: 'newmember', password: 'starter-e2e-password' } })
+        at /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web/tests/roles.spec.js:50:88
+
+    Error Context: test-results/roles-real-role-matrix-fir-bc2e1-ion-constrain-business-APIs/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/roles-real-role-matrix-fir-bc2e1-ion-constrain-business-APIs/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/roles-real-role-matrix-fir-bc2e1-ion-constrain-business-APIs/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/roles.spec.js:83:1 › platform management works without a tenant, fixed profiles are read-only and self assignment is denied 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('link', { name: '项目管理', exact: true })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 5000ms
+      - waiting for getByRole('link', { name: '项目管理', exact: true })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      86 |   await accessPage(page)
+      87 |   await expect(page.getByRole('combobox', { name: '授权作用域' })).toHaveValue('platform')
+    > 88 |   await expect(page.getByRole('link', { name: '项目管理', exact: true })).toHaveCount(0)
+         |                                                                       ^
+      89 |   await page.getByRole('button', { name: '查看矩阵' }).first().click()
+      90 |   await expect(page.getByRole('textbox', { name: '角色名称', exact: true })).toBeDisabled()
+      91 |   await expect(page.getByRole('combobox', { name: 'access.platform.roles.write', exact: true })).toBeDisabled()
+        at /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web/tests/roles.spec.js:88:71
+
+    Error Context: test-results/roles-platform-management--67e2f-d-self-assignment-is-denied/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/roles-platform-management--67e2f-d-self-assignment-is-denied/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/roles-platform-management--67e2f-d-self-assignment-is-denied/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/roles.spec.js:108:1 › stale preview retains editor; matrix remains keyboard accessible at a narrow viewport 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('版本已变化。输入已保留，请刷新并重新确认后操作。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText('版本已变化。输入已保留，请刷新并重新确认后操作。')
+
+
+      125 |   expect((await failed).status()).toBe(409)
+      126 |   await expect(page.getByRole('textbox', { name: '角色名称', exact: true })).toHaveValue('Stale retained draft')
+    > 127 |   await expect(page.getByText('版本已变化。输入已保留，请刷新并重新确认后操作。')).toBeVisible()
+          |                                                            ^
+      128 |   await page.setViewportSize({ width: 390, height: 844 })
+      129 |   const matrix = page.getByRole('region', { name: '角色权限矩阵', exact: true })
+      130 |   await matrix.focus(); await expect(matrix).toBeFocused()
+        at /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web/tests/roles.spec.js:127:60
+
+    Error Context: test-results/roles-stale-preview-retain-85475-ssible-at-a-narrow-viewport/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/roles-stale-preview-retain-85475-ssible-at-a-narrow-viewport/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/roles-stale-preview-retain-85475-ssible-at-a-narrow-viewport/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/roles.spec.js:37:1 › real role matrix, first member, explicit binding and immediate revocation constrain business APIs 
+    tests/roles.spec.js:83:1 › platform management works without a tenant, fixed profiles are read-only and self assignment is denied 
+    tests/roles.spec.js:108:1 › stale preview retains editor; matrix remains keyboard accessible at a narrow viewport 
+ ELIFECYCLE  Command failed with exit code 1.

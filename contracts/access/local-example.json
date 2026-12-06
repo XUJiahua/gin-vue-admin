@@ -1,0 +1,112 @@
+{
+  "format": "starter-access-plan/v1",
+  "tenant": "example",
+  "expectedRevision": 0,
+  "bootstrap": true,
+  "members": [
+    {
+      "subject": "gva:10000000-0000-4000-8000-000000000001",
+      "readScope": "own",
+      "writeScope": "own",
+      "enabled": true,
+      "version": 0
+    }
+  ],
+  "roles": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "Example authorization administrators",
+      "description": "Fixed administrative role; reviewed offline",
+      "enabled": true,
+      "administrative": true,
+      "version": 0,
+      "permissions": {
+        "access.tenant.roles.read": "tenant",
+        "access.tenant.roles.write": "tenant",
+        "access.tenant.bindings.read": "tenant",
+        "access.tenant.bindings.write": "tenant",
+        "members.read": "tenant",
+        "members.manage": "tenant"
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "Own business records",
+      "description": "Explicit first-day business permissions",
+      "enabled": true,
+      "administrative": false,
+      "version": 0,
+      "permissions": {
+        "projects.read": "own",
+        "projects.create": "own",
+        "projects.update": "own",
+        "projects.delete": "own",
+        "workorders.read": "own",
+        "workorders.create": "own",
+        "workorders.update": "own",
+        "workorders.delete": "own",
+        "customers.read": "own",
+        "customers.create": "own",
+        "customers.update": "own",
+        "customers.delete": "own",
+        "attachments.read": "own",
+        "attachments.create": "own",
+        "attachments.update": "own",
+        "attachments.delete": "own"
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "roleId": "20000000-0000-4000-8000-000000000001",
+      "version": 0,
+      "grants": {
+        "projects.read": "tenant",
+        "projects.create": "own",
+        "projects.update": "tenant",
+        "projects.delete": "tenant",
+        "workorders.read": "tenant",
+        "workorders.create": "own",
+        "workorders.update": "tenant",
+        "workorders.delete": "tenant",
+        "customers.read": "tenant",
+        "customers.create": "own",
+        "customers.update": "tenant",
+        "customers.delete": "tenant",
+        "attachments.read": "tenant",
+        "attachments.create": "own",
+        "attachments.update": "tenant",
+        "attachments.delete": "tenant"
+      },
+      "administrativeRoles": [
+        "20000000-0000-4000-8000-000000000001"
+      ],
+      "canEditRoles": true,
+      "canBindRoles": true,
+      "membershipRead": "tenant",
+      "membershipWrite": "tenant"
+    }
+  ],
+  "bindings": [
+    {
+      "subject": "gva:10000000-0000-4000-8000-000000000001",
+      "setHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "items": [
+        {
+          "roleId": "20000000-0000-4000-8000-000000000001",
+          "enabled": true
+        },
+        {
+          "roleId": "20000000-0000-4000-8000-000000000002",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "managers": [
+    {
+      "subject": "gva:10000000-0000-4000-8000-000000000001",
+      "enabled": true
+    }
+  ]
+}

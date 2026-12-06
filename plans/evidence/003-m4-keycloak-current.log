@@ -1,0 +1,76 @@
+
+> gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> playwright test
+
+2026-12-06T11:52:40.708Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:52:40.717Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:52:40.718Z pw:webserver Starting WebServer process cd ../server && go run -tags=starter_e2e ./internal/starter/e2e...
+2026-12-06T11:52:40.725Z pw:webserver Process started
+2026-12-06T11:52:40.725Z pw:webserver Waiting for availability...
+2026-12-06T11:52:40.726Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:52:40.728Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:52:40.728Z pw:webserver Waiting 100ms
+2026-12-06T11:52:40.829Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:52:40.830Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:52:40.830Z pw:webserver Waiting 250ms
+2026-12-06T11:52:41.081Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:52:41.083Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:52:41.083Z pw:webserver Waiting 500ms
+2026-12-06T11:52:41.582Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:52:41.585Z pw:webserver HTTP Status: 200
+2026-12-06T11:52:41.587Z pw:webserver WebServer available
+2026-12-06T11:52:41.587Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:52:41.588Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:52:41.589Z pw:webserver Starting WebServer process corepack pnpm exec vite --host 127.0.0.1 --port 28081 --strictPort --mode test...
+2026-12-06T11:52:41.593Z pw:webserver Process started
+2026-12-06T11:52:41.593Z pw:webserver Waiting for availability...
+2026-12-06T11:52:41.593Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:52:41.595Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:52:41.595Z pw:webserver Waiting 100ms
+[WebServer] (node:3697199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-06T11:52:41.695Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:52:41.696Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:52:41.696Z pw:webserver Waiting 250ms
+2026-12-06T11:52:41.947Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:52:41.948Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:52:41.948Z pw:webserver Waiting 500ms
+[WebServer] (node:3697269) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-06T11:52:42.449Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:52:42.450Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:52:42.450Z pw:webserver Waiting 1000ms
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
+[WebServer]   - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:9:27). Import the index file directly
+[WebServer]   - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] > 欢迎使用Gin-Vue-Admin，开源地址：https://github.com/flipped-aurora/gin-vue-admin
+[WebServer] > 当前版本:v2.9.2
+[WebServer] > 加群方式:微信：shouzi_1994 QQ群：470239250
+[WebServer] > 项目地址：https://github.com/flipped-aurora/gin-vue-admin
+[WebServer] > 插件市场:https://plugin.gin-vue-admin.com
+[WebServer] > GVA讨论社区:https://support.qq.com/products/371961
+[WebServer] --------------------------------------版权声明--------------------------------------
+[WebServer] ** 版权所有方：flipped-aurora开源团队 **
+[WebServer] ** 版权持有公司：北京翻转极光科技有限责任公司 **
+[WebServer] ** 剔除授权标识需购买商用授权：https://plugin.gin-vue-admin.com/license **
+[WebServer] 
+[WebServer] 
+[WebServer] 
+[WebServer]   VITE v8.4.1   test   ready in 610 ms
+[WebServer] 
+[WebServer]   ➜  Local:   http://127.0.0.1:28081/
+2026-12-06T11:52:43.451Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:52:43.596Z pw:webserver HTTP Status: 200
+2026-12-06T11:52:43.597Z pw:webserver WebServer available
+
+Running 5 tests using 1 worker
+(node:3697458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+·····2026-12-06T11:53:09.250Z pw:webserver Terminating the WebServer
+2026-12-06T11:53:09.294Z pw:webserver Terminated the WebServer
+2026-12-06T11:53:09.294Z pw:webserver Terminating the WebServer
+2026-12-06T11:53:09.300Z pw:webserver Terminated the WebServer
+
+  5 passed (28.6s)

@@ -13,9 +13,11 @@
 - HTTP 适配器与 runtime 负责认证装配。禁止业务服务依赖 HTTP claims、global 或工具包。
 - 身份必须经签名/会话验证和实时启用账号查询；租户选择不等于成员授权。
 - tenant/owner 条件在分页前生效。DTO 显式列字段；owner/tenant 由服务赋值。
-- update/delete 检查 version；业务写入与审计同事务。权限不能由平台角色推断。
+- update/delete 检查 version；业务写入与审计同事务。平台角色不绕过 tenant/owner 上限。
 - schema 使用追加式、checksummed 离线迁移；生产启动不建表、不 seed。
-- 导航与模块在代码声明；数据库管理账号、实时 membership 和独立 manager 委派。
+- 导航与模块在代码声明；数据库管理账号、角色矩阵/绑定、实时 membership 和独立 Manager 委派。
+- permission keys/动作依赖在代码声明；AuthorizeAll 一次快照返回交集 Decision，前读和写复用。
+- 行政 profile 只由审阅的离线计划配置；HTTP 业务角色与 changed bindings 受委派上限、自我提权/最后管理员/代次约束。
 - 保持生成模板精确重放与独立固定验收；不得跳过适用安全测试换绿。
 - 响应遵循 `aiDoc/frontend-backend/starter-contract.md`；业务列表为 data 数组，使用 limit/offset。
 - 不直接读取 node_modules 实现；查官方文档、锁文件或项目调用。
@@ -23,4 +25,4 @@
 - 运行 scripts/verify.sh 及 PostgreSQL/Keycloak/生成/delivery/evolution 门禁，提交证据与风险。
 - 版权和品牌约束见 `aiDoc/relations/licensing-and-branding.md`，不得弱化许可义务。
 
-旧动态管理产品、平台角色和在线生成链不再是新模块范式。历史 schema/导入证明属于离线升级资产，不能修改历史 SQL 字节、伪造 ledger 或自动 drop 旧数据。
+旧动态管理产品、Casbin/active-role 切换和在线生成链已退役。当前 access 模块提供本地动态角色；密码/OIDC 同一本地 Principal 同权，不信任外部角色。只支持当前新安装和后续追加迁移；历史 SQL/contract 仅保留字节证明，不能伪造 ledger 或自动 drop 数据。

@@ -1,0 +1,50 @@
+{
+  "format": "starter-access-plan/v1",
+  "tenant": "",
+  "expectedRevision": 0,
+  "bootstrap": true,
+  "members": [],
+  "roles": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "name": "Example platform authorization administrators",
+      "description": "Explicit offline platform bootstrap",
+      "enabled": true,
+      "administrative": true,
+      "version": 0,
+      "permissions": {
+        "access.platform.roles.read": "platform",
+        "access.platform.roles.write": "platform",
+        "access.platform.bindings.read": "platform",
+        "access.platform.bindings.write": "platform"
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "roleId": "30000000-0000-4000-8000-000000000001",
+      "version": 0,
+      "grants": {},
+      "administrativeRoles": [
+        "30000000-0000-4000-8000-000000000001"
+      ],
+      "canEditRoles": true,
+      "canBindRoles": true,
+      "membershipRead": "none",
+      "membershipWrite": "none"
+    }
+  ],
+  "bindings": [
+    {
+      "subject": "gva:10000000-0000-4000-8000-000000000001",
+      "setHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "items": [
+        {
+          "roleId": "30000000-0000-4000-8000-000000000001",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "managers": []
+}

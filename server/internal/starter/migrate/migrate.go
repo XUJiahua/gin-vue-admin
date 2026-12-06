@@ -62,7 +62,7 @@ func Apply(ctx context.Context, db *gorm.DB) error {
 				return err
 			}
 		}
-		if !IsV2(tx) {
+		if !IsCurrent(tx) {
 			return fmt.Errorf("current Starter schema is not installed; use install on an empty disposable database")
 		}
 		return walkCurrent(tx, true)
@@ -80,7 +80,7 @@ func Check(ctx context.Context, db *gorm.DB) error {
 }
 
 func walk(db *gorm.DB, apply bool) error {
-	if !IsV2(db) {
+	if !IsCurrent(db) {
 		return fmt.Errorf("current Starter schema is not installed")
 	}
 	return walkCurrent(db, apply)
@@ -144,8 +144,8 @@ func walkCurrent(db *gorm.DB, apply bool) error {
 	return nil
 }
 
-// IsV2 selects an explicitly installed independent lineage. Check validates every entry.
-func IsV2(db *gorm.DB) bool { return db.Migrator().HasTable("starter_v2_schema_migrations") }
+// IsCurrent checks presence of the single current installation ledger. Check validates every entry.
+func IsCurrent(db *gorm.DB) bool { return db.Migrator().HasTable("starter_v2_schema_migrations") }
 
 // Install creates only the independent Starter schema in an empty database/schema.
 // Only this current lineage is supported; no legacy adoption or data conversion occurs.
@@ -159,7 +159,7 @@ func Install(ctx context.Context, db *gorm.DB) error {
 				return err
 			}
 		}
-		if IsV2(tx) {
+		if IsCurrent(tx) {
 			return walkCurrent(tx, true)
 		}
 		tables, err := tx.Migrator().GetTables()

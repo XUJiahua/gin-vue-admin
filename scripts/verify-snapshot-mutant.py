@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(prefix='starter-snapshot-mutant-') as directory
 	}'''
     new = '''for _,key:=range required {
  var part []permissionRow
- if err=g.db.WithContext(ctx).Raw(query,uid,Namespace(tenant),p.Subject,p.Subject,[]string{key}).Scan(&part).Error;err!=nil{return nil,err}
+ if err=g.db.WithContext(ctx).Raw(query,uid,Namespace(tenant),p.Subject,p.Subject,[]string{key}).Scan(&part).Error;err!=nil{return nil,fmt.Errorf("%w: %v",ErrUnavailable,err)}
  rows=append(rows,part...)
 }'''
     assert text.count(old) == 1

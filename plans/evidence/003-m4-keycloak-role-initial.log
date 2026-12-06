@@ -1,0 +1,40 @@
+
+> gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> playwright test
+
+2026-12-06T11:42:04.485Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:42:04.497Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:42:04.497Z pw:webserver Starting WebServer process cd ../server && go run -tags=starter_e2e ./internal/starter/e2e...
+2026-12-06T11:42:04.505Z pw:webserver Process started
+2026-12-06T11:42:04.506Z pw:webserver Waiting for availability...
+2026-12-06T11:42:04.506Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:42:04.523Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:42:04.523Z pw:webserver Waiting 100ms
+2026-12-06T11:42:04.624Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:42:04.626Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:42:04.626Z pw:webserver Waiting 250ms
+2026-12-06T11:42:04.875Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:42:04.876Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:42:04.876Z pw:webserver Waiting 500ms
+2026-12-06T11:42:05.377Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:42:05.379Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:42:05.379Z pw:webserver Waiting 1000ms
+[WebServer] panic: starter OIDC initialization failed: OIDC discovery failed for provider keycloak
+[WebServer] 
+[WebServer] goroutine 1 [running]:
+[WebServer] github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime.(*Runtime).registerStarter(0x28231edb64e0, 0x28231edb6680, {[WebServer] 0x28231ee8f110, 0x5, 0x5})
+[WebServer] 	/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/server/internal/starter/runtime/starter.go:26 +0xbb8
+[WebServer] github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime.New(_, {{0x0, {0x0, 0x0}, 0x0, 0x0, {0x0, 0x0, 0x0}, 0x1, ...}, ...}, ...)
+[WebServer] 	/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/server/internal/starter/runtime/runtime.go:57 +0x774
+[WebServer] main.main()
+[WebServer] 	/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/server/internal/starter/e2e/main.go:182 +0x43f0
+[WebServer] exit status 2
+2026-12-06T11:42:06.298Z pw:webserver Terminating the WebServer
+2026-12-06T11:42:06.298Z pw:webserver Terminated the WebServer
+
+Error: Process from config.webServer was not able to start. Exit code: 1
+2026-12-06T11:42:06.321Z pw:webserver Terminating the WebServer
+2026-12-06T11:42:06.321Z pw:webserver Terminated the WebServer
+
+
+ ELIFECYCLE  Command failed with exit code 1.

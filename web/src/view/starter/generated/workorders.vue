@@ -21,7 +21,7 @@
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link :disabled="!available || (loading || !canWrite(row))" @click="open(row)">编辑</el-button>
-            <el-button link type="danger" :disabled="!available || (loading || !canWrite(row))" @click="destroy(row)">删除</el-button>
+            <el-button link type="danger" :disabled="!available || (loading || !canDelete(row))" @click="destroy(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -48,7 +48,7 @@
           <el-input-number v-model="form.priority" aria-label="优先级" :min="1" :max="5" :precision="0" :disabled="!available || (loading)" />
         </el-form-item>
         <el-form-item label="紧急">
-          <el-switch v-model="form.urgent" aria-label="紧急" :disabled="!available || (loading)" @keydown.enter.prevent />
+          <el-switch v-model="form.urgent" aria-label="紧急" :disabled="!available || (loading)" />
         </el-form-item>
         <el-button :disabled="!available || (loading)" @click="dialog = false">取消</el-button>
         <el-button type="primary" native-type="submit" :disabled="!available || (loading)">保存</el-button>
@@ -58,11 +58,12 @@
 </template>
 
 <script setup>
+import { actionScope, canAct } from '@/starter/permissions'
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { computed, onMounted, ref, useId } from 'vue'
 import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
-const { memberships, principal: subject, tenant, available } = usePageContext()
+const { memberships, tenant, available } = usePageContext()
 import * as api from '@/api/starter/generated/workorders'
 
 // Optional, page-local captions; manifest/API enum values stay unchanged.
@@ -95,12 +96,12 @@ const form = ref({})
 let originalForm = ''
 useDirty(() => dialog.value && JSON.stringify(form.value) !== originalForm)
 let editing = null, targetTenant = '', requestId = 0
-const member = computed(() => memberships.value.find((m) => m.tenantId === tenant.value))
-const canCreate = computed(() => ['own', 'tenant'].includes(member.value?.writeScope))
-const canWrite = (row) => member.value?.writeScope === 'tenant' || (member.value?.writeScope === 'own' && row.ownerId === subject.value)
+const canCreate = computed(() => canAct('workorders', 'create'))
+const canWrite = (row) => canAct('workorders', 'update', row)
+const canDelete = (row) => canAct('workorders', 'delete', row)
 async function load() {
   const current = ++requestId
-  if (!available.value || !tenant.value || !['own', 'tenant'].includes(member.value?.readScope)) return
+  if (!available.value || !tenant.value || actionScope('workorders', 'read') === 'none') return
   loading.value = true
   error.value = ''
   try {

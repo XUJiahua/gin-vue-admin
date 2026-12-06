@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 
 	"github.com/google/uuid"
@@ -44,6 +46,6 @@ func seed(ctx context.Context, db *gorm.DB, path string, ack bool, m projects.Me
 		if err := tx.Table("sys_users").Where("uuid = ? AND enable = 1 AND deleted_at IS NULL", id.String()).Count(&count).Error; err != nil || count != 1 {
 			return fmt.Errorf("seed requires an existing enabled local account")
 		}
-		return projects.Grant(ctx, tx, m)
+		return access.New(tx, modules.Catalog()).OperatorMember(ctx, m.TenantID, m.Subject, m.ReadScope, m.WriteScope)
 	})
 }

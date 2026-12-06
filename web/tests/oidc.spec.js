@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 async function oidcSignIn(page, username) {
   await page.goto('/#/starter/projects')
@@ -97,6 +99,7 @@ test('disabling the Keycloak account rejects its next business request', async (
   const userURL = `${root}/admin/realms/starter-test/users/00000000-0000-0000-0000-000000000001`
   try {
     expect((await request.put(userURL, { headers, data: { enabled: false } })).ok()).toBe(true)
+    expect((await page.request.get('/api/starter/tenants/alpha/access/roles')).status()).toBe(401)
     expect((await page.request.get('/api/starter/me')).status()).toBe(401)
   } finally {
     expect((await request.put(userURL, { headers, data: { enabled: true } })).ok()).toBe(true)
@@ -127,4 +130,82 @@ test('Keycloak cookie session uploads and downloads private attachments with Ori
   for await (const chunk of stream) chunks.push(chunk)
   expect(Buffer.concat(chunks).toString('utf8')).toBe('External session bytes')
   expect(await page.evaluate(() => localStorage.getItem('token') || '')).toBe('')
+})
+
+test('password and Keycloak share local role management; external roles grant nothing and local revocation is immediate', async ({ page, browser }) => {
+  await oidcSignIn(page, 'oidc-alice')
+  await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  const peerContext = await browser.newContext(), peer = await peerContext.newPage()
+  const local = await peer.request.post('/api/base/login', { data: { username: 'local.bob', password: 'starter-e2e-password' } })
+  const logged = await local.json(); expect(logged.code).toBe(0)
+  const localHeaders = { 'x-token': logged.data.token }
+  // The same exact local principal is explicitly bound to this provider's sub.
+  const localMe = (await (await peer.request.get('/api/starter/me', { headers: localHeaders })).json()).data
+  await peerContext.clearCookies()
+  await oidcSignIn(peer, 'oidc-bob')
+  await expect(peer.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  const oidcMe = (await (await peer.request.get('/api/starter/me')).json()).data
+  expect(oidcMe.principal).toEqual(localMe.principal)
+  const endpoint = '/api/starter/tenants/alpha/access'
+  // Bob has an external starter-admin realm role, but no local administrative binding.
+  expect((await peer.request.get(endpoint + '/roles')).status()).toBe(403)
+  const origin = new URL(page.url()).origin
+  async function grant(enabled) {
+    const roles = (await (await page.request.get(endpoint + '/roles')).json()).data
+    const role = roles.roles.find((r) => r.administrative)
+    const set = (await (await page.request.get(endpoint + '/bindings', { params: { subject: localMe.principal.subject } })).json()).data
+    const items = set.bindings.filter((b) => b.roleId !== role.id).map((b) => ({ roleId: b.roleId, enabled: b.enabled }))
+    items.push({ roleId: role.id, enabled })
+    const data = { kind: 'bindings', expectedRevision: roles.namespace.revision, bindings: { subject: localMe.principal.subject, setHash: set.setHash, items } }
+    const checked = await page.request.post(endpoint + '/bindings/preview', { headers: { Origin: origin }, data })
+    expect(checked.status()).toBe(200)
+    data.previewHash = (await checked.json()).data.previewHash
+    const applied = await page.request.put(endpoint + '/bindings', { headers: { Origin: origin }, data })
+    expect(applied.status()).toBe(200)
+  }
+  await grant(true)
+  // Independent request context has no external Cookie: actually test password JWT policy.
+  const localContext = await browser.newContext()
+  expect((await localContext.request.get('/api/starter/tenants/alpha/access/roles', { headers: localHeaders })).status()).toBe(200)
+  expect((await peer.request.get(endpoint + '/roles')).status()).toBe(200)
+  const passwordCaps = (await (await localContext.request.get('/api/starter/capabilities', { headers: localHeaders })).json()).data
+  const externalCaps = (await (await peer.request.get('/api/starter/capabilities')).json()).data
+  expect(passwordCaps.fingerprint).toBe(externalCaps.fingerprint)
+  expect(passwordCaps.namespaces).toEqual(externalCaps.namespaces)
+  await peer.getByRole('button', { name: '刷新权限', exact: true }).click()
+  await peer.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '角色与授权', exact: true }).click()
+  await peer.getByRole('button', { name: '创建业务角色' }).click()
+  await peer.getByRole('textbox', { name: '角色名称', exact: true }).fill('Keycloak local role administration')
+  await peer.getByRole('combobox', { name: 'projects.read', exact: true }).selectOption('own')
+  await peer.getByRole('button', { name: '预览角色变更' }).click()
+  await peer.getByRole('region', { name: '授权变更预览' }).getByRole('checkbox').check()
+  await peer.getByRole('button', { name: '确认应用授权', exact: true }).click()
+  await expect(peer.getByRole('rowheader', { name: 'Keycloak local role administration', exact: true })).toBeVisible()
+  const roles = (await (await peer.request.get(endpoint + '/roles')).json()).data
+  const data = { kind: 'role', expectedRevision: roles.namespace.revision, role: { name: 'CSRF must not create', enabled: true, administrative: false, permissions: { 'projects.read': 'own' } } }
+  for (const headers of [{}, { Origin: 'https://foreign.example' }]) expect((await peer.request.post(endpoint + '/roles/preview', { headers, data })).status()).toBe(403)
+  const invalid = await localContext.request.get(endpoint + '/roles', { headers: { ...localHeaders, Cookie: 'starter_session=invalid' } })
+  expect(invalid.status()).toBe(401)
+  await grant(false)
+  expect((await peer.request.get(endpoint + '/roles')).status()).toBe(403)
+  expect((await localContext.request.get(endpoint + '/roles', { headers: localHeaders })).status()).toBe(403)
+  // The external session remains active for its separately granted business role.
+  expect((await peer.request.get('/api/starter/tenants/alpha/projects')).status()).toBe(200)
+  await peer.getByRole('button', { name: '刷新权限', exact: true }).click()
+  await expect(peer.getByText('403：没有此租户的页面访问权限')).toBeVisible()
+  const state = JSON.parse(readFileSync(process.env.STARTER_E2E_ACCESS_STATE, 'utf8'))
+  const changeLiveAccount = (enabled) => execFileSync('python3', ['-c', `import pathlib,sqlite3,sys
+root=pathlib.Path(sys.argv[1]); path=pathlib.Path(sys.argv[2])
+assert root.name.startswith('starter-browser-') and path==root/'fixture.sqlite'
+with sqlite3.connect(path) as db:
+ db.execute('PRAGMA foreign_keys=ON')
+ changed=db.execute('UPDATE sys_users SET enable=? WHERE uuid=?',(int(sys.argv[4]),sys.argv[3]))
+ assert changed.rowcount==1
+`, state.root, state.dsn, localMe.principal.subject.slice(4), String(enabled)])
+  try {
+    changeLiveAccount(2)
+    expect((await peer.request.get(endpoint + '/roles')).status()).toBe(401)
+    expect((await localContext.request.get(endpoint + '/roles', { headers: localHeaders })).status()).toBe(401)
+  } finally { changeLiveAccount(1) }
+  await localContext.close(); await peerContext.close()
 })

@@ -14,7 +14,7 @@
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link type="primary" :disabled="!available || (!canWrite(row) || loading)" @click="edit(row)">编辑</el-button>
-            <el-button link type="danger" :disabled="!available || (!canWrite(row) || loading)" @click="remove(row)">删除</el-button>
+            <el-button link type="danger" :disabled="!available || (!canDelete(row) || loading)" @click="remove(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -34,11 +34,11 @@
 </template>
 
 <script setup>
+import { actionScope, canAct } from '@/starter/permissions'
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
-const { memberships, principal, tenant, available } = usePageContext()
-const subject = principal
+const { memberships, tenant, available } = usePageContext()
 
 import { computed, onMounted, ref } from 'vue'
 import { createProject, deleteProject, listProjects, updateProject } from '@/api/starter/projects'
@@ -49,14 +49,13 @@ const offset = ref(0)
 const loading = ref(false)
 const error = ref('')
 let requestId = 0
-const membership = computed(() => memberships.value.find((item) => item.tenantId === tenant.value))
-const canCreate = computed(() => ['own', 'tenant'].includes(membership.value?.writeScope))
-const canWrite = (row) => membership.value?.writeScope === 'tenant' ||
-  (membership.value?.writeScope === 'own' && row.ownerId === subject.value)
+const canCreate = computed(() => canAct('projects', 'create'))
+const canWrite = (row) => canAct('projects', 'update', row)
+const canDelete = (row) => canAct('projects', 'delete', row)
 
 async function load() {
   const current = ++requestId
-  if (!available.value || !tenant.value || !['own', 'tenant'].includes(membership.value?.readScope)) return
+  if (!available.value || !tenant.value || actionScope('projects', 'read') === 'none') return
   loading.value = true
   error.value = ''
   try {

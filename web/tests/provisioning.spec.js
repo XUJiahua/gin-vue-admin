@@ -58,7 +58,30 @@ test('fresh production account: reviewed CLI plan, no grants, explicit grant, br
   for (const route of ['/api/user/admin_register', '/api/init/initdb', '/api/starter/account-apply']) {
     expect((await page.request.post(route, { headers, data: {} })).status()).toBe(404)
   }
+
+  const adminPlan = planFile('setupadmin', '00000000-0000-4000-8000-000000000022', 'local-password')
+  const adminCheck = JSON.parse(cli('account-check', ['-plan', adminPlan]))
+  cli('account-apply', ['-plan', adminPlan, '-plan-sha256', adminCheck.planSha256, '-password-env', 'STARTER_ACCOUNT_PASSWORD'], { STARTER_ACCOUNT_PASSWORD: password })
+  const bootstrap = JSON.parse(readFileSync(fileURLToPath(new URL('../../contracts/access/local-example.json', import.meta.url)), 'utf8').replaceAll('gva:10000000-0000-4000-8000-000000000001', adminCheck.subject))
+  bootstrap.tenant = 'alpha'
+  bootstrap.members[0].readScope = 'none'; bootstrap.members[0].writeScope = 'none'
+  bootstrap.bindings[0].items = bootstrap.bindings[0].items.filter((item) => item.roleId === bootstrap.roles[0].id)
+  const accessFile = join(state.root, 'explicit-access.json')
+  function accessPlan(input) {
+    writeFileSync(accessFile, JSON.stringify(input), { mode: 0o600 })
+    const checked = JSON.parse(cli('access-check', ['-plan', accessFile]))
+    return JSON.parse(cli('access-apply', ['-plan', accessFile, '-plan-sha256', checked.planSha256]))
+  }
+  const initialized = accessPlan(bootstrap)
   cli('grant', ['-tenant', 'alpha', '-subject', subject, '-read', 'own', '-write', 'own'])
+  expect((await page.request.get('/api/starter/tenants/alpha/projects', { headers })).status()).toBe(403)
+  const dbProof = execFileSync('python3', ['-c', `import sqlite3,json,sys
+with sqlite3.connect(sys.argv[1]) as db:
+ print(json.dumps({'bindings':db.execute('SELECT count(*) FROM starter_access_bindings WHERE subject=?',(sys.argv[2],)).fetchone()[0]}))
+`, state.dsn, subject], { encoding: 'utf8' })
+  expect(JSON.parse(dbProof).bindings).toBe(0)
+  accessPlan({ format: 'starter-access-plan/v1', tenant: 'alpha', expectedRevision: initialized.namespace.revision + 1, bindings: [{ subject, setHash: bootstrap.bindings[0].setHash, items: [{ roleId: bootstrap.roles[1].id, enabled: true }] }] })
+
   await page.reload()
   await expect(page.getByText('暂无可访问的项目')).toBeVisible()
   await page.getByRole('button', { name: '新建项目' }).click()
@@ -80,8 +103,7 @@ test('fresh production account: reviewed CLI plan, no grants, explicit grant, br
   const oldLogin = await request.post('http://127.0.0.1:18888/base/login', { data: { username: 'firstuser', password } })
   const logged = await oldLogin.json()
   expect(logged.code).toBe(0)
-  // Identity projection is not authorization. Role design is under revision;
-  // real membership/manager/denied-operation assertions above remain authoritative.
+  // Identity projection is not authorization; the distinct no-role and explicit-role stages above verify actual access.
   expect(logged.data.user).toMatchObject({ uuid: firstUUID, userName: 'firstuser', nickName: 'firstuser' })
   const wrongLogin = await request.post('http://127.0.0.1:18888/base/login', { data: { username: 'firstuser', password: 'must-not-reset-existing-password' } })
   expect((await wrongLogin.json()).code).not.toBe(0)

@@ -199,3 +199,15 @@
 - catalog.Check增加独立只读关键表列/复合索引/唯一条件校验；runtime新库ready/缺ledger/缺表/错误索引独立断言。历史SQL未改；不称hash自洽为完整schema证明。
 - 用户无兼容口径落地：删除legacy-schema-check/apply/adopt CLI及旧接管/升级实现；SQL/contract原字节及固定hash测试留档不供产品调用。新增退役命令在打开DB前拒绝/不创建文件测试；原历史membership升级测试替换为原数据不变且不静默接管，当前Install/replay/checksum/约束/漂移与当前唯一manifest仍实际测试。审查细表见003-REVIEW。
 命令：source /tmp/cleanup-env.sh，server下定向go test -race -count=1；PG使用本任务25432 DSN。日志003-m3-*.log同时保留初始失败和修正成功；仍待最终全包PG、浏览器、生成14断言/mutants、README/当前delivery/evolution与最终CI。当前只是里程碑3实现证据，不宣称全部10AC完成。前端授权页在继续实施，PR20仍Draft。
+
+### 003里程碑4：静态授权UI/最终E投影/真实Keycloak同权
+
+单一静态“角色与授权”入口，platform与tenant选择不建立active-role第二状态。业务role CRUD/逐key矩阵、行政profile只读、完整holder预览与确认；用户绑定支持合格账号选择、已知subject旧绑定撤销、混合来源保持与显式旧代次重审批。管理、业务五模块、生成模板按钮与导航按capabilities最终E/依赖交集，context fingerprint包含真实动作/范围/委派，改名不误清草稿；zero-data member仍可管理，platform无tenant入口可用。账户Cookie/会话epoch/unknown-auth恢复与全局导航保留。
+- 实际本地浏览器：roles4/4（矩阵、self-grant403、首次member/显式role、业务CRUD/即时撤权、platform无tenant、静态profile只读、stale预览、窄屏键盘、zero-data管理）；application27/27；members4/4；production provisioning2/2。成员fixture明确先membership仍403、另授role才可读、Mwrite none仍403，disable/re-enable旧binding仍403，显式reauthorize再成功。开户真实CLI进程先无隐含授权，再显式bootstrap+grant仍无role、精确role计划才业务CRUD；保留凭据replay/密码不重置/退役路由404。
+- 真实Keycloak26.8.2：5/5；新OIDC Bob与local.bob精确绑定同一本地Principal，外部starter-admin role单独不能管理；本地行政binding批准后password/外部Cookie的全部namespace/capabilities fingerprint相同，OIDC浏览器真实创建业务role；本地role撤销后两种身份下一管理请求403而业务会话仍200，invalid外部Cookie+有效JWT401，缺/错Origin403，真实本地账号停用两者401，Keycloak停用下一管理请求401。外部角色同步未实现且不宣称实现。
+- browser精确启动/监听/URL状态：003-m4-browser-readiness.json，127.0.0.1:18888 health200，Vite127.0.0.1:28081 /200；Vite增加strictPort，无其他workspace服务被结束。Keycloak首轮在discovery未ready时启动失败，日志单独保存；确认容器realm导入完成和discovery200后重跑。仅重建本任务cleanup-keycloak-11my3o3u并加disposable label。
+- 首轮源码/夹具问题与环境失败分开：Element组件隐藏原生输入导致浏览器不可交互，改成员确认/启用为有label/id的可见原生控件；409被自动刷新清掉及success被load清掉，修状态保留；platform断言只检查实际业务导航而非已打开tab；角色变更测试用最终E变化且membership不变。Bob原fixture用户名3字符不满足既有5字符登录要求，改local.bob，未放宽认证。无skip/增加超时换绿。
+- modern-web-guidance实际search/retrieve forms/accessibility/responsive-table后实现：原生form/labels/useId、明确button type，semantic caption/th scope、可命名可键盘滚动table region；真实390px截图003-m4-roles-390.png已查看。state12/12、lint、build通过，保留>500kB chunk警告；generated workorders所有文件与当前模板逐字重放，无历史SQL改动。
+- CLI grant/seed/Manager入口补用modules.Catalog，与runtime/access plan同catalog审计；唯一schema检查命名IsCurrent，不提供第二lineage。split-snapshot mutant重测发现脚本变异后fmt未使用而只编译失败，不接受此假证据；已保留fmt真实错误包装，最终clean HEAD必须再跑并证明行为反例。
+- 根README首日示例与contracts/access有限JSON、角色手册、AGENT/架构/OIDC同步当前模型；README全新副本尚待里程碑5实际重放。CI frontend纳入roles、PG纳入真实barrier mutant，仍待最终新HEAD全CI。
+继续当前下游生成/业务与permission演进、最小PG嵌入交付及完整备份恢复、收益测量、全verify/全部PG与最终CI。此阶段浏览器绿不代替全部10AC或独立源码review，PR20继续Draft。

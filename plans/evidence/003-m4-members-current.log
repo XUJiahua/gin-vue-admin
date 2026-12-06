@@ -1,0 +1,124 @@
+
+> gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> playwright test
+
+2026-12-06T11:49:57.182Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:49:57.190Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:49:57.190Z pw:webserver Starting WebServer process cd ../server && go run -tags=starter_e2e ./internal/starter/e2e...
+2026-12-06T11:49:57.197Z pw:webserver Process started
+2026-12-06T11:49:57.198Z pw:webserver Waiting for availability...
+2026-12-06T11:49:57.198Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:49:57.200Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:49:57.200Z pw:webserver Waiting 100ms
+2026-12-06T11:49:57.300Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:49:57.302Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:49:57.302Z pw:webserver Waiting 250ms
+2026-12-06T11:49:57.552Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:49:57.553Z pw:webserver Error while checking if http://127.0.0.1:18888/health is available: connect ECONNREFUSED 127.0.0.1:18888
+2026-12-06T11:49:57.553Z pw:webserver Waiting 500ms
+2026-12-06T11:49:58.054Z pw:webserver HTTP GET: http://127.0.0.1:18888/health
+2026-12-06T11:49:58.056Z pw:webserver HTTP Status: 200
+2026-12-06T11:49:58.058Z pw:webserver WebServer available
+2026-12-06T11:49:58.058Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:49:58.059Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:49:58.059Z pw:webserver Starting WebServer process corepack pnpm exec vite --host 127.0.0.1 --port 28081 --strictPort --mode test...
+2026-12-06T11:49:58.063Z pw:webserver Process started
+2026-12-06T11:49:58.063Z pw:webserver Waiting for availability...
+2026-12-06T11:49:58.063Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:49:58.064Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:49:58.064Z pw:webserver Waiting 100ms
+[WebServer] (node:3681921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-06T11:49:58.164Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:49:58.165Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:49:58.165Z pw:webserver Waiting 250ms
+2026-12-06T11:49:58.416Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:49:58.417Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:49:58.418Z pw:webserver Waiting 500ms
+[WebServer] (node:3681981) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-06T11:49:58.918Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:49:58.919Z pw:webserver Error while checking if http://127.0.0.1:28081/ is available: connect ECONNREFUSED 127.0.0.1:28081
+2026-12-06T11:49:58.919Z pw:webserver Waiting 1000ms
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
+[WebServer]   - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:9:27). Import the index file directly
+[WebServer]   - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] > 欢迎使用Gin-Vue-Admin，开源地址：https://github.com/flipped-aurora/gin-vue-admin
+[WebServer] > 当前版本:v2.9.2
+[WebServer] > 加群方式:微信：shouzi_1994 QQ群：470239250
+[WebServer] > 项目地址：https://github.com/flipped-aurora/gin-vue-admin
+[WebServer] > 插件市场:https://plugin.gin-vue-admin.com
+[WebServer] > GVA讨论社区:https://support.qq.com/products/371961
+[WebServer] --------------------------------------版权声明--------------------------------------
+[WebServer] ** 版权所有方：flipped-aurora开源团队 **
+[WebServer] ** 版权持有公司：北京翻转极光科技有限责任公司 **
+[WebServer] ** 剔除授权标识需购买商用授权：https://plugin.gin-vue-admin.com/license **
+[WebServer] 
+[WebServer] 
+[WebServer] 
+[WebServer]   VITE v8.4.1   test   ready in 621 ms
+[WebServer] 
+[WebServer]   ➜  Local:   http://127.0.0.1:28081/
+2026-12-06T11:49:59.920Z pw:webserver HTTP GET: http://127.0.0.1:28081/
+2026-12-06T11:50:00.052Z pw:webserver HTTP Status: 200
+2026-12-06T11:50:00.052Z pw:webserver WebServer available
+
+Running 4 tests using 1 worker
+(node:3682133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+T(node:3684820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+···2026-12-06T11:50:39.221Z pw:webserver Terminating the WebServer
+2026-12-06T11:50:39.276Z pw:webserver Terminated the WebServer
+2026-12-06T11:50:39.276Z pw:webserver Terminating the WebServer
+2026-12-06T11:50:39.282Z pw:webserver Terminated the WebServer
+
+
+  1) tests/members.spec.js:41:1 › manager creates and re-enables membership; only explicit current-generation roles allow business access 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('switch', { name: '启用成员' })
+        - locator resolved to <input name="" role="switch" type="checkbox" aria-label="启用成员" true-value="true" id="el-id-9702-47" false-value="false" aria-checked="false" aria-disabled="false" class="el-switch__input"/>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+          - waiting 100ms
+        45 × waiting for element to be visible, enabled and stable
+           - element is not visible
+         - retrying click action
+           - waiting 500ms
+
+
+      75 |   await memberRow(page).getByRole('button', { name: '编辑', exact: true }).click()
+      76 |   await choose(page, '读取范围', '本人数据')
+    > 77 |   await page.getByRole('dialog').getByRole('switch', { name: '启用成员' }).click()
+         |                                                                        ^
+      78 |   await choose(page, '写入范围', '本人数据')
+      79 |   await acknowledge(page)
+      80 |   await save(page)
+        at /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web/tests/members.spec.js:77:72
+
+    Error Context: test-results/members-manager-creates-an-328c8-roles-allow-business-access/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/members-manager-creates-an-328c8-roles-allow-business-access/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/members-manager-creates-an-328c8-roles-allow-business-access/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/members.spec.js:41:1 › manager creates and re-enables membership; only explicit current-generation roles allow business access 
+  3 passed (42.1s)
+ ELIFECYCLE  Command failed with exit code 1.

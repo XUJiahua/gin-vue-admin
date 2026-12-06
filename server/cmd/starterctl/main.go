@@ -19,7 +19,6 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 
 	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"gorm.io/driver/postgres"
@@ -163,7 +162,7 @@ func run() error {
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
 		}
-		return members.SetManager(ctx, db, *tenant, *subject, command == "member-manager-grant")
+		return access.New(db, modules.Catalog()).OperatorManager(ctx, *tenant, *subject, command == "member-manager-grant")
 	case "attachment-import-check", "attachment-import-apply":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
@@ -179,7 +178,7 @@ func run() error {
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
 		}
-		return projects.Grant(ctx, db, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
+		return access.New(db, modules.Catalog()).OperatorMember(ctx, *tenant, *subject, *read, *write)
 	}
 	return nil
 }

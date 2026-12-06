@@ -2,11 +2,11 @@
 
 基于 [gin-vue-admin](https://github.com/flipped-aurora/gin-vue-admin) 的独立企业应用 Starter，
 使用 Go/Gin/GORM 与 Vue 3/Element Plus。提供项目、工单、客户、私有附件、成员管理五个模块，
-统一工作台、代码声明导航、实时租户授权和事务审计。
+统一工作台、代码声明导航、动态业务角色、实时租户边界和事务审计。
 
-业务权限来自数据库 membership；成员管理需要独立 manager 委派。登录成功不会自动获得业务权限。
+开发定义 permission keys 与服务端检查；运行时配置业务角色矩阵和用户角色。membership 限定 tenant/owner 上限，成员管理另需独立 Manager 委派。登录不会自动授权。
 账号通过离线计划创建，模块通过 Git 和离线生成器交付。生产交付是嵌入 Vue 的 starterd；
-本地开发是 starterdev + Vite。没有在线菜单、平台角色配置、插件安装或在线代码生成后台。
+本地开发是 starterdev + Vite。静态“角色与授权”入口统一管理平台与租户作用域；没有在线菜单配置、插件安装或在线代码生成后台。
 
 ## 本地启动
 
@@ -28,7 +28,8 @@ JSON
 "$STARTER_DEV_ROOT/starterctl" account-check -driver sqlite -plan "$STARTER_DEV_ROOT/first-account.json"
 ```
 
-检查输出的 subject、username、mode 与 planSha256。确认是本次临时数据库后，读取密码并显式应用相同计划：
+检查输出的 subject、username、mode 与 planSha256，并阅读 contracts/access 下两个示例计划的完整角色/委派范围。
+以下段落只用于此临时数据库的首日初始化，读取密码并按精确 SHA 显式应用三个计划：
 
 ```bash
 read -r -s -p 'New account password (12..72 bytes): ' STARTER_ACCOUNT_PASSWORD
@@ -37,8 +38,14 @@ plan_sha=$(sha256sum "$STARTER_DEV_ROOT/first-account.json" | cut -d ' ' -f 1)
 "$STARTER_DEV_ROOT/starterctl" account-apply -driver sqlite -plan "$STARTER_DEV_ROOT/first-account.json" \
   -plan-sha256 "$plan_sha" -password-env STARTER_ACCOUNT_PASSWORD
 unset STARTER_ACCOUNT_PASSWORD
-"$STARTER_DEV_ROOT/starterctl" grant -driver sqlite -tenant example \
-  -subject gva:10000000-0000-4000-8000-000000000001 -read own -write own
+# These finite example plans name the exact account, namespace, role keys and delegation ceilings.
+cp contracts/access/local-example.json "$STARTER_DEV_ROOT/tenant-access.json"
+cp contracts/access/platform-example.json "$STARTER_DEV_ROOT/platform-access.json"
+for access_plan in "$STARTER_DEV_ROOT/tenant-access.json" "$STARTER_DEV_ROOT/platform-access.json"; do
+  "$STARTER_DEV_ROOT/starterctl" access-check -driver sqlite -plan "$access_plan"
+  access_sha=$(sha256sum "$access_plan" | cut -d ' ' -f 1)
+  "$STARTER_DEV_ROOT/starterctl" access-apply -driver sqlite -plan "$access_plan" -plan-sha256 "$access_sha"
+done
 (cd server && go run ./cmd/starterdev)
 ```
 
@@ -50,7 +57,11 @@ corepack pnpm exec vite --host 127.0.0.1 --port 28080 --strictPort --mode develo
 ```
 
 打开 http://127.0.0.1:28080/#/starter，使用 firstuser 和刚设置的密码登录。选择 example 租户，
-打开项目管理，新建项目，再修改与删除；页面要求版本检查。工单可使用相同授权；成员管理需要另行离线委派。
+打开项目管理，新建、修改与删除；客户、工单和私有附件同样限本人数据。
+角色与授权页可创建业务角色、编辑矩阵、预览持有人影响、分配给其他有效成员；成员管理可创建和停用成员。
+此例由显式离线计划同时审批首位行政角色、Manager 与本人业务角色，不存在默认超级管理员。
+管理员不能在线给自己新增业务权限；先向另一位有效账号明确分配行政角色，再由第二管理员审批。
+平台角色不绕过 tenant membership，重新启用成员不会复活旧角色绑定；需显式重新审批。
 不要将此临时开发配置用于生产。
 
 ## 开发与交付

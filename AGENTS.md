@@ -30,6 +30,8 @@ Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framew
   Never derive identity, tenant membership or scopes from query/body/header hints.
 - Tenant identifiers select a resource; membership is verified independently from the database.
   No implicit admin bypass. Apply tenant + owner scope to list/get/update/delete, before pagination.
+  Runtime roles supply per-key allows; membership is the hard tenant/owner ceiling.
+  AuthorizeAll reads every dependency in one SQL snapshot and one Decision scopes pre-read and mutation.
 - DTOs explicitly list allowed fields. Tenant and owner are assigned by the service.
 - Mutations and audit writes share a transaction. Require version checks for update/delete.
 - Migrations are append-only and checksummed. Use the offline migrator, never AutoMigrate,
@@ -43,7 +45,10 @@ Go/Gin/GORM + Vue 3/Element Plus; do not introduce a replacement frontend framew
 Check success, unauthenticated access, foreign tenant IDs, same-tenant foreign owners,
 read-only writes, revocation, forged owner/tenant inputs, stale versions and audit rollback.
 Keep verification fixtures disposable and local. No external credentials are needed by CI.
-Retired platform, plugin and online tool routes must remain unregistered for every identity.
+Retired legacy platform, plugin and online tool routes must remain unregistered for every identity.
+Current role administration uses the dedicated access group: fixed offline administrative profiles,
+dynamic business roles, bounded delegation, no self escalation, namespace locks and transactional audits.
+Password and OIDC identities use the same local DB roles; platform roles never bypass membership.
 For identity changes, also read docs/starter/oidc.md and run the disposable Keycloak job.
 Never automatically bind on email/username, trust external roles, accept direct external tokens
 on business APIs, skip introspection, or fall back to GVA when an external cookie is invalid.
