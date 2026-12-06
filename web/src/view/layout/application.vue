@@ -6,6 +6,7 @@
       <el-button id="application-navigation-trigger" ref="menuButton" aria-controls="application-drawer" class="mobile-menu" aria-label="打开业务导航" :aria-expanded="drawer" @click="drawer = true">导航</el-button>
       <router-link to="/starter" class="application-brand"><Logo /><span>{{ $GIN_VUE_ADMIN.appName }}</span></router-link>
       <el-breadcrumb class="application-breadcrumb"><el-breadcrumb-item :to="{ path: '/starter' }">工作台</el-breadcrumb-item><el-breadcrumb-item v-if="route.name !== 'StarterHome'">{{ route.meta.title }}</el-breadcrumb-item></el-breadcrumb>
+      <span v-if="application.context" class="application-user">当前账号：{{ application.context.user?.displayName || application.context.principal.subject }}</span>
       <label class="tenant-label">当前租户<el-select :model-value="application.tenant" aria-label="当前租户" @change="selectTenant"><el-option v-for="tenant in tenantRange()" :key="tenant" :label="tenant" :value="tenant" /></el-select></label>
       <el-button @click="refresh">刷新权限</el-button>
       <el-button aria-label="切换主题" @click="appStore.toggleTheme(!appStore.isDark)">主题</el-button>
@@ -84,6 +85,7 @@ onUnmounted(() => { window.removeEventListener('focus', refresh); window.removeE
 .application-header { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding: .75rem; z-index: 10; }
 .application-brand { display: flex; align-items: center; gap: .5rem; font-size: 1.25rem; font-weight: 700; color: inherit; text-decoration: none; }
 .application-breadcrumb { flex: 1; }
+.application-user { max-inline-size: 15rem; overflow-wrap: anywhere; font-size: .85rem; }
 .tenant-label { display: flex; align-items: center; gap: .5rem; }
 .tenant-label .el-select { width: 150px; }
 .application-main { min-width: 0; padding: 1rem; }

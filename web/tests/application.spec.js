@@ -216,3 +216,33 @@ test('failed logout locks business requests until explicit successful retry', as
   await page.getByRole('button', { name: '退出登录' }).click()
   await expect(page).toHaveURL(/#\/login/)
 })
+
+test('old bootstrap promise cannot overwrite a replacement login context', async ({ page }) => {
+  await context(page); let oldMe
+  await page.route('**/api/starter/me', (route) => { oldMe = route })
+  await page.goto('/#/starter')
+  await expect.poll(() => Boolean(oldMe)).toBe(true)
+  await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: me } }))
+  await page.evaluate(async () => {
+    const { session } = await import('/src/starter/session/index.js')
+    const { clearContext } = await import('/src/starter/context.js')
+    const { default: router } = await import('/src/router/index.js')
+    await session.authenticate(async () => ({ token: 'new-login' }))
+    clearContext(); await router.push('/starter/projects')
+  })
+  await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  await oldMe.fulfill({ json: { code: 0, data: { ...me, principal: { subject: 'gva:obsolete-account' } } } })
+  await expect(page.getByText('当前账号：gva:alice', { exact: true })).toBeVisible()
+  await expect(page.getByText(/obsolete-account/)).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('new-login')
+})
+
+test('320px business form remains usable with 200 percent text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 1000 }); await context(page); await page.goto('/#/starter/projects')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.getByRole('button', { name: '新建项目' }).click()
+  await page.getByRole('dialog').getByRole('textbox', { name: '项目名称' }).fill('移动端项目')
+  await page.getByRole('dialog').getByRole('button', { name: '确定' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
