@@ -1,0 +1,176 @@
+{
+  "format": "starter-verification/v1",
+  "module": "workorders",
+  "candidateSha256": "d57e98f073906e49ef43c5803548e59d7ec04d137c1b361f6815c89e651aaf43",
+  "baselineCommit": "d66f2efe4e902f6fd5089b26769c495f9446a2e8",
+  "toolchain": "go version go1.25.7 linux/amd64",
+  "status": "passed",
+  "expected": 28,
+  "passed": 28,
+  "roleExpected": 12,
+  "rolePassed": 12,
+  "roleChecks": [
+    {
+      "name": "01_member_without_role_read",
+      "status": "pass"
+    },
+    {
+      "name": "02_member_without_role_create",
+      "status": "pass"
+    },
+    {
+      "name": "03_member_without_role_update",
+      "status": "pass"
+    },
+    {
+      "name": "04_member_without_role_delete",
+      "status": "pass"
+    },
+    {
+      "name": "05_mutation_without_read",
+      "status": "pass"
+    },
+    {
+      "name": "06_read_own_write_tenant",
+      "status": "pass"
+    },
+    {
+      "name": "07_read_tenant_write_own",
+      "status": "pass"
+    },
+    {
+      "name": "08_readonly_role",
+      "status": "pass"
+    },
+    {
+      "name": "09_binding_revocation",
+      "status": "pass"
+    },
+    {
+      "name": "10_role_disable",
+      "status": "pass"
+    },
+    {
+      "name": "11_service_direct_scope",
+      "status": "pass"
+    },
+    {
+      "name": "12_service_direct_missing_read",
+      "status": "pass"
+    }
+  ],
+  "checks": [
+    {
+      "name": "01_anonymous_list",
+      "status": "pass"
+    },
+    {
+      "name": "02_anonymous_create",
+      "status": "pass"
+    },
+    {
+      "name": "03_server_ownership",
+      "status": "pass"
+    },
+    {
+      "name": "04_persisted_fields",
+      "status": "pass"
+    },
+    {
+      "name": "05_owner_list",
+      "status": "pass"
+    },
+    {
+      "name": "06_tenant_list",
+      "status": "pass"
+    },
+    {
+      "name": "07_foreign_tenant_get",
+      "status": "pass"
+    },
+    {
+      "name": "08_foreign_tenant_update",
+      "status": "pass"
+    },
+    {
+      "name": "09_foreign_tenant_delete",
+      "status": "pass"
+    },
+    {
+      "name": "10_peer_get",
+      "status": "pass"
+    },
+    {
+      "name": "11_peer_update",
+      "status": "pass"
+    },
+    {
+      "name": "12_peer_delete",
+      "status": "pass"
+    },
+    {
+      "name": "13_tenant_reader",
+      "status": "pass"
+    },
+    {
+      "name": "14_readonly_create",
+      "status": "pass"
+    },
+    {
+      "name": "15_readonly_update",
+      "status": "pass"
+    },
+    {
+      "name": "16_readonly_delete",
+      "status": "pass"
+    },
+    {
+      "name": "17_no_admin_bypass",
+      "status": "pass"
+    },
+    {
+      "name": "18_live_revocation",
+      "status": "pass"
+    },
+    {
+      "name": "19_mass_assignment",
+      "status": "pass"
+    },
+    {
+      "name": "20_version_conflicts",
+      "status": "pass"
+    },
+    {
+      "name": "21_atomic_audit",
+      "status": "pass"
+    },
+    {
+      "name": "22_audit_failure_rollback",
+      "status": "pass"
+    },
+    {
+      "name": "23_strict_field_validation",
+      "status": "pass"
+    },
+    {
+      "name": "24_bounded_pagination",
+      "status": "pass"
+    },
+    {
+      "name": "25_scope_before_pagination",
+      "status": "pass"
+    },
+    {
+      "name": "26_disabled_account",
+      "status": "pass"
+    },
+    {
+      "name": "27_deleted_account",
+      "status": "pass"
+    },
+    {
+      "name": "28_invalid_resource_input",
+      "status": "pass"
+    }
+  ]
+}

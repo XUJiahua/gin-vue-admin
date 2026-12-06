@@ -178,3 +178,12 @@
 - 独立verifier首次启动被starter-app元数据的旧固定tenant-membership/v1拦住，未执行候选，不能记作安全suite失败或通过。已将foundation/base-lock收敛为唯一当前v3/tenant-permissions-v1、删除v1/v2仓库/格式选择支路；无兼容reader。当前元数据与固定contract一并提交后按clean HEAD重跑。
 
 - 两形状新receipt独立verifier实际28/28+roles12/12通过；owner与漏read变异体实际被拒绝。缺role变异体最初额外缺失tenant格式验证，导致硬上限27/28而非设计的28/28；未放宽断言，已补回变异体原有输入校验，只移除role，重新验其28通过但role suite失败。另将独立role suite membership显式设为tenant/tenant，避免membership own遮住角色own范围反例；service无read直调改明确ErrForbidden，避免404误当通过。
+
+### 003里程碑2独立生成/角色/泄露反例实测完成
+
+源码检查点c131eb67，当前格式元数据b2ef0606，排除membership遮蔽及变异体输入差异修正d66f2efe。按clean tracked d66f2efe实际运行verify-generated.sh：workorders与未安装inventory均28/28+独立role12/12；当前完整清单精确重放。
+- 有效receipt owner mutant：22/28 +roles9/12，被拒绝；漏read依赖mutant：28/28 +roles8/12，被拒绝；漏role但保留live/member/tenant/owner/输入校验mutant：28/28 +roles0/12，被拒绝。没有靠transport hash错误拒绝，固定28不足以证明新角色策略。
+- verify-snapshot-mutant.py以d66f2efe archive隔离执行真实PG双连接barrier：正常Guard通过；仅将同快照拆成逐key查询后，出现A.update+B.read错误tenant并被同一独立断言拒绝。无sleep、未放宽断言；原始baseline/mutant日志均归档。
+- 当前针对性PG race（acceptance/policytest/projects/dbopen）全部通过；客户phone/附件metadata服务直调与签名HTTP、双向role/membership own-tenant、无read、stale/audit回滚检查保留。见003-m2-postgres.log与003-m2-leaks-sqlite.log。
+- 实际server Go工具链go1.26.10；verifier旧report在repo根收集go version误标系统go1.25.7，未改写原始证据，已修正后续采集目录。证据索引003-m2-evidence.json明确SHA/限制。最終完整PG/CI仍必跑，不能套用目标包结果。
+继续里程碑3：HTTP管理入口、委派/多来源binding/全holder影响、last-admin与Manager并发交接/版本/hash/完整审计，继而UI/OIDC及全部最终验收。

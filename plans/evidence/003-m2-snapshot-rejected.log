@@ -1,0 +1,5 @@
+--- FAIL: TestCompoundSnapshotPostgresBarrier (0.27s)
+    snapshot_test.go:82: A.update and B.read were mixed into a tenant grant
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access	0.293s
+FAIL

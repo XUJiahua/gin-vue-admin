@@ -290,7 +290,7 @@ func Verify(ctx context.Context, repo, root string) (report Report) {
 	if err != nil {
 		return fail(err)
 	}
-	version, err := command(ctx, temp, "go", "version")
+	version, err := command(ctx, filepath.Join(temp,"server"), "go", "version")
 	if err != nil {
 		return fail(err)
 	}

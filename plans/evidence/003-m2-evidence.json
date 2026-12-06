@@ -1,0 +1,42 @@
+{
+  "sourceCommit": "d66f2efe4e902f6fd5089b26769c495f9446a2e8",
+  "entries": [
+    {
+      "file": "003-m2-workorders.json",
+      "sha256": "731392e9f0f8573c9eb38f8a674732b1c29e6395aa258280f3429662bacbf0a1"
+    },
+    {
+      "file": "003-m2-inventory.json",
+      "sha256": "44e6c36981cab8b915bf108dc5b844de2cc83697fd336699afd604b8022fb655"
+    },
+    {
+      "file": "003-m2-policy-mutants.json",
+      "sha256": "29955e931b33b655ebda4ec16b6dd0e77d9d144335135a123cc684f8a42b0fa8"
+    },
+    {
+      "file": "003-m2-snapshot-mutant.json",
+      "sha256": "0145b685a917d65b4a56389986b71bd6c5c6c720be87fd5285ff726d002d7e04"
+    },
+    {
+      "file": "003-m2-snapshot-baseline.log",
+      "sha256": "a9d789ed367f1a7d8cc07672a3bd06b30ccbb4eabdfc02ada92523434550b10e"
+    },
+    {
+      "file": "003-m2-snapshot-rejected.log",
+      "sha256": "41083d436d1ba1fa407579ef5537ccc8bdb7cc66a9d4e61b6a778a647a033989"
+    },
+    {
+      "file": "003-m2-postgres.log",
+      "sha256": "d6b792f60bfd1b3f63ed00868776cb866ea6348cdcf5555c79b0b5a2ce24a0c8"
+    },
+    {
+      "file": "003-m2-leaks-sqlite.log",
+      "sha256": "2e06caf655786f23f21f04178fd3a90e9557d2e046ad7fbd90e041bf1ad8741b"
+    }
+  ],
+  "limits": [
+    "targeted milestone evidence; full runtime/HTTP fixtures/UI/delivery/evolution and cumulative CI not yet complete",
+    "verifier toolchain field was collected at repository root (go1.25.7); actual server module runs go1.26.10. Collection location is corrected for subsequent final reports.",
+    "PG target run overlaps an equivalent default credential-policy capture refactor in the working tree; final whole-package PG run remains mandatory."
+  ]
+}

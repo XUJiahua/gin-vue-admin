@@ -22,3 +22,10 @@
 | 最小PG权限/备份恢复 | verify-delivery.py | 11种实际SQL拒绝、低权限CRUD/审计回滚、备份前后13 store行摘要、真实嵌入UI浏览器、跨副本撤销 |
 
 以上路径相对server/internal/starter，明确注明web/scripts/cmd者除外。完整运行结果由台账和CI提供；映射不是全部验证已经通过的声明。
+
+## 003当前RBAC迁移补充（尚非最终全量验收）
+
+固定28项仍逐项运行，初始化改为显式当前schema+角色；17_no_admin_bypass既保留签名888，又给无tenant主体实际平台行政绑定，仍403。owner/tenant、server ownership、mass assignment、read-only、version、live account/revocation和audit rollback未删。新audit详情FK使DROP审计表不再是合法故障夹具，改注入真实audit Create存储错误并仍独立检查领域无变更。
+独立acceptance.RoleChecks在membership tenant/tenant上测试角色自身范围/缺key，含服务直调；28/28+role12/12与valid-receipt owner/read-dependency/role mutants的原始结果见003-m2-*。漏role变异体仍满足28却role0/12，说明不是用原分母掩盖新授权缺口。
+policytest/leaks_test.go对customers.phone与attachments.metadata的无read、双向role/membership范围、stale和audit错误，分别真实service及签名JWT HTTP检查，确认无泄露/副作用/成功audit，blob/version保持。access/snapshot_test.go与verify-snapshot-mutant.py使用PG两个连接+barrier验证复合key同快照及拆查询mutant拒绝。
+仍待完成的管理/CLI/OIDC/当前下游安全替代不得据上述局部通过提前标记完成；最终按新HEAD完整verify/PG/浏览器/delivery/evolution补充本表。
