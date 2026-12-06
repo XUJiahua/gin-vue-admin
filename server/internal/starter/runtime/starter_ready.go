@@ -24,16 +24,18 @@ func (r *Runtime) starterReady(ctx context.Context) error {
 		"SELECT id,uuid,enable FROM sys_users WHERE 1=0",
 		"SELECT jwt FROM jwt_blacklists WHERE 1=0",
 		"SELECT user_id,mode FROM starter_account_provisions WHERE 1=0",
-		"SELECT tenant_id,subject,read_scope,write_scope,version FROM starter_memberships WHERE 1=0",
+		"SELECT tenant_id,subject,read_scope,write_scope,version,enabled,generation FROM starter_memberships WHERE 1=0",
+		"SELECT id,kind,tenant_id,bootstrapped,revision FROM starter_access_namespaces WHERE 1=0",
+		"SELECT id,namespace,enabled,administrative,version FROM starter_access_roles WHERE 1=0",
+		"SELECT role_id,permission_key,data_range,enabled FROM starter_access_role_permissions WHERE 1=0",
+		"SELECT id,namespace,subject,role_id,enabled,membership_generation,version FROM starter_access_bindings WHERE 1=0",
+		"SELECT role_id,grants_json,administrative_roles_json FROM starter_access_profiles WHERE 1=0",
 		"SELECT id,tenant_id,owner_id,title,version,created_at,updated_at FROM starter_projects WHERE 1=0",
 		"SELECT request_id,trace_id,span_id FROM starter_audit_events WHERE 1=0",
 	}
-	ledger := "starter_legacy_schema_migrations"
-	if migrate.IsV2(db) {
-		ledger = "starter_v2_schema_migrations"
-	}
+	ledger := "starter_v2_schema_migrations"
 	probes = append(probes, "SELECT version,checksum FROM "+ledger+" WHERE 1=0")
-	writes := []string{"starter_projects", "starter_audit_events", "jwt_blacklists"}
+	writes := []string{"starter_projects", "starter_audit_events", "jwt_blacklists", "starter_access_roles", "starter_access_role_permissions", "starter_access_bindings", "starter_access_change_details"}
 	if r.Config.Starter.Customers {
 		probes = append(probes, "SELECT id,tenant_id,owner_id,name,phone,version,created_at,updated_at,deleted_at FROM starter_customers WHERE 1=0")
 		writes = append(writes, "starter_customers")

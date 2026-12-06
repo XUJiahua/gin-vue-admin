@@ -150,3 +150,17 @@
 - 共享role全部holders仍进入影响/潜在raw grants/自我提升检查；dormant本身不阻塞合法role编辑，编辑不激活任何旧binding。revoke可处理disabled账号/停用member/旧generation，但原role/Namespace/actor委派/版本/last-admin与审计不豁免。
 - 同步003正常操作/AC6、003-REVIEW状态与处置、CLEANUP-EXECUTION正常流程/目标矩阵/AC6；补service+HTTP首次create、re-enable不活旧绑定、dormant共享role合法编辑及超ceiling/跨tenant/self-raise、stale409、审计失败全回滚要求。P2-4待父送接替Reviewer定点复审，未标closed/通过。
 - 设计验证仅git diff --check及跨文档规则核对；新增用例未实施未运行。未直接联系Reviewer，里程碑仅向父notifyOnFinish:false。
+
+### 003设计APPROVE，全部10AC实施开始
+
+父转达e843e0da对7809df56独立APPROVE，P2-4设计closed，前三项未回退；仅设计通过，源码未验证。父明确授权实际实施全部10AC，当前worktree/分支累计PR20；不创建子agent/reviewer，不另开PR/workspace。按schema/Guard/显式计划→五模块生成及独立反例→委派并发→静态UI与OIDC→README当前下游/恢复/测量/最终CI五里程碑提交。历史SQL/版权保留，无兼容模式/旧格式reader；最终源码review由父协调。
+
+### 003里程碑1：唯一当前schema、同快照Guard与显式计划
+
+新增append-only0010_access_roles；保留历史SQL原字节（独立SHA清单003-m1-historical-sql.json）。migrate安装/检查/追加只走当前manifest，生产runtime不再legacy接管；旧兼容fixture/CLI及文档将在后续统一退役，不据旧fixture约束当前产品。
+新增access模块/窄audit记录；AuthorizeAll一次SQL同时读所有keys/live唯一账号/member enabled-generation/role-binding，不循环单key。Decision封装tenant-owner约束。显式access-check/apply严格JSON/精确原始SHA/锁内版本/bootstrap，不默认seed；check事务回滚不留授权。管理写核心已按依赖前置实现，完整委派/反例/HTTP验收属于后续里程碑，不在此宣称全部通过。
+- SQLite新核心race、PG新核心race均通过。PG已实际执行两独立连接barrier：A(update tenant/read own)查询快照获取后，连接B原子提交(update own/read tenant)，Decision仍own，foreign-owner前读404/写影响0，无sleep；日志003-m1-postgres.log。首次create member/re-enable旧binding不活/dormant role编辑、lastManager拒绝和审计回滚核心测试同时通过。
+- 独立catalog/FK/枚举/generation约束测试发现SQLite默认关闭FK，已在当前SQLite DB入口固定单连接并启用PRAGMA foreign_keys，保持同一连接执行全部事务；不是放宽断言。SQLite与PG约束测试现均通过。
+- 指定临时PG集群上真实新库install并应用runtime-grants：9项越权SQL拒绝（namespace创建/bootstrap/version/profile写、role硬删除、ledger/DDL/TEMP），catalog读与revision条件写允许。精确本任务DB/role已删除，报告003-m1-minimum-grants.json；未触碰其他DB。完整嵌入API/restore证明留里程碑5。
+- 命令：source /tmp/cleanup-env.sh；server下go test -race -count=1 ./internal/starter/access；另设置STARTER_TEST_POSTGRES_DSN=本任务25432临时库同命令（含PG barrier）；当前migrate TestIndependent*；go build starterctl/starterd到任务tmpfs。历史完整CI/fixture尚未切新RBAC，不能宣称最终10AC或CI通过。
+下一步：五Module/生成器用同一Decision前读和写、显式read依赖；重建当前安全fixtures，保留28硬上限并新增泄露与有效receipt mutants，然后完成委派/浏览器与最终累计验收。

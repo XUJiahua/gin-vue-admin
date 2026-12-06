@@ -1,0 +1,12 @@
+=== RUN   TestBootstrapAndPerKeyBounds
+--- PASS: TestBootstrapAndPerKeyBounds (0.22s)
+=== RUN   TestMemberCreateReenableAndDormantRole
+--- PASS: TestMemberCreateReenableAndDormantRole (0.30s)
+=== RUN   TestLastAdminAndAuditRollback
+--- PASS: TestLastAdminAndAuditRollback (0.27s)
+=== RUN   TestCurrentSchemaCatalogConstraints
+--- PASS: TestCurrentSchemaCatalogConstraints (0.27s)
+=== RUN   TestCompoundSnapshotPostgresBarrier
+--- PASS: TestCompoundSnapshotPostgresBarrier (0.27s)
+PASS
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access	2.364s

@@ -63,3 +63,8 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 
 003与CLEANUP-EXECUTION当前scope/10AC一致，旧002仅历史。原三项仅设计closed，新P2-4按不同操作给资格/时点和验收，提交固定SHA后仅通知父安排e843e0da定点复审。
 父明确继续前不写实现/DDL，不向Reviewer发消息，不订阅父完成，不自行宣告通过。
+
+## 独立定点复审与实施授权
+
+父明确转达接替Reviewer e843e0da-9210-4b63-8e21-4ba62dea40c5 对固定7809df56a34afed5b7ad1ab6abf019cdfbd2afb5：**APPROVE；P2-4 closed，P1-1/P1-2/P2-3未回退，无剩余设计阻塞**。这是设计批准，不是源码或运行验收。
+父已明确授权执行全部10AC；继续当前worktree/分支，累计同一个Draft PR20，不另建叠加PR或workspace。五里程碑按当前契约实施，最终源码review由父安排。

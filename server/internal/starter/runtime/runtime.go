@@ -4,7 +4,6 @@ package runtime
 import (
 	"context"
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
@@ -27,11 +26,6 @@ type Runtime struct {
 }
 
 func New(db *gorm.DB, cfg config.Server, log *zap.Logger) (*gin.Engine, error) {
-	if cfg.Starter.LegacySchemaCheck && !migrate.IsV2(db) {
-		if err := legacyschema.Check(context.Background(), db); err != nil {
-			return nil, err
-		}
-	}
 	if err := migrate.Check(context.Background(), db); err != nil {
 		return nil, err
 	}

@@ -13,16 +13,15 @@ SELECT format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), :'app_ro
 GRANT SELECT ON sys_users,jwt_blacklists TO :"app_role";
 GRANT INSERT ON jwt_blacklists TO :"app_role";
 GRANT USAGE ON SEQUENCE jwt_blacklists_id_seq TO :"app_role";
-SELECT to_regclass('starter_v2_schema_migrations') IS NOT NULL AS independent_lineage \gset
-\if :independent_lineage
 GRANT SELECT ON starter_v2_schema_migrations TO :"app_role";
-\else
-GRANT SELECT ON starter_schema_migrations,starter_legacy_schema_migrations TO :"app_role";
-\endif
 GRANT SELECT ON starter_account_provisions,starter_membership_managers,starter_identity_bindings TO :"app_role";
 GRANT SELECT,INSERT,UPDATE,DELETE ON starter_projects,starter_workorders,starter_customers,starter_attachments,starter_attachment_blobs,starter_memberships,starter_oidc_flows,starter_oidc_sessions TO :"app_role";
 GRANT INSERT ON starter_audit_events TO :"app_role";
 GRANT SELECT (request_id,trace_id,span_id) ON starter_audit_events TO :"app_role";
+GRANT SELECT ON starter_access_namespaces,starter_access_roles,starter_access_role_permissions,starter_access_bindings,starter_access_profiles TO :"app_role";
+GRANT UPDATE (revision) ON starter_access_namespaces TO :"app_role";
+GRANT INSERT,UPDATE ON starter_access_roles,starter_access_role_permissions,starter_access_bindings TO :"app_role";
+GRANT INSERT ON starter_access_change_details TO :"app_role";
 COMMIT;
 -- No default privileges: every new module requires a reviewed grant update.
 -- Application credentials cannot run migrations, provision accounts, bind identities,

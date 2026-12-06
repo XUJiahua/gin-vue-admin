@@ -10,7 +10,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime"
 	"github.com/gin-gonic/gin"
@@ -53,9 +52,6 @@ func run() (err error) {
 	sqlDB.SetConnMaxLifetime(15 * time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	err = runtimeRole(ctx, db)
-	if err == nil && !migrate.IsV2(db) {
-		err = legacyschema.Check(ctx, db)
-	}
 	if err == nil {
 		err = migrate.Check(ctx, db)
 	}

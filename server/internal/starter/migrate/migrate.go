@@ -32,6 +32,20 @@ func supported(db *gorm.DB) error {
 	if d := db.Dialector.Name(); d != "postgres" && d != "sqlite" {
 		return fmt.Errorf("unsupported starter dialect: %s", d)
 	}
+	if db.Dialector.Name() == "sqlite" {
+		// SQLite foreign-key enforcement is connection-local and disabled by
+		// default. The development/operator database uses one connection, so every
+		// subsequent transaction uses the connection on which it was enabled.
+		pool, err := db.DB()
+		if err != nil {
+			return err
+		}
+		pool.SetMaxOpenConns(1)
+		pool.SetMaxIdleConns(1)
+		if err := db.Exec("PRAGMA foreign_keys=ON").Error; err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -47,13 +61,10 @@ func Apply(ctx context.Context, db *gorm.DB) error {
 				return err
 			}
 		}
-		if IsV2(tx) {
-			return walkLineage(tx, true, true)
+		if !IsV2(tx) {
+			return fmt.Errorf("current Starter schema is not installed; use install on an empty disposable database")
 		}
-		if err := tx.Exec(`CREATE TABLE IF NOT EXISTS starter_schema_migrations (version VARCHAR(100) PRIMARY KEY, checksum VARCHAR(64) NOT NULL, applied_at TIMESTAMP NOT NULL)`).Error; err != nil {
-			return err
-		}
-		return walk(tx, true)
+		return walkCurrent(tx, true)
 	})
 }
 
@@ -65,24 +76,24 @@ func Check(ctx context.Context, db *gorm.DB) error {
 }
 
 func walk(db *gorm.DB, apply bool) error {
-	return walkLineage(db, apply, IsV2(db))
+	if !IsV2(db) {
+		return fmt.Errorf("current Starter schema is not installed")
+	}
+	return walkCurrent(db, apply)
 }
-func walkLineage(db *gorm.DB, apply, v2 bool) error {
+func walkCurrent(db *gorm.DB, apply bool) error {
 	names, err := fs.Glob(source, "sql/*.sql")
 	if err != nil {
 		return err
 	}
-	ledger := "starter_schema_migrations"
-	if v2 {
-		ledger = "starter_v2_schema_migrations"
-		filtered := []string{"sql/v2/0001_accounts_" + db.Dialector.Name() + ".sql"}
-		for _, name := range names {
-			if name != "sql/0004_platform_admin.sql" {
-				filtered = append(filtered, name)
-			}
+	ledger := "starter_v2_schema_migrations"
+	filtered := []string{"sql/v2/0001_accounts_" + db.Dialector.Name() + ".sql"}
+	for _, name := range names {
+		if name != "sql/0004_platform_admin.sql" {
+			filtered = append(filtered, name)
 		}
-		names = filtered
 	}
+	names = filtered
 	var applied []entry
 	if err := db.Table(ledger).Find(&applied).Error; err != nil {
 		return fmt.Errorf("read migration ledger (run starterctl migrate): %w", err)
@@ -133,7 +144,7 @@ func walkLineage(db *gorm.DB, apply, v2 bool) error {
 func IsV2(db *gorm.DB) bool { return db.Migrator().HasTable("starter_v2_schema_migrations") }
 
 // Install creates only the independent Starter schema in an empty database/schema.
-// Existing databases must use their original checksummed migration lineage.
+// Only this current lineage is supported; no legacy adoption or data conversion occurs.
 func Install(ctx context.Context, db *gorm.DB) error {
 	if err := supported(db); err != nil {
 		return err
@@ -145,7 +156,7 @@ func Install(ctx context.Context, db *gorm.DB) error {
 			}
 		}
 		if IsV2(tx) {
-			return walkLineage(tx, true, true)
+			return walkCurrent(tx, true)
 		}
 		tables, err := tx.Migrator().GetTables()
 		if err != nil {
@@ -153,12 +164,12 @@ func Install(ctx context.Context, db *gorm.DB) error {
 		}
 		for _, table := range tables {
 			if table != "sqlite_sequence" {
-				return fmt.Errorf("install requires an empty database/schema; use explicit legacy adoption and migrate for existing data")
+				return fmt.Errorf("install requires an empty database/schema; rebuild disposable fixtures explicitly, never drop data automatically")
 			}
 		}
 		if err := tx.Exec("CREATE TABLE starter_v2_schema_migrations (version VARCHAR(100) PRIMARY KEY, checksum VARCHAR(64) NOT NULL, applied_at TIMESTAMP NOT NULL)").Error; err != nil {
 			return err
 		}
-		return walkLineage(tx, true, true)
+		return walkCurrent(tx, true)
 	})
 }
