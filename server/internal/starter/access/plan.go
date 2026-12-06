@@ -131,6 +131,11 @@ func (s *Service) RunPlan(ctx context.Context, data []byte, sha string, apply bo
 			if res.Error != nil && !errors.Is(res.Error, gorm.ErrRecordNotFound) {
 				return res.Error
 			}
+			if res.Error == nil {
+				if e = old.decode(); e != nil {
+					return e
+				}
+			}
 			if old.Version != v.Version {
 				return ErrConflict
 			}
@@ -139,7 +144,11 @@ func (s *Service) RunPlan(ctx context.Context, data []byte, sha string, apply bo
 			if e = tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "role_id"}}, DoUpdates: clause.AssignmentColumns([]string{"grants_json", "administrative_roles_json", "can_edit_roles", "can_bind_roles", "membership_read", "membership_write", "version"})}).Omit("Grants", "AdministrativeRoles").Create(&p).Error; e != nil {
 				return e
 			}
-			report.Changes = append(report.Changes, Report{Before: old, After: p})
+			holders := []Binding{}
+			if e = tx.Where("namespace=? AND role_id=?", n.ID, v.RoleID).Order("subject,id").Find(&holders).Error; e != nil {
+				return e
+			}
+			report.Changes = append(report.Changes, Report{Before: old, After: p, Holders: holders})
 		}
 		for _, v := range in.Bindings {
 			before, after, e := s.writeBindings(tx, n, v, "operator:starterctl", true)

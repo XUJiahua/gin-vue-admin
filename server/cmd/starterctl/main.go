@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 
 	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
@@ -30,7 +29,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl audit-read|install|migrate|check|grant|seed|bind|unbind|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|legacy-schema-check|legacy-schema-apply|legacy-schema-adopt|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl access-check|access-apply|audit-read|install|migrate|check|grant|seed|bind|unbind|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	globalAudit := flags.Bool("global-audit", false, "explicit operator selection of all tenant and global audit records")
@@ -48,14 +47,13 @@ func run() error {
 	afterID := flags.Int64("after-id", 0, "exclusive legacy customer ID cursor for customer-import-scan")
 	scanLimit := flags.Int("limit", 100, "customer-import-scan page size 1..100")
 	passwordEnv := flags.String("password-env", "", "environment variable with a NEW local-password account credential (account-apply only)")
-	snapshotSHA := flags.String("snapshot-sha256", "", "exact reviewed physical snapshot SHA for legacy-schema-adopt")
 	planSHA := flags.String("plan-sha256", "", "exact reviewed raw plan SHA-256 for attachment-import-apply/account-apply")
 	replace := flags.Bool("replace", false, "explicitly replace an existing binding with another local account")
 	if err := flags.Parse(os.Args[2:]); err != nil {
 		return err
 	}
 	command := os.Args[1]
-	if command != "access-check" && command != "access-apply" && command != "install" && command != "audit-read" && command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "legacy-schema-check" && command != "legacy-schema-apply" && command != "legacy-schema-adopt" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
+	if command != "access-check" && command != "access-apply" && command != "install" && command != "audit-read" && command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
@@ -141,27 +139,6 @@ func run() error {
 			return err
 		}
 		return json.NewEncoder(os.Stdout).Encode(report)
-	case "legacy-schema-check", "legacy-schema-apply", "legacy-schema-adopt":
-		var report legacyschema.Report
-		var err error
-		switch command {
-		case "legacy-schema-check":
-			report, err = legacyschema.Inspect(ctx, db)
-		case "legacy-schema-apply":
-			report, err = legacyschema.Apply(ctx, db)
-		case "legacy-schema-adopt":
-			report, err = legacyschema.Adopt(ctx, db, *snapshotSHA)
-		}
-		if err != nil {
-			return err
-		}
-		if err = json.NewEncoder(os.Stdout).Encode(report); err != nil {
-			return err
-		}
-		if !report.Compatible {
-			return fmt.Errorf("legacy schema is %s; review the JSON report", report.Status)
-		}
-		return nil
 	case "install":
 		return migrate.Install(ctx, db)
 	case "migrate":
@@ -211,7 +188,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if len(os.Args) > 1 && (os.Args[1] == "access-check" || os.Args[1] == "access-apply" || os.Args[1] == "audit-read" || os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply" || os.Args[1] == "legacy-schema-check" || os.Args[1] == "legacy-schema-apply" || os.Args[1] == "legacy-schema-adopt" || os.Args[1] == "account-check" || os.Args[1] == "account-apply" || os.Args[1] == "customer-import-scan" || os.Args[1] == "customer-import-check" || os.Args[1] == "customer-import-apply") {
+	if len(os.Args) > 1 && (os.Args[1] == "access-check" || os.Args[1] == "access-apply" || os.Args[1] == "audit-read" || os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply" || os.Args[1] == "account-check" || os.Args[1] == "account-apply" || os.Args[1] == "customer-import-scan" || os.Args[1] == "customer-import-check" || os.Args[1] == "customer-import-apply") {
 		return
 	}
 	fmt.Println("starter operation completed")

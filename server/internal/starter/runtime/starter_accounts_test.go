@@ -3,6 +3,9 @@ package runtime
 import (
 	"context"
 	"encoding/json"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,8 +16,6 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -23,11 +24,6 @@ import (
 func accountRouter(t *testing.T, mode string) (*adminFixture, *gin.Engine, accountprovision.Plan) {
 	t.Helper()
 	f := newAdminFixture(t, false)
-	mustAdmin(t, f.db.Exec("DROP TABLE sys_users").Error)
-	mustAdmin(t, f.db.Exec("DROP TABLE casbin_rule").Error)
-	mustAdmin(t, f.db.Exec("DROP TABLE jwt_blacklists").Error)
-	_, err := legacyschema.Apply(context.Background(), f.db)
-	mustAdmin(t, err)
 	suiteConfig.Starter.Projects = true
 	suiteConfig.Starter.MemberManagement = true
 	suiteConfig.Starter.LegacySchemaCheck = true
@@ -80,7 +76,12 @@ func TestProvisionedAccountLogsInWithoutRolesButNeedsExplicitMembership(t *testi
 	for _, path := range []string{"/starter/accounts", "/starter/account-apply", "/starter/account-provision"} {
 		adminCall(t, engine, "POST", path, token, 404)
 	}
-	mustAdmin(t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "alpha", Subject: "gva:" + p.UUID, ReadScope: "own", WriteScope: "own"}))
+	_, e := testfixture.Bootstrap(context.Background(), f.db, modules.Catalog(), "alpha", []access.MemberInput{{Subject: "gva:" + p.UUID, Enabled: true, ReadScope: "own", WriteScope: "own"}}, nil)
+	mustAdmin(t, e)
+	adminCall(t, engine, "GET", "/starter/tenants/alpha/projects", token, 403)
+	var dataRole access.Role
+	mustAdmin(t, f.db.Where("namespace=? AND name=?", access.Namespace("alpha"), "Fixture explicit data permissions").Take(&dataRole).Error)
+	mustAdmin(t, testfixture.BindRole(context.Background(), f.db, modules.Catalog(), "alpha", "gva:"+p.UUID, dataRole.ID, true))
 	request := httptest.NewRequest("POST", "/starter/tenants/alpha/projects", strings.NewReader(`{"title":"First project"}`))
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("x-token", token)
@@ -115,7 +116,8 @@ func TestExternalOnlyAccountCannotPasswordLogin(t *testing.T) {
 }
 func TestAmbiguousPasswordUsernameIsRejected(t *testing.T) {
 	f, engine, _ := accountRouter(t, accountprovision.LocalPassword)
-	mustAdmin(t, f.db.Create(&fixtureUser{UUID: uuid.New(), Username: "firstuser", Password: "unused-test-hash", Enable: 1, AuthorityId: 888}).Error)
+	allowDuplicateFixtureAccounts(t, f.db)
+	mustAdmin(t, f.db.Create(&fixtureUser{UUID: uuid.New(), Username: "firstuser", Password: "unused-test-hash", Enable: 1, AuthorityId: 0}).Error)
 	response := passwordLogin(t, engine)
 	var body struct {
 		Code int

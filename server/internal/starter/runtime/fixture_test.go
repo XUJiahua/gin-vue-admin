@@ -3,8 +3,11 @@ package runtime
 import (
 	"context"
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -43,15 +46,10 @@ func newAdminFixture(t *testing.T, enabled bool) *adminFixture {
 	db := testutil.Open(t)
 	suiteDB = db
 	suiteConfig = config.Server{Starter: config.Starter{Environment: "production", LegacyAdmin: enabled}, JWT: config.JWT{SigningKey: "fixture-key-at-least-32-bytes-long", Issuer: "fixture"}, System: config.System{DbType: "sqlite", DisableAutoMigrate: true}}
-	mustAdmin(t, migrate.Apply(context.Background(), db))
-	for _, q := range []string{"CREATE TABLE sys_users (id BIGINT PRIMARY KEY,uuid VARCHAR(36),enable INTEGER,authority_id BIGINT,deleted_at TIMESTAMP)", "CREATE TABLE casbin_rule (id BIGINT PRIMARY KEY,ptype VARCHAR(10),v0 VARCHAR(100),v1 VARCHAR(200),v2 VARCHAR(10))", "CREATE TABLE jwt_blacklists (id INTEGER PRIMARY KEY,jwt TEXT,created_at TIMESTAMP,updated_at TIMESTAMP,deleted_at TIMESTAMP)"} {
-		if db.Dialector.Name() == "postgres" && strings.HasPrefix(q, "CREATE TABLE jwt_blacklists") {
-			q = strings.Replace(q, "id INTEGER PRIMARY KEY", "id BIGSERIAL PRIMARY KEY", 1)
-		}
-		mustAdmin(t, db.Exec(q).Error)
-	}
+	mustAdmin(t, migrate.Install(context.Background(), db))
+
 	uid := uuid.New()
-	mustAdmin(t, db.Exec("INSERT INTO sys_users(id,uuid,enable,authority_id) VALUES(1,?,1,888)", uid.String()).Error)
+	mustAdmin(t, insertFixtureUser(db, 1, uid.String(), 1))
 	token, err := issueToken(db, 1, uid)
 	mustAdmin(t, err)
 	return &adminFixture{db: db, subject: "gva:" + uid.String(), token: token, config: suiteConfig}
@@ -83,8 +81,42 @@ func adminCall(t *testing.T, engine http.Handler, method, path, token string, st
 	return w
 }
 func platformFixtureGrant(ctx context.Context, db *gorm.DB, subject string, enabled bool) error {
-	return db.WithContext(ctx).Exec("INSERT INTO starter_platform_admins(subject,enabled,version,created_at,updated_at) VALUES(?,?,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", subject, enabled).Error
+	var n access.Space
+	if err := db.Where("id=?", "platform").Take(&n).Error; err != nil {
+		if !enabled {
+			return err
+		}
+		seed, e := testfixture.Bootstrap(ctx, db, modules.Catalog(), "", nil, nil)
+		if e != nil {
+			return e
+		}
+		return testfixture.BindRole(ctx, db, modules.Catalog(), "", subject, seed.AdminRole, enabled)
+	}
+	var role access.Role
+	if err := db.Where("namespace=? AND administrative=TRUE AND deleted=FALSE", "platform").Order("id").Take(&role).Error; err != nil {
+		return err
+	}
+	return testfixture.BindRole(ctx, db, modules.Catalog(), "", subject, role.ID, enabled)
 }
+func insertFixtureUser(db *gorm.DB, id uint, uid string, enable int) error {
+	now := time.Now().UTC()
+	if err := db.Table("sys_users").Create(map[string]any{"id": id, "uuid": uid, "username": "fixture." + uid, "password": "not-a-login-credential", "nick_name": "Fixture", "enable": enable, "created_at": now, "updated_at": now}).Error; err != nil {
+		return err
+	}
+	if db.Dialector.Name() == "postgres" {
+		return db.Exec("SELECT setval(pg_get_serial_sequence('sys_users','id'),(SELECT MAX(id) FROM sys_users),true)").Error
+	}
+	return nil
+}
+
+// Deliberately corrupt a disposable schema to retain the independent ambiguous
+// live-account assertion despite the current catalog normally forbidding duplicates.
+func allowDuplicateFixtureAccounts(t *testing.T, db *gorm.DB) {
+	t.Helper()
+	mustAdmin(t, db.Exec("ALTER TABLE sys_users RENAME TO fixture_unique_users").Error)
+	mustAdmin(t, db.Exec("CREATE TABLE sys_users AS SELECT * FROM fixture_unique_users").Error)
+}
+
 func passwordHash(raw string) string {
 	v, _ := bcrypt.GenerateFromPassword([]byte(raw), bcrypt.DefaultCost)
 	return string(v)
@@ -99,6 +131,8 @@ type fixtureUser struct {
 	Enable      int
 	AuthorityId uint
 	Authorities []string `gorm:"-"`
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 func (fixtureUser) TableName() string { return "sys_users" }

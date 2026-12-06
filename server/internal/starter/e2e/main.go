@@ -7,10 +7,14 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 
@@ -22,7 +26,6 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
@@ -43,18 +46,21 @@ func must(err error) {
 		log.Fatal(err)
 	}
 }
+func openFixtureDatabase(dsn string) (*gorm.DB, error) {
+	return gorm.Open(starterdb.SQLite(dsn), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+}
+
 func main() {
 	root, err := os.MkdirTemp("", "starter-browser-")
 	must(err)
 	defer os.RemoveAll(root)
-	db, err := gorm.Open(starterdb.SQLite(filepath.Join(root, "fixture.sqlite")), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	db, err := openFixtureDatabase(filepath.Join(root, "fixture.sqlite"))
 	must(err)
 	cfg := config.Server{}
 	cfg.JWT = config.JWT{SigningKey: "browser-fixture-test-only-key-32-bytes", Issuer: "fixture", ExpiresTime: "1h", BufferTime: "0s"}
 	cfg.Captcha = config.Captcha{OpenCaptcha: 99999, OpenCaptchaTimeOut: 60, KeyLong: 6, ImgWidth: 240, ImgHeight: 80}
 
-	_, err = legacyschema.Apply(context.Background(), db)
-	must(err)
+	must(migrate.Install(context.Background(), db))
 	if statePath := os.Getenv("STARTER_E2E_PROVISIONING_STATE"); statePath != "" {
 		// Start an empty business DB in the real production profile. Browser tests
 		// invoke the operator CLI as a separate process; no test-only HTTP seed exists.
@@ -72,75 +78,71 @@ func main() {
 		log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))
 		return
 	}
-	must(db.Exec("INSERT INTO casbin_rule (id,ptype,v0,v1,v2) VALUES (1,'p','888','/*','GET')").Error)
 
 	cfg.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
 	cfg.System.DbType = "sqlite"
 	cfg.System.DisableAutoMigrate = true
 	must(migrate.Apply(context.Background(), db))
+	if statePath := os.Getenv("STARTER_E2E_ACCESS_STATE"); statePath != "" {
+		state, _ := json.Marshal(map[string]string{"dsn": filepath.Join(root, "fixture.sqlite"), "root": root})
+		must(os.WriteFile(statePath, state, 0600))
+	}
 	service := projects.New(db)
 	orders := workorders.New(db)
-	var aliceUUID string
+	users := map[string]fixtureAccount{}
 	for _, name := range []string{"alice", "bob", "reader", "operator", "newmember"} {
-		user := fixtureAccount{UUID: uuid.New(), Username: name, Password: passwordHash("starter-e2e-password"), Enable: 1, AuthorityId: 888}
+		user := fixtureAccount{UUID: uuid.New(), Username: name, Password: passwordHash("starter-e2e-password"), NickName: name, Enable: 1}
 		if name == "newmember" {
 			user.UUID = uuid.MustParse("00000000-0000-0000-0000-000000000010")
 		}
 		if name == "alice" && os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER") != "" {
 			plan := accountprovision.Plan{Format: accountprovision.Format, UUID: user.UUID.String(), Username: name, Nickname: "External Alice", Mode: accountprovision.ExternalOnly}
-			raw, err := json.Marshal(plan)
-			must(err)
+			raw, e := json.Marshal(plan)
+			must(e)
 			path := filepath.Join(root, "external-account.json")
 			must(os.WriteFile(path, raw, 0600))
-			checked, err := accountprovision.Run(context.Background(), db, path, "", nil, false)
-			must(err)
-			_, err = accountprovision.Run(context.Background(), db, path, checked.PlanSHA256, nil, true)
-			must(err)
+			checked, e := accountprovision.Run(context.Background(), db, path, "", nil, false)
+			must(e)
+			_, e = accountprovision.Run(context.Background(), db, path, checked.PlanSHA256, nil, true)
+			must(e)
 			must(db.Where("uuid=?", plan.UUID).First(&user).Error)
 		} else {
 			must(db.Create(&user).Error)
 		}
-		p := identity.GVA(user.UUID.String())
-		if name == "newmember" {
-			continue
-		}
-		if name == "operator" {
-			continue
-		}
-		read, write := "own", "own"
-		if name == "reader" {
-			read = "tenant"
-			write = "none"
-		}
-		must(projects.Grant(context.Background(), db, projects.Membership{TenantID: "alpha", Subject: p.Subject, ReadScope: read, WriteScope: write}))
-		ctx := identity.WithPrincipal(context.Background(), p)
-		if name == "bob" {
-			_, err = customers.New(db).Create(ctx, "alpha", "Bob customer", "peer-contact")
-			must(err)
-			_, err = attachments.New(db).Upload(ctx, "alpha", "Bob attachment.txt", []byte("Bob private bytes"))
-			must(err)
-			_, err = service.Create(ctx, "alpha", "Bob private")
-			must(err)
-			title, status, priority, urgent := "Bob private order", "open", int64(2), false
-			_, err = orders.Create(ctx, "alpha", workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
-			must(err)
-		}
-		if name == "alice" {
-			aliceUUID = user.UUID.String()
-			must(members.SetManager(context.Background(), db, "alpha", p.Subject, true))
-			must(db.Model(&user).Update("email", "alice@example.com").Error)
-			must(projects.Grant(ctx, db, projects.Membership{TenantID: "beta", Subject: p.Subject, ReadScope: "own", WriteScope: "own"}))
-			_, err = attachments.New(db).Upload(ctx, "beta", "Beta attachment.txt", []byte("Beta private bytes"))
-			must(err)
-			_, err = customers.New(db).Create(ctx, "beta", "Beta customer", "beta-contact")
-			must(err)
-			title, status, priority, urgent := "Beta private order", "open", int64(2), false
-			_, err = orders.Create(ctx, "beta", workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
-			must(err)
-			_, err = service.Create(ctx, "beta", "Beta confidential")
-			must(err)
-		}
+		users[name] = user
 	}
+	aliceUUID := users["alice"].UUID.String()
+	subject := func(name string) string { return "gva:" + users[name].UUID.String() }
+	catalog := modules.Catalog()
+	alpha, e := testfixture.Bootstrap(context.Background(), db, catalog, "alpha", []access.MemberInput{{Subject: subject("alice"), Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: subject("bob"), Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: subject("reader"), Enabled: true, ReadScope: "tenant", WriteScope: "none"}}, []string{subject("alice"), subject("bob"), subject("reader")})
+	must(e)
+	_, e = testfixture.Bootstrap(context.Background(), db, catalog, "beta", []access.MemberInput{{Subject: subject("alice"), Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{subject("alice")})
+	must(e)
+	must(testfixture.BindRole(context.Background(), db, catalog, "alpha", subject("alice"), alpha.AdminRole, true))
+	must(members.SetManager(context.Background(), db, "alpha", subject("alice"), true))
+	platform, e := testfixture.Bootstrap(context.Background(), db, catalog, "", nil, nil)
+	must(e)
+	must(testfixture.BindRole(context.Background(), db, catalog, "", subject("operator"), platform.AdminRole, true))
+	must(testfixture.BindRole(context.Background(), db, catalog, "", subject("alice"), platform.AdminRole, true))
+	for _, name := range []string{"alice", "bob"} {
+		ctx := identity.WithPrincipal(context.Background(), identity.GVA(users[name].UUID.String()))
+		tenant := "alpha"
+		if name == "alice" {
+			tenant = "beta"
+		}
+		_, e = customers.New(db).Create(ctx, tenant, map[string]string{"alice": "Beta customer", "bob": "Bob customer"}[name], map[string]string{"alice": "beta-contact", "bob": "peer-contact"}[name])
+		must(e)
+		_, e = attachments.New(db).Upload(ctx, tenant, map[string]string{"alice": "Beta attachment.txt", "bob": "Bob attachment.txt"}[name], []byte(name+" private bytes"))
+		must(e)
+		_, e = service.Create(ctx, tenant, map[string]string{"alice": "Beta confidential", "bob": "Bob private"}[name])
+		must(e)
+		title, status, priority, urgent := map[string]string{"alice": "Beta private order", "bob": "Bob private order"}[name], "open", int64(2), false
+		_, e = orders.Create(ctx, tenant, workorders.Input{Title: &title, Status: &status, Priority: &priority, Urgent: &urgent})
+		must(e)
+	}
+	// Explicit import source fixtures only; no legacy application schema/roles.
+	must(db.Exec("CREATE TABLE exa_file_upload_and_downloads(id BIGINT PRIMARY KEY,name TEXT,key TEXT,url TEXT,deleted_at TIMESTAMP)").Error)
+	must(db.Exec("CREATE TABLE exa_customers(id BIGINT PRIMARY KEY,customer_name TEXT,customer_phone_data TEXT,sys_user_id BIGINT,sys_user_authority_id BIGINT,created_at TIMESTAMP,updated_at TIMESTAMP,deleted_at TIMESTAMP)").Error)
 
 	// Exercise the real offline backfill with an explicit plan before HTTP starts.
 	must(db.Exec("INSERT INTO exa_file_upload_and_downloads(id,name,key,url) VALUES(1,'untrusted','legacy.txt','https://unreachable.invalid/never-fetch')").Error)
@@ -195,7 +197,9 @@ type fixtureAccount struct {
 	Password    string
 	Enable      int
 	AuthorityId uint
-	Email       string
+	NickName    string
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 func (fixtureAccount) TableName() string { return "sys_users" }

@@ -68,3 +68,16 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 
 父明确转达接替Reviewer e843e0da-9210-4b63-8e21-4ba62dea40c5 对固定7809df56a34afed5b7ad1ab6abf019cdfbd2afb5：**APPROVE；P2-4 closed，P1-1/P1-2/P2-3未回退，无剩余设计阻塞**。这是设计批准，不是源码或运行验收。
 父已明确授权执行全部10AC；继续当前worktree/分支，累计同一个Draft PR20，不另建叠加PR或workspace。五里程碑按当前契约实施，最终源码review由父安排。
+
+
+## 实施期测试退役/替代记录（尚非源码独立验收）
+
+| 无生产兼容要求后退役的路径 | 原有效安全目的与当前替代 |
+|---|---|
+| legacy-schema-* CLI、历史catalog/adopt实现/测试 | 不再有旧产品安装入口；CLI逐项断言unknown且不打开DB，历史SQL/contract hash保留。当前migrate/access/runtime独立catalog、CHECK/FK/唯一索引、checksum、只读startup漂移测试保留并运行。 |
+| ExistingMembershipUpgradePreservesScopesAndAddsVersion | 不承诺历史lineage升级；替代为历史表/数据存在时Install/Apply/Check均拒绝且原数据原样，不隐式接管。当前manifest安装、重复迁移、tamper拒绝仍测试。 |
+| 开户旧platform-admin/role0/Casbin/orphan numeric authority检测夹具 | 当前schema不存在这些授权表；替代当前access binding孤儿、member/Manager/OIDC绑定孤儿、独立身份碰撞/noimplicit-grant/审计原子性；旧未注册路由/CLI仍明确404/unknown。 |
+| minimal sys_users + membership即业务权的fixture | 当前新安装真实账号列/CHECK/唯一性 + 显式审核角色计划；独立重复live账号断言仍用故意损坏的一次性catalog，不能以DB约束代替身份守卫。 |
+| DROP audit表造成故障 | 当前detail FK不允许合法运行时DROP；真实写错误注入保持表/已有数据/约束，独立断言拒绝无成功审计、业务/绑定/version/revision完整回滚。 |
+
+集成细化：unchanged binding即使持有旧generation也保持原字节；显式reauthorize才表示重新审批并触发资格/完整role委派/self-raise。此为落实已批准的“未改项保持”和“旧binding不复活”，未引入兼容模式/外部role同步。

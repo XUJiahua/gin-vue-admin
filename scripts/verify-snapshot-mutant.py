@@ -29,11 +29,11 @@ with tempfile.TemporaryDirectory(prefix='starter-snapshot-mutant-') as directory
     path = root / 'server/internal/starter/access/guard.go'
     text = path.read_text()
     old = '''if err = g.db.WithContext(ctx).Raw(query, uid, Namespace(tenant), p.Subject, p.Subject, required).Scan(&rows).Error; err != nil {
-		return Decision{}, err
+		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}'''
     new = '''for _,key:=range required {
  var part []permissionRow
- if err=g.db.WithContext(ctx).Raw(query,uid,Namespace(tenant),p.Subject,p.Subject,[]string{key}).Scan(&part).Error;err!=nil{return Decision{},err}
+ if err=g.db.WithContext(ctx).Raw(query,uid,Namespace(tenant),p.Subject,p.Subject,[]string{key}).Scan(&part).Error;err!=nil{return nil,err}
  rows=append(rows,part...)
 }'''
     assert text.count(old) == 1

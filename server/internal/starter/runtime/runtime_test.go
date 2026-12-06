@@ -3,7 +3,6 @@ package runtime
 import (
 	"context"
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"go.uber.org/zap"
@@ -13,10 +12,7 @@ import (
 func TestOnlyStarterRoutesRegistered(t *testing.T) {
 	db := testutil.Open(t)
 	ctx := context.Background()
-	if _, err := legacyschema.Apply(ctx, db); err != nil {
-		t.Fatal(err)
-	}
-	if err := migrate.Apply(ctx, db); err != nil {
+	if err := migrate.Install(ctx, db); err != nil {
 		t.Fatal(err)
 	}
 	cfg := config.Server{Starter: config.Starter{Projects: true, HeaderOnly: true}, JWT: config.JWT{SigningKey: "fixture-key-of-at-least-32-bytes", Issuer: "fixture"}}

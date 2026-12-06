@@ -1,35 +1,24 @@
 package runtime
 
 import (
-	"context"
 	"errors"
 	"sync/atomic"
 	"testing"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"gorm.io/gorm"
 )
 
-func TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift(t *testing.T) {
-	for _, mode := range []string{"ready", "ready-admin", "no-ledger", "missing-table", "wrong-index"} {
+func TestCurrentSchemaStartupGateIsReadOnlyAndRejectsDrift(t *testing.T) {
+	for _, mode := range []string{"ready", "ready-role-surface", "no-ledger", "missing-table", "wrong-index"} {
 		t.Run(mode, func(t *testing.T) {
 			f := newAdminFixture(t, false)
-			mustAdmin(t, f.db.Exec("DROP TABLE sys_users").Error)
-			mustAdmin(t, f.db.Exec("DROP TABLE casbin_rule").Error)
-			mustAdmin(t, f.db.Exec("DROP TABLE jwt_blacklists").Error)
-			_, err := legacyschema.Apply(context.Background(), f.db)
-			mustAdmin(t, err)
-			suiteConfig.Starter.LegacySchemaCheck = true
-			if mode == "ready-admin" {
-				suiteConfig.Starter.LegacyAdmin = true
-			}
 			switch mode {
 			case "no-ledger":
-				mustAdmin(t, f.db.Exec("DROP TABLE starter_legacy_schema_migrations").Error)
+				mustAdmin(t, f.db.Exec("DROP TABLE starter_v2_schema_migrations").Error)
 			case "missing-table":
 				mustAdmin(t, f.db.Exec("DROP TABLE sys_users").Error)
 			case "wrong-index":
-				mustAdmin(t, f.db.Exec("DROP INDEX idx_sys_users_uuid").Error)
+				mustAdmin(t, f.db.Exec("DROP INDEX starter_projects_tenant_owner").Error)
 			}
 			var writes atomic.Int64
 			fail := func(tx *gorm.DB) { writes.Add(1); tx.AddError(errors.New("startup attempted mutation")) }
@@ -68,7 +57,7 @@ func TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift(t *testing.T) {
 				}()
 				Routers()
 			}()
-			if panicked != (mode != "ready" && mode != "ready-admin") {
+			if panicked != (mode != "ready" && mode != "ready-role-surface") {
 				t.Fatal("unexpected startup gate result", mode, panicked)
 			}
 			if writes.Load() != 0 {

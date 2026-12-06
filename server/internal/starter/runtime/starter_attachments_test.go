@@ -1,11 +1,13 @@
 package runtime
 
 import (
- "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -37,15 +39,16 @@ func attachmentSetup(t *testing.T) *attachmentFixture {
 	f := &attachmentFixture{adminFixture: base, subjects: []string{base.subject}, tokens: []string{base.token}}
 	for i := 2; i <= 5; i++ {
 		uid := uuid.New()
-		mustAdmin(t, f.db.Exec("INSERT INTO sys_users (id,uuid,enable,authority_id) VALUES (?,?,1,888)", i, uid.String()).Error)
+		mustAdmin(t, insertFixtureUser(f.db, uint(i), uid.String(), 1))
 		token, e := issueToken(f.db, uint(i), uid)
 		mustAdmin(t, e)
 		f.subjects = append(f.subjects, "gva:"+uid.String())
 		f.tokens = append(f.tokens, token)
 	}
-	for _, m := range []projects.Membership{{TenantID: "alpha", Subject: f.subjects[0], ReadScope: "own", WriteScope: "own"}, {TenantID: "beta", Subject: f.subjects[0], ReadScope: "own", WriteScope: "own"}, {TenantID: "alpha", Subject: f.subjects[1], ReadScope: "own", WriteScope: "own"}, {TenantID: "alpha", Subject: f.subjects[2], ReadScope: "tenant", WriteScope: "none"}} {
-		mustAdmin(t, projects.Grant(context.Background(), f.db, m))
-	}
+	_, e := testfixture.Bootstrap(context.Background(), f.db, modules.Catalog(), "alpha", []access.MemberInput{{Subject: f.subjects[0], Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: f.subjects[1], Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: f.subjects[2], Enabled: true, ReadScope: "tenant", WriteScope: "none"}, {Subject: f.subjects[4], Enabled: true, ReadScope: "none", WriteScope: "none"}}, f.subjects[:3])
+	mustAdmin(t, e)
+	_, e = testfixture.Bootstrap(context.Background(), f.db, modules.Catalog(), "beta", []access.MemberInput{{Subject: f.subjects[0], Enabled: true, ReadScope: "own", WriteScope: "own"}}, f.subjects[:1])
+	mustAdmin(t, e)
 	mustAdmin(t, platformFixtureGrant(context.Background(), f.db, f.subjects[3], true))
 	mustAdmin(t, members.SetManager(context.Background(), f.db, "alpha", f.subjects[4], true))
 	s := attachments.New(f.db)
@@ -262,6 +265,7 @@ func TestAttachmentPolicyMatrix(t *testing.T) {
 				mustAdmin(t, f.db.Exec("UPDATE sys_users SET enable=1,deleted_at=? WHERE id=1", time.Now()).Error)
 				f.call(t, 0, "GET", path, "", 401)
 				mustAdmin(t, f.db.Exec("UPDATE sys_users SET deleted_at=NULL WHERE id=1").Error)
+				allowDuplicateFixtureAccounts(t, f.db)
 				mustAdmin(t, f.db.Exec("INSERT INTO sys_users (id,uuid,enable,authority_id) VALUES (10,?,1,888)", strings.TrimPrefix(f.subjects[0], "gva:")).Error)
 				f.call(t, 0, "GET", path, "", 401)
 			case 25:

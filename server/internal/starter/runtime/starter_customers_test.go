@@ -1,10 +1,10 @@
 package runtime
 
 import (
- "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
@@ -174,7 +174,9 @@ func TestCustomerPolicyMatrix(t *testing.T) {
 					t.Fatal(caps.Body.String())
 				}
 			case 18:
-				mustAdmin(t, f.db.Exec("UPDATE sys_users SET authority_id=999 WHERE id=1").Error)
+				if f.db.Exec("UPDATE sys_users SET authority_id=999 WHERE id=1").Error == nil {
+					t.Fatal("obsolete active authority pointer accepted")
+				}
 				f.call(t, 0, "GET", path, "", 200)
 			case 19:
 				raw, _ := json.Marshal(map[string]string{"name": strings.Repeat("名", 200), "phone": strings.Repeat("号", 64)})

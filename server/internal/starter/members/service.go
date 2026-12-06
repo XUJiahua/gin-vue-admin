@@ -96,11 +96,20 @@ func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([
 	return rows, err
 }
 func (s *Service) change(ctx context.Context, tenant, subject string, v Values, version int64) (Record, error) {
+	if _, err := identity.FromContext(ctx); err != nil {
+		return Record{}, err
+	}
+	if !authz.ValidTenant(tenant) {
+		return Record{}, ErrInvalid
+	}
 	if !v.AckSharedPolicy {
 		return Record{}, ErrInvalid
 	}
 	var n authz.Space
 	if err := s.db.WithContext(ctx).Where("id=?", authz.Namespace(tenant)).Take(&n).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return Record{}, ErrForbidden
+		}
 		return Record{}, err
 	}
 	change := authz.Mutation{Kind: "member", ExpectedRevision: n.Revision, Member: &authz.MemberInput{Subject: subject, ReadScope: v.ReadScope, WriteScope: v.WriteScope, Enabled: v.Enabled, Version: version}}

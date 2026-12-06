@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
@@ -19,7 +20,7 @@ import (
 
 // RoleChecks is independent of generator templates and the fixed 28 data-boundary
 // checks. New permissions cannot be certified merely by valid receipt hashes.
-var RoleChecks = []string{"01_member_without_role_read", "02_member_without_role_create", "03_member_without_role_update", "04_member_without_role_delete", "05_mutation_without_read", "06_read_own_write_tenant", "07_read_tenant_write_own", "08_readonly_role", "09_binding_revocation", "10_role_disable", "11_service_direct_scope", "12_service_direct_missing_read"}
+var RoleChecks = []string{"01_member_without_role_read", "02_member_without_role_create", "03_member_without_role_update", "04_member_without_role_delete", "05_mutation_without_read", "06_read_own_write_tenant", "07_read_tenant_write_own", "08_readonly_role", "09_binding_revocation", "10_role_disable", "11_service_direct_scope", "12_service_direct_missing_read", "13_role_store_failure", "14_other_module_range"}
 
 func (f *fixture) catalog() access.Catalog {
 	c := access.CoreCatalog()
@@ -151,6 +152,18 @@ func RunRolePolicy(t *testing.T, spec modulecontract.Manifest, register Register
 				if err := directError(t, newService(f.db), "Delete", ctx, "alpha", f.bob, int64(1)); !errors.Is(err, access.ErrForbidden) {
 					t.Fatal("service delete leaked existing record without read dependency")
 				}
+			case 13:
+				must(t, f.db.Callback().Row().Before("gorm:row").Register("role-store-failure", func(tx *gorm.DB) {
+					if strings.Contains(tx.Statement.SQL.String(), "starter_access_role_permissions") {
+						tx.AddError(fmt.Errorf("authorization storage unavailable"))
+					}
+				}))
+				f.call(0, "GET", f.path("alpha", f.alice), "", 503)
+				must(t, f.db.Callback().Row().Remove("role-store-failure"))
+			case 14:
+				f.role(map[string]string{prefix + "read": "own", "customers.read": "tenant"})
+				f.call(0, "GET", f.path("alpha", f.bob), "", 404)
+
 			}
 		})
 	}

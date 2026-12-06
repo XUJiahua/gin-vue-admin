@@ -80,6 +80,9 @@ func (s *Service) writeMember(ctx context.Context, tx *gorm.DB, n Space, in Memb
 	if err != nil && !create {
 		return old, old, err
 	}
+	if create && in.Version > 0 {
+		return old, old, ErrNotFound
+	}
 	if create && in.Version != 0 || !create && old.Version != in.Version {
 		return old, old, ErrConflict
 	}
@@ -122,6 +125,9 @@ func (s *Service) writeMember(ctx context.Context, tx *gorm.DB, n Space, in Memb
 		}
 		covered := false
 		for _, p := range ps {
+			if !next.Enabled && (Rank(old.ReadScope) > Rank(p.MembershipRead) || Rank(old.WriteScope) > Rank(p.MembershipWrite)) {
+				continue
+			}
 			if Rank(next.ReadScope) > Rank(p.MembershipRead) || Rank(next.WriteScope) > Rank(p.MembershipWrite) {
 				continue
 			}

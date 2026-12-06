@@ -14,7 +14,7 @@ import (
 func TestExplicitScopeCursorAndRequestContext(t *testing.T) {
 	db := testutil.Open(t)
 	ctx := context.Background()
-	if e := migrate.Apply(ctx, db); e != nil {
+	if e := migrate.Install(ctx, db); e != nil {
 		t.Fatal(e)
 	}
 	ids := requestmeta.IDs{RequestID: uuid.NewString(), TraceID: "12345678901234567890123456789012", SpanID: "1234567890123456"}

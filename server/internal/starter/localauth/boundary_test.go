@@ -5,11 +5,13 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 
 	"github.com/gin-gonic/gin"
@@ -27,22 +29,16 @@ func TestStarterAuthenticatedHTTPBoundary(t *testing.T) {
 	db := testutil.Open(t)
 	const fixtureKey = "integration-test-only-key-with-32-bytes"
 	local := localauth.New(db, fixtureKey, "starter-tests")
-	if err := db.Exec("CREATE TABLE jwt_blacklists (jwt TEXT)").Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := migrate.Apply(context.Background(), db); err != nil {
-		t.Fatal(err)
-	}
-	if err := db.Exec("CREATE TABLE sys_users (id BIGINT PRIMARY KEY, uuid VARCHAR(36), enable INTEGER, deleted_at TIMESTAMP)").Error; err != nil {
+	if err := migrate.Install(context.Background(), db); err != nil {
 		t.Fatal(err)
 	}
 	userID := uuid.New()
-	if err := db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (1,?,1)", userID.String()).Error; err != nil {
+	if err := db.Exec("INSERT INTO sys_users (id,uuid,enable,username,password,nick_name,created_at,updated_at) VALUES (1,?,1,'fixture-' || CAST(1 AS TEXT),'fixture-password','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", userID.String()).Error; err != nil {
 		t.Fatal(err)
 	}
 	principal := identity.GVA(userID.String())
 	for _, tenant := range []string{"alpha", "beta"} {
-		if err := projects.Grant(context.Background(), db, projects.Membership{TenantID: tenant, Subject: principal.Subject, ReadScope: "own", WriteScope: "own"}); err != nil {
+		if _, err := testfixture.Bootstrap(context.Background(), db, access.CoreCatalog(), tenant, []access.MemberInput{{Subject: principal.Subject, Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{principal.Subject}); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -103,6 +103,18 @@ func (s *Service) role(tx *gorm.DB, n, id string) (Role, error) {
 	for _, g := range grants {
 		r.Permissions[g.PermissionKey] = g.DataRange
 	}
+	if r.Administrative {
+		var p Profile
+		e := tx.Where("role_id=? AND namespace=?", r.ID, n).Take(&p).Error
+		if e == nil {
+			if e = p.decode(); e != nil {
+				return r, e
+			}
+			r.Profile = &p
+		} else if !errors.Is(e, gorm.ErrRecordNotFound) {
+			return r, e
+		}
+	}
 	return r, nil
 }
 func (s *Service) profiles(tx *gorm.DB, n Space, subject string) ([]Profile, error) {
@@ -215,6 +227,13 @@ func (s *Service) writeRole(tx *gorm.DB, n Space, in RoleInput, actor string, op
 		return nil, old, nil, ErrForbidden
 	}
 	r := Role{ID: in.ID, Namespace: n.ID, Name: strings.TrimSpace(in.Name), CanonicalName: strings.ToLower(strings.TrimSpace(in.Name)), Description: in.Description, Administrative: in.Administrative, Enabled: in.Enabled, Deleted: in.Deleted, Version: in.Version + 1, Permissions: in.Permissions}
+	var duplicate int64
+	if err = tx.Model(&Role{}).Where("namespace=? AND canonical_name=? AND deleted=FALSE AND id<>?", n.ID, r.CanonicalName, r.ID).Count(&duplicate).Error; err != nil {
+		return old, r, nil, err
+	}
+	if duplicate != 0 && !r.Deleted {
+		return old, r, nil, ErrConflict
+	}
 	if err = s.validateRole(n, r); err != nil {
 		return nil, r, nil, err
 	}
@@ -249,7 +268,7 @@ func (s *Service) writeRole(tx *gorm.DB, n Space, in RoleInput, actor string, op
 		}
 	}
 	if create {
-		err = tx.Omit("Permissions").Create(&r).Error
+		err = tx.Omit("Permissions", "Profile").Create(&r).Error
 	} else {
 		result := tx.Model(&Role{}).Where("id=? AND namespace=? AND version=?", r.ID, n.ID, in.Version).Updates(map[string]any{"name": r.Name, "canonical_name": r.CanonicalName, "description": r.Description, "enabled": r.Enabled, "deleted": r.Deleted, "administrative": r.Administrative, "version": r.Version})
 		err = result.Error
@@ -289,11 +308,16 @@ func (s *Service) writeBindings(tx *gorm.DB, n Space, in BindingInput, actor str
 		return old, nil, ErrConflict
 	}
 	wanted := map[string]bool{}
+	refresh := map[string]bool{}
 	for _, b := range in.Items {
 		if _, ok := wanted[b.RoleID]; ok {
 			return old, nil, ErrInvalid
 		}
 		wanted[b.RoleID] = b.Enabled
+		if b.Reauthorize && !b.Enabled {
+			return old, nil, ErrInvalid
+		}
+		refresh[b.RoleID] = b.Reauthorize
 	}
 	existing := map[string]Binding{}
 	for _, b := range old {
@@ -316,7 +340,7 @@ func (s *Service) writeBindings(tx *gorm.DB, n Space, in BindingInput, actor str
 	for _, id := range sortedBoolKeys(wanted) {
 		enabled := wanted[id]
 		b, exists := existing[id]
-		if exists && b.Enabled == enabled && (!enabled || b.MembershipGeneration == gen) {
+		if exists && b.Enabled == enabled && (!refresh[id] || b.MembershipGeneration == gen) {
 			continue
 		}
 		if !exists && !enabled {
@@ -384,7 +408,29 @@ func sortedBoolKeys(m map[string]bool) []string {
 	return sortedKeys(v)
 }
 func (s *Service) record(tx *gorm.DB, n Space, actor, kind string, before, after any, impact string) error {
-	event := audit.Event{ID: uuid.NewString(), TenantID: n.TenantID, Actor: actor, Action: "access." + kind, ResourceID: n.ID, CreatedAt: time.Now().UTC()}
+	action, resource := "access."+kind, n.ID
+	if m, ok := after.(Membership); ok {
+		resource = m.Subject
+		action = "membership.update"
+		if m.Version == 1 {
+			action = "membership.create"
+		} else if !m.Enabled {
+			action = "membership.revoke"
+		}
+	}
+	if r, ok := after.(Role); ok {
+		resource = r.ID
+		action = "access.role.update"
+		if r.Version == 1 {
+			action = "access.role.create"
+		} else if r.Deleted {
+			action = "access.role.delete"
+		}
+	}
+	if bindings, ok := after.([]Binding); ok && len(bindings) > 0 {
+		resource = bindings[0].Subject
+	}
+	event := audit.Event{ID: uuid.NewString(), TenantID: n.TenantID, Actor: actor, Action: action, ResourceID: resource, CreatedAt: time.Now().UTC()}
 	if err := tx.Create(&event).Error; err != nil {
 		return err
 	}
@@ -507,6 +553,15 @@ func (s *Service) ReadBindings(ctx context.Context, tenant, subject string) (Bin
 	}
 	out.Bindings, err = s.bindingRows(s.db.WithContext(ctx), n.ID, subject)
 	out.SetHash = bindingHash(out.Bindings)
+	if tenant != "" {
+		m, e := s.member(s.db.WithContext(ctx), tenant, subject)
+		if e != nil && !errors.Is(e, gorm.ErrRecordNotFound) {
+			return out, e
+		}
+		if e == nil {
+			out.Membership = &m
+		}
+	}
 	return out, err
 }
 

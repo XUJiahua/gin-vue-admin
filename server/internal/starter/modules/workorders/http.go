@@ -3,6 +3,7 @@ package workorders
 
 import (
 	"errors"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
 	"io"
 	"net/http"
@@ -104,6 +105,9 @@ func send(c *gin.Context, data interface{}, err error) {
 	status := http.StatusInternalServerError
 	message := "internal server error"
 	switch {
+	case errors.Is(err, authz.ErrUnavailable):
+		status = http.StatusServiceUnavailable
+		message = "authorization unavailable"
 	case errors.Is(err, identity.ErrUnauthenticated):
 		status = http.StatusUnauthorized
 		message = err.Error()

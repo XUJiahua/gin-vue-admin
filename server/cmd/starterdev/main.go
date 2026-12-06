@@ -15,6 +15,10 @@ import (
 	"os"
 )
 
+func openDatabase(dsn string) (*gorm.DB, error) {
+	return gorm.Open(starterdb.SQLite(dsn), &gorm.Config{Logger: logger.Discard})
+}
+
 func run() error {
 	dsn := os.Getenv("STARTER_DATABASE_DSN")
 	if dsn == "" {
@@ -24,7 +28,7 @@ func run() error {
 	if len(key) < 32 {
 		return fmt.Errorf("STARTER_JWT_KEY requires at least 32 bytes")
 	}
-	db, err := gorm.Open(starterdb.SQLite(dsn), &gorm.Config{Logger: logger.Discard})
+	db, err := openDatabase(dsn)
 	if err != nil {
 		return fmt.Errorf("database unavailable")
 	}

@@ -30,6 +30,13 @@ func Account(ctx context.Context, db *gorm.DB, subject string) error {
 // fixture administrator protects last-admin invariants without making tested users admins.
 func Bootstrap(ctx context.Context, db *gorm.DB, catalog access.Catalog, tenant string, members []access.MemberInput, dataSubjects []string) (Access, error) {
 	f := Access{AdminSubject: "gva:" + uuid.NewString(), AdminRole: uuid.NewString(), DataRole: uuid.NewString()}
+	// Some fixtures intentionally select stable numeric IDs. Keep PostgreSQL's
+	// real account sequence above those rows before adding separate fixture actors.
+	if db.Dialector.Name() == "postgres" {
+		if err := db.Exec("SELECT setval(pg_get_serial_sequence('sys_users','id'), GREATEST(COALESCE((SELECT MAX(id) FROM sys_users),0),1), EXISTS(SELECT 1 FROM sys_users))").Error; err != nil {
+			return f, err
+		}
+	}
 	if err := Account(ctx, db, f.AdminSubject); err != nil {
 		return f, err
 	}
@@ -93,7 +100,7 @@ func BindRole(ctx context.Context, db *gorm.DB, catalog access.Catalog, tenant, 
 			on = enabled
 			found = true
 		}
-		items = append(items, access.BindingItem{RoleID: b.RoleID, Enabled: on})
+		items = append(items, access.BindingItem{RoleID: b.RoleID, Enabled: on, Reauthorize: b.RoleID == role && enabled})
 	}
 	if !found {
 		items = append(items, access.BindingItem{RoleID: role, Enabled: enabled})
@@ -114,4 +121,19 @@ func FailAuditWrites(db *gorm.DB) error {
 			tx.AddError(fmt.Errorf("fixture audit storage unavailable"))
 		}
 	})
+}
+
+// AllowDuplicateAccounts deliberately corrupts only an isolated fixture catalog.
+// Current schema prevents these duplicates; authentication and import must ALSO
+// reject ambiguity independently, even if storage constraints have been damaged.
+func AllowDuplicateAccounts(db *gorm.DB) error {
+	for _, sql := range []string{"CREATE TABLE fixture_accounts_without_constraints AS SELECT * FROM sys_users", "DROP TABLE sys_users", "ALTER TABLE fixture_accounts_without_constraints RENAME TO sys_users"} {
+		if err := db.Exec(sql).Error; err != nil {
+			return err
+		}
+	}
+	if db.Dialector.Name() == "postgres" {
+		return db.Exec("ALTER TABLE sys_users ALTER COLUMN uuid TYPE TEXT").Error
+	}
+	return nil
 }

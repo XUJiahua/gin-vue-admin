@@ -5,15 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -29,7 +30,7 @@ func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	f := &fixture{db: testutil.Open(t), root: t.TempDir(), path: filepath.Join(t.TempDir(), "plan.json"), plan: Plan{Format: Format, SourceID: "legacy-local-v1"}}
 	ctx := context.Background()
-	for _, err := range []error{migrate.Apply(ctx, f.db), f.db.Exec("CREATE TABLE sys_users (id BIGINT PRIMARY KEY,uuid VARCHAR(36),enable INTEGER,deleted_at TIMESTAMP)").Error, f.db.Exec("CREATE TABLE exa_file_upload_and_downloads (id BIGINT PRIMARY KEY,name TEXT,key TEXT,url TEXT,deleted_at TIMESTAMP)").Error} {
+	for _, err := range []error{migrate.Install(ctx, f.db), f.db.Exec("CREATE TABLE exa_file_upload_and_downloads (id BIGINT PRIMARY KEY,name TEXT,key TEXT,url TEXT,deleted_at TIMESTAMP)").Error} {
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -40,10 +41,7 @@ func newFixture(t *testing.T) *fixture {
 		subject := "gva:" + u
 		key := fmt.Sprintf("file%d.txt", id)
 		data := []byte("legacy-content-" + key)
-		if err := f.db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (?,?,1)", id, u).Error; err != nil {
-			t.Fatal(err)
-		}
-		if err := projects.Grant(ctx, f.db, projects.Membership{TenantID: tenant, Subject: subject, ReadScope: "own", WriteScope: "own"}); err != nil {
+		if err := f.db.Exec("INSERT INTO sys_users (id,uuid,enable,username,password,nick_name,created_at,updated_at) VALUES (?,?,1,'fixture-' || CAST(? AS TEXT),'fixture-password','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", id, u, fmt.Sprint(id)).Error; err != nil {
 			t.Fatal(err)
 		}
 		if err := f.db.Create(&sourceRow{ID: id, Name: "untrusted legacy name", Key: key, URL: "https://unreachable.invalid/never-fetch"}).Error; err != nil {
@@ -53,6 +51,11 @@ func newFixture(t *testing.T) *fixture {
 			t.Fatal(err)
 		}
 		f.plan.Entries = append(f.plan.Entries, Entry{LegacyID: id, Key: key, TenantID: tenant, OwnerID: subject, Name: fmt.Sprintf("Reviewed %d.txt", id), SizeBytes: int64(len(data)), SHA256: attachments.Digest(data)})
+	}
+	for _, v := range f.plan.Entries {
+		if _, err := testfixture.Bootstrap(ctx, f.db, access.CoreCatalog(), v.TenantID, []access.MemberInput{{Subject: v.OwnerID, Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{v.OwnerID}); err != nil {
+			t.Fatal(err)
+		}
 	}
 	f.save(t)
 	return f
@@ -234,7 +237,10 @@ func TestImportRejectsUntrustedSourcesAndOwners(t *testing.T) {
 			case "disabled-owner":
 				exec("UPDATE sys_users SET enable=2 WHERE id=1")
 			case "ambiguous-owner":
-				exec("INSERT INTO sys_users(id,uuid,enable) SELECT 3,uuid,enable FROM sys_users WHERE id=1")
+				if err := testfixture.AllowDuplicateAccounts(f.db); err != nil {
+					t.Fatal(err)
+				}
+				exec("INSERT INTO sys_users SELECT 3,uuid,username,password,nick_name,enable,authority_id,header_img,created_at,updated_at,deleted_at FROM sys_users WHERE id=1")
 			case "no-membership":
 				exec("DELETE FROM starter_memberships WHERE tenant_id='alpha'")
 			case "revoked-read":

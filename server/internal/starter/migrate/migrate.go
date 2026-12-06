@@ -33,17 +33,18 @@ func supported(db *gorm.DB) error {
 		return fmt.Errorf("unsupported starter dialect: %s", d)
 	}
 	if db.Dialector.Name() == "sqlite" {
-		// SQLite foreign-key enforcement is connection-local and disabled by
-		// default. The development/operator database uses one connection, so every
-		// subsequent transaction uses the connection on which it was enabled.
 		pool, err := db.DB()
 		if err != nil {
 			return err
 		}
 		pool.SetMaxOpenConns(1)
 		pool.SetMaxIdleConns(1)
-		if err := db.Exec("PRAGMA foreign_keys=ON").Error; err != nil {
+		var enabled int
+		if err = db.Raw("PRAGMA foreign_keys").Scan(&enabled).Error; err != nil {
 			return err
+		}
+		if enabled != 1 {
+			return fmt.Errorf("SQLite requires connection-level foreign_keys; use dbopen.SQLite")
 		}
 	}
 	return nil
@@ -72,7 +73,10 @@ func Check(ctx context.Context, db *gorm.DB) error {
 	if err := supported(db); err != nil {
 		return err
 	}
-	return walk(db.WithContext(ctx), false)
+	if err := walk(db.WithContext(ctx), false); err != nil {
+		return err
+	}
+	return checkCatalog(db.WithContext(ctx))
 }
 
 func walk(db *gorm.DB, apply bool) error {

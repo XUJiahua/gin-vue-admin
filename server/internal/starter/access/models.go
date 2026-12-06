@@ -27,6 +27,7 @@ type Role struct {
 	Deleted        bool              `json:"deleted"`
 	Version        int64             `json:"version"`
 	Permissions    map[string]string `json:"permissions" gorm:"-"`
+	Profile        *Profile          `json:"profile,omitempty" gorm:"-"`
 }
 
 func (Role) TableName() string { return "starter_access_roles" }
@@ -112,8 +113,9 @@ type RoleInput struct {
 	Administrative bool              `json:"administrative"`
 }
 type BindingItem struct {
-	RoleID  string `json:"roleId"`
-	Enabled bool   `json:"enabled"`
+	RoleID      string `json:"roleId"`
+	Enabled     bool   `json:"enabled"`
+	Reauthorize bool   `json:"reauthorize,omitempty"`
 }
 type BindingInput struct {
 	Subject string        `json:"subject"`
@@ -150,10 +152,11 @@ type RoleList struct {
 	CatalogHash string       `json:"catalogHash"`
 }
 type BindingList struct {
-	Namespace Space     `json:"namespace"`
-	Subject   string    `json:"subject"`
-	Bindings  []Binding `json:"bindings"`
-	SetHash   string    `json:"setHash"`
+	Namespace  Space       `json:"namespace"`
+	Subject    string      `json:"subject"`
+	Bindings   []Binding   `json:"bindings"`
+	SetHash    string      `json:"setHash"`
+	Membership *Membership `json:"membership,omitempty"`
 }
 
 func stringJSON(v any) string { b, _ := json.Marshal(v); return string(b) }

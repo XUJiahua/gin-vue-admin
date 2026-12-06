@@ -13,12 +13,13 @@ import (
 )
 
 var (
-	ErrForbidden  = errors.New("permission denied")
-	ErrInvalid    = errors.New("invalid authorization request")
-	ErrNotFound   = errors.New("authorization resource not found")
-	ErrConflict   = errors.New("authorization changed; refresh and retry")
-	tenantPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$`)
-	modulePattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
+	ErrForbidden   = errors.New("permission denied")
+	ErrUnavailable = errors.New("authorization storage unavailable")
+	ErrInvalid     = errors.New("invalid authorization request")
+	ErrNotFound    = errors.New("authorization resource not found")
+	ErrConflict    = errors.New("authorization changed; refresh and retry")
+	tenantPattern  = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$`)
+	modulePattern  = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 )
 
 type Permission struct {

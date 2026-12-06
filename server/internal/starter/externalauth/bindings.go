@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"strings"
 	"time"
 
@@ -64,7 +65,7 @@ func activeAccount(ctx context.Context, db *gorm.DB, userUUID string) error {
 	return nil
 }
 func bindingAudit(db *gorm.DB, b Binding, action string) error {
-	return db.Exec("INSERT INTO starter_audit_events (id,tenant_id,actor,action,resource_id,created_at) VALUES (?,?,?,?,?,?)", uuid.NewString(), "", "operator:starterctl", action, b.ID, time.Now().UTC()).Error
+	return db.Create(&starteraudit.Event{ID: uuid.NewString(), Actor: "operator:starterctl", Action: action, ResourceID: b.ID, CreatedAt: time.Now().UTC()}).Error
 }
 func bindingArgs(issuer, subject string) bool {
 	return SafeURL(issuer, false) && len(issuer) <= 2048 && subject != "" && strings.TrimSpace(subject) == subject && len(subject) <= 255

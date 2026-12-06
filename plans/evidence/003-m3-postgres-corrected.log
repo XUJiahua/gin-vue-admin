@@ -1,0 +1,8 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access	2.300s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accesshttp	4.573s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision	10.647s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport	7.687s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport	5.493s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	6.309s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members	1.274s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	4.836s

@@ -187,3 +187,15 @@
 - 当前针对性PG race（acceptance/policytest/projects/dbopen）全部通过；客户phone/附件metadata服务直调与签名HTTP、双向role/membership own-tenant、无read、stale/audit回滚检查保留。见003-m2-postgres.log与003-m2-leaks-sqlite.log。
 - 实际server Go工具链go1.26.10；verifier旧report在repo根收集go version误标系统go1.25.7，未改写原始证据，已修正后续采集目录。证据索引003-m2-evidence.json明确SHA/限制。最終完整PG/CI仍必跑，不能套用目标包结果。
 继续里程碑3：HTTP管理入口、委派/多来源binding/全holder影响、last-admin与Manager并发交接/版本/hash/完整审计，继而UI/OIDC及全部最终验收。
+
+### 003里程碑3：管理HTTP/委派/全holder影响/并发保护
+
+新增accesshttp专用管理组，密码身份仅header凭据、OIDC外部Cookie优先且无效不回退，credential policy在注册时捕获。动态业务role CRUD、逐key矩阵、固定行政profile只读；binding全集合hash防丢更新，仅changed实体完整委派，一批由单一profile覆盖；现有混合来源原样保持。全holder影响包含dormant，不因离职锁死共享role。second-admin审批、自我新增/间接编辑提权拒绝；member首次create/re-enable资格分时检查，Manager独立；所有offline/HTTP写走Namespace锁、version/preview hash和同事务审计。
+- 集成核对发现：启用但旧generation的unchanged binding曾可能被视为重审批。现BindingItem有显式reauthorize，未改项即使dormant也逐字保持；只有明确重审批才迁到当前generation并执行完整委派/self-raise检查。核心+HTTP重新启用、混合来源（含dormant客户binding）、新绑定/批次、stale set hash等通过。
+- SQLite+PG定向race通过access/accesshttp、开户、附件/客户离线导入、externalauth、members、starterctl。真实PG两连接+barrier并发HTTP撤最后管理员：一成功一409，fresh revision再撤最后一个仍409；并非只测试stale冲突。CLI真实run入口测试check零写、精确hash、stale/bootstrap重放拒绝、grant不赋role、Manager flag不足以替代合格管理员、last-admin与审计回滚。
+- 原安全runtime全包race在当前fixture改造后78s通过（原签名888/unknown-auth/owner/OIDC单元语义保留），不是只跑新入口；归档003-m3-all-go-transition.log也保留其他旧fixture红灯。旧fixture定因是Apply未安装当前schema；已改Install+显式role，未放宽安全期望。
+- PG修正有独立失败证据：fixture CAST(? AS TEXT)绑定int无法编码、UUID长别名被VARCHAR36挡住。改测试参数为字符串，畸形/重复账号独立守卫用明确损坏的一次性catalog（不改变当前schema）；重跑对应包race成功。审计故障从DROP表改存储Create错误；externalauth原raw INSERT消费者改共用窄audit.Event，使同一事务故障真实触达并断言绑定撤销回滚。
+- 真入口SQLiteFK：starterdev的openDatabase、e2e的openFixtureDatabase均用driver DSN dbopen.SQLite；当前Install后强制连接回收3轮，每轮PRAGMA=1、事务插入真实access FK孤儿拒绝、migrate.Check仍成功。两真实入口测试race通过（e2e带starter_e2e tag），PG MaxOpenConns10未改。
+- catalog.Check增加独立只读关键表列/复合索引/唯一条件校验；runtime新库ready/缺ledger/缺表/错误索引独立断言。历史SQL未改；不称hash自洽为完整schema证明。
+- 用户无兼容口径落地：删除legacy-schema-check/apply/adopt CLI及旧接管/升级实现；SQL/contract原字节及固定hash测试留档不供产品调用。新增退役命令在打开DB前拒绝/不创建文件测试；原历史membership升级测试替换为原数据不变且不静默接管，当前Install/replay/checksum/约束/漂移与当前唯一manifest仍实际测试。审查细表见003-REVIEW。
+命令：source /tmp/cleanup-env.sh，server下定向go test -race -count=1；PG使用本任务25432 DSN。日志003-m3-*.log同时保留初始失败和修正成功；仍待最终全包PG、浏览器、生成14断言/mutants、README/当前delivery/evolution与最终CI。当前只是里程碑3实现证据，不宣称全部10AC完成。前端授权页在继续实施，PR20仍Draft。

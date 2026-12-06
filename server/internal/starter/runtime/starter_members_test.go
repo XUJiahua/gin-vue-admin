@@ -1,13 +1,14 @@
 package runtime
 
 import (
- "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -23,8 +24,9 @@ import (
 
 type memberFixture struct {
 	*adminFixture
-	engine           *gin.Engine
-	subjects, tokens []string
+	engine              *gin.Engine
+	subjects, tokens    []string
+	alphaSeed, betaSeed testfixture.Access
 }
 
 func memberSetup(t *testing.T) *memberFixture {
@@ -36,16 +38,21 @@ func memberSetup(t *testing.T) *memberFixture {
 	f := &memberFixture{adminFixture: base, subjects: []string{base.subject}, tokens: []string{base.token}}
 	for i := 2; i <= 5; i++ {
 		uid := uuid.New()
-		mustAdmin(t, f.db.Exec("INSERT INTO sys_users (id,uuid,enable,authority_id) VALUES (?,?,1,888)", i, uid.String()).Error)
+		mustAdmin(t, insertFixtureUser(f.db, uint(i), uid.String(), 1))
 		token, err := issueToken(f.db, uint(i), uid)
 		mustAdmin(t, err)
 		f.subjects = append(f.subjects, "gva:"+uid.String())
 		f.tokens = append(f.tokens, token)
 	}
+	var err error
+	f.alphaSeed, err = testfixture.Bootstrap(context.Background(), f.db, modules.Catalog(), "alpha", []access.MemberInput{{Subject: f.subjects[0], Enabled: true, ReadScope: "none", WriteScope: "none"}, {Subject: f.subjects[1], Enabled: true, ReadScope: "tenant", WriteScope: "tenant"}}, []string{f.subjects[1]})
+	mustAdmin(t, err)
+	f.betaSeed, err = testfixture.Bootstrap(context.Background(), f.db, modules.Catalog(), "beta", []access.MemberInput{{Subject: f.subjects[1], Enabled: true, ReadScope: "none", WriteScope: "none"}, {Subject: f.subjects[2], Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{f.subjects[2]})
+	mustAdmin(t, err)
+	mustAdmin(t, testfixture.BindRole(context.Background(), f.db, modules.Catalog(), "alpha", f.subjects[0], f.alphaSeed.AdminRole, true))
+	mustAdmin(t, testfixture.BindRole(context.Background(), f.db, modules.Catalog(), "beta", f.subjects[1], f.betaSeed.AdminRole, true))
 	mustAdmin(t, members.SetManager(context.Background(), f.db, "alpha", f.subjects[0], true))
 	mustAdmin(t, members.SetManager(context.Background(), f.db, "beta", f.subjects[1], true))
-	mustAdmin(t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "alpha", Subject: f.subjects[1], ReadScope: "tenant", WriteScope: "tenant"}))
-	mustAdmin(t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "beta", Subject: f.subjects[2], ReadScope: "own", WriteScope: "own"}))
 	f.engine = Routers()
 	return f
 }
@@ -85,12 +92,13 @@ func (f *memberFixture) call(t *testing.T, user int, method, path, body string, 
 	return envelope.Data
 }
 
-const ownMemberValues = `"readScope":"own","writeScope":"own","ackSharedPolicy":true`
+const ownMemberValues = `"enabled":true,"readScope":"own","writeScope":"own","ackSharedPolicy":true`
 
 func (f *memberFixture) create(t *testing.T) members.Record {
 	t.Helper()
 	var row members.Record
 	mustAdmin(t, json.Unmarshal(f.call(t, 0, "POST", memberPath("alpha", ""), `{"subject":"`+f.subjects[2]+`",`+ownMemberValues+`}`, 200), &row))
+	mustAdmin(t, testfixture.BindRole(context.Background(), f.db, modules.Catalog(), "alpha", f.subjects[2], f.alphaSeed.DataRole, true))
 	return row
 }
 func (f *memberFixture) read(t *testing.T) members.Record {
@@ -107,7 +115,7 @@ func TestMembersPolicyMatrix(t *testing.T) {
 			path := memberPath("alpha", f.subjects[2])
 			create := `{"subject":"` + f.subjects[2] + `",` + ownMemberValues + `}`
 			patch := func(version int64) string {
-				return fmt.Sprintf(`{"version":%d,"readScope":"tenant","writeScope":"none","ackSharedPolicy":true}`, version)
+				return fmt.Sprintf(`{"version":%d,"readScope":"tenant","writeScope":"none","enabled":true,"ackSharedPolicy":true}`, version)
 			}
 			revoke := func(version int64) string { return fmt.Sprintf(`{"version":%d,"ackSharedPolicy":true}`, version) }
 			switch i + 1 {
@@ -168,6 +176,7 @@ func TestMembersPolicyMatrix(t *testing.T) {
 				mustAdmin(t, f.db.Exec("UPDATE sys_users SET enable=1,deleted_at=? WHERE id=3", time.Now()).Error)
 				f.call(t, 0, "POST", memberPath("alpha", ""), create, 400)
 				mustAdmin(t, f.db.Exec("UPDATE sys_users SET deleted_at=NULL WHERE id=3").Error)
+				allowDuplicateFixtureAccounts(t, f.db)
 				mustAdmin(t, f.db.Exec("INSERT INTO sys_users (id,uuid,enable,authority_id) VALUES (10,?,1,888)", strings.TrimPrefix(f.subjects[2], "gva:")).Error)
 				f.call(t, 0, "POST", memberPath("alpha", ""), create, 400)
 			case 10:
@@ -245,6 +254,7 @@ func TestMembersPolicyMatrix(t *testing.T) {
 				mustAdmin(t, f.db.Exec("UPDATE sys_users SET deleted_at=? WHERE id=1", time.Now()).Error)
 				f.call(t, 0, "GET", memberPath("alpha", ""), "", 401)
 			case 22:
+				allowDuplicateFixtureAccounts(t, f.db)
 				mustAdmin(t, f.db.Exec("INSERT INTO sys_users (id,uuid,enable,authority_id) VALUES (10,?,1,888)", strings.TrimPrefix(f.subjects[0], "gva:")).Error)
 				f.call(t, 0, "GET", memberPath("alpha", ""), "", 401)
 				f.call(t, 0, "GET", "/starter/capabilities", "", 401)

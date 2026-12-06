@@ -1,0 +1,247 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance	28.967s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access	3.120s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accesshttp	8.359s
+--- FAIL: TestFreshAccountHasNoImplicitGrantsAndAtomicAudit (0.57s)
+    provision_test.go:87: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestCheckWorksReadOnlyWithoutASecret (0.53s)
+    provision_test.go:122: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestReplayNeverResetsCredentialsProfileOrGrants (0.53s)
+    provision_test.go:138: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestExternalOnlyHasNoLocalCredentialAndCannotBeChangedByReplay (0.55s)
+    provision_test.go:174: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestExactReviewedPlanAndStableMapping (0.57s)
+    provision_test.go:198: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused (9.47s)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/same-identity (0.51s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/username (0.59s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/uppercase-name (0.61s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/uuid (0.55s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/uppercase-uuid (0.52s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/compact-uuid (0.56s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/braced-uuid (0.55s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/urn-uuid (0.52s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/deleted (0.58s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/disabled (0.54s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/membership (0.59s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/manager (0.55s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/platform (0.60s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/binding (0.55s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/role-zero (0.55s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/policy-zero (0.55s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/orphan-local-id (0.56s)
+        provision_test.go:226: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestAuditAndLedgerFailuresRollBackAccount (1.26s)
+    --- FAIL: TestAuditAndLedgerFailuresRollBackAccount/starter_audit_events (0.64s)
+        provision_test.go:287: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestAuditAndLedgerFailuresRollBackAccount/starter_account_provisions (0.63s)
+        provision_test.go:287: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestUnreadySchemaAndCancelledWorkDoNotCreateAccounts (0.51s)
+    provision_test.go:382: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision	14.033s
+--- FAIL: TestCheckIsReadOnly (0.01s)
+    import_test.go:88: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestApplyReplayRenameAndDeletion (0.01s)
+    import_test.go:117: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestReviewedMappingCannotBeReassigned (0.06s)
+    --- FAIL: TestReviewedMappingCannotBeReassigned/hash (0.01s)
+        import_test.go:168: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestReviewedMappingCannotBeReassigned/owner (0.02s)
+        import_test.go:168: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestReviewedMappingCannotBeReassigned/tenant (0.01s)
+        import_test.go:168: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestReviewedMappingCannotBeReassigned/source (0.01s)
+        import_test.go:168: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestReviewedMappingCannotBeReassigned/name (0.01s)
+        import_test.go:168: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestReviewedMappingCannotBeReassigned/target-content (0.01s)
+        import_test.go:168: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestImportRejectsUntrustedSourcesAndOwners (0.13s)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/hash (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/size (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/symlink (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/directory (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/missing-file (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/changed-key (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/deleted-source (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/disabled-owner (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/ambiguous-owner (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/no-membership (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/revoked-read (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/outside-root (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/unknown-json (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/duplicate-json (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/symlink-plan (0.01s)
+        import_test.go:203: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestWholeBatchRollsBackIncludingAudit (0.02s)
+    --- FAIL: TestWholeBatchRollsBackIncludingAudit/second-ledger (0.01s)
+        import_test.go:271: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestWholeBatchRollsBackIncludingAudit/audit (0.01s)
+        import_test.go:271: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestPlanBounds (0.01s)
+    import_test.go:302: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport	0.261s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit	[no test files]
+--- FAIL: TestExplicitScopeCursorAndRequestContext (0.01s)
+    read_test.go:18: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread	0.032s
+--- FAIL: TestReadOnlyScanCheckAndPrivacy (0.01s)
+    import_test.go:77: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestApplyExplicitScopesReplayAndDeletion (0.00s)
+    import_test.go:112: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestSourceDriftAndOwnerChecks (0.05s)
+    --- FAIL: TestSourceDriftAndOwnerChecks/name (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/phone (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/owner-hint (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/role-hint (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/updated-at (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/deleted (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/no-membership (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/no-read (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/disabled-owner (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/duplicate-owner (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/mapping (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestSourceDriftAndOwnerChecks/source-id (0.00s)
+        import_test.go:158: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch (0.01s)
+    --- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch/audit (0.00s)
+        import_test.go:202: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch/second-ledger (0.00s)
+        import_test.go:202: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestInvalidRowsAreBoundedNotSilentlyTruncated (0.00s)
+    import_test.go:225: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestPlanStrictnessDigestAndMissingTarget (0.00s)
+    import_test.go:245: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport	0.103s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen	1.049s
+--- FAIL: TestCodeFlowSessionAndLiveRevocation (0.01s)
+    auth_test.go:189: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestStateNonceSignatureAndClaims (0.06s)
+    --- FAIL: TestStateNonceSignatureAndClaims/issuer (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/audience (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/expiry (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/nonce (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/signature (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/unbound (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/access-audience (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/access-subject (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/azp (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/multi-audience (0.01s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    --- FAIL: TestStateNonceSignatureAndClaims/at-hash (0.00s)
+        auth_test.go:244: current Starter schema is not installed; use install on an empty disposable database
+    auth_test.go:253: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestBindingReplacementAndAuditRollback (0.00s)
+    auth_test.go:278: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestLogoutExpiryAndCipherIntegrity (0.00s)
+    auth_test.go:309: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestMultipleIssuersDoNotShareBindings (0.00s)
+    auth_test.go:353: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestSessionHTTPOriginAndLogout (0.00s)
+    auth_test.go:377: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestProviderConfigurationFailsClosed (0.00s)
+    auth_test.go:404: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestAuthDatabaseDoesNotLogPKCEOrTokens (0.00s)
+    auth_test.go:422: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	0.115s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator	1.148s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema	25.180s
+--- FAIL: TestStarterAuthenticatedHTTPBoundary (0.01s)
+    boundary_test.go:34: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth	0.063s
+--- FAIL: TestManagerProvisioningIsExplicitAndAtomic (0.01s)
+    service_test.go:17: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members	0.033s
+--- FAIL: TestApplyReplayAndTamperDetection (0.00s)
+    migrate_test.go:23: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestExistingMembershipUpgradePreservesScopesAndAddsVersion (0.05s)
+    migrate_test.go:93: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate	0.314s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract	1.057s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/policytest	7.010s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects	2.848s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract	1.020s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime	78.614s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtimehttp	1.024s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verifier	1.255s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui	1.040s
+--- FAIL: TestOfflineAccountCommandsRequirePlanAndSeparateCredential (0.57s)
+    account_test.go:34: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestAdminCommandsAgainstDisposableDatabase (0.00s)
+    admin_test.go:24: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestAttachmentImportCLIRequiresReviewedPlanAndNeverWritesOnCheck (0.00s)
+    attachment_import_test.go:29: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestCustomerImportCommandsUseReviewedHashes (0.57s)
+    customer_import_test.go:34: current Starter schema is not installed; use install on an empty disposable database
+--- FAIL: TestSeedNeedsAcknowledgementAndLiveAccount (0.00s)
+    seed_test.go:17: current Starter schema is not installed; use install on an empty disposable database
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	3.706s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd	1.035s
+FAIL

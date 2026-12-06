@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -32,10 +32,7 @@ func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	db := testutil.Open(t)
 	ctx := context.Background()
-	if _, err := legacyschema.Apply(ctx, db); err != nil {
-		t.Fatal(err)
-	}
-	if err := migrate.Apply(ctx, db); err != nil {
+	if err := migrate.Install(ctx, db); err != nil {
 		t.Fatal(err)
 	}
 	f := &fixture{db: db, path: filepath.Join(t.TempDir(), "plan.json"), plan: Plan{Format: Format, UUID: "01234567-89ab-4cde-8fab-0123456789ab", Username: "firstuser", Nickname: "First user", Mode: LocalPassword}}
@@ -98,7 +95,7 @@ func TestFreshAccountHasNoImplicitGrantsAndAtomicAudit(t *testing.T) {
 	if user.AuthorityID != 0 || user.Enable != 1 || user.HeaderImg != "" || user.NickName != f.plan.Nickname || bcrypt.CompareHashAndPassword([]byte(user.Password), initialPassword) != nil {
 		t.Fatal("unexpected account profile")
 	}
-	for _, table := range []string{"sys_authorities", "sys_user_authority", "sys_authority_menus", "casbin_rule", "starter_memberships", "starter_membership_managers", "starter_platform_admins", "starter_identity_bindings"} {
+	for _, table := range []string{"starter_memberships", "starter_membership_managers", "starter_access_bindings", "starter_access_namespaces", "starter_access_roles", "starter_identity_bindings"} {
 		if n(t, f.db, table) != 0 {
 			t.Fatal("implicit grant", table)
 		}
@@ -140,7 +137,8 @@ func TestReplayNeverResetsCredentialsProfileOrGrants(t *testing.T) {
 	changed, err := bcrypt.GenerateFromPassword([]byte("changed-test-only-password"), bcrypt.DefaultCost)
 	must(t, err)
 	must(t, f.db.Table("sys_users").Where("id=?", r.UserID).Updates(map[string]any{"password": string(changed), "nick_name": "Later nickname"}).Error)
-	must(t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "alpha", Subject: r.Subject, ReadScope: "own", WriteScope: "own"}))
+	_, err = testfixture.Bootstrap(context.Background(), f.db, access.CoreCatalog(), "alpha", []access.MemberInput{{Subject: r.Subject, Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{r.Subject})
+	must(t, err)
 	before := n(t, f.db, "starter_audit_events")
 	replay := f.apply(t, []byte("ignored-replay-password"))
 	if replay.Status != "already_provisioned" {
@@ -148,7 +146,7 @@ func TestReplayNeverResetsCredentialsProfileOrGrants(t *testing.T) {
 	}
 	var user account
 	must(t, f.db.First(&user).Error)
-	if user.Password != string(changed) || user.NickName != "Later nickname" || n(t, f.db, "starter_audit_events") != before || n(t, f.db, "starter_memberships") != 1 {
+	if user.Password != string(changed) || user.NickName != "Later nickname" || n(t, f.db, "starter_audit_events") != before || n(t, f.db, "starter_memberships") != 2 {
 		t.Fatal("replay changed credentials/profile/access")
 	}
 	must(t, f.db.Table("sys_users").Where("id=?", user.ID).Update("password", "").Error)
@@ -221,7 +219,7 @@ func TestExactReviewedPlanAndStableMapping(t *testing.T) {
 	}
 }
 func TestIdentityCollisionsAndOrphanPrivilegesRefused(t *testing.T) {
-	for _, mode := range []string{"same-identity", "username", "uppercase-name", "uuid", "uppercase-uuid", "compact-uuid", "braced-uuid", "urn-uuid", "deleted", "disabled", "membership", "manager", "platform", "binding", "role-zero", "policy-zero", "orphan-local-id"} {
+	for _, mode := range []string{"same-identity", "username", "uppercase-name", "uuid", "uppercase-uuid", "compact-uuid", "braced-uuid", "urn-uuid", "deleted", "disabled", "membership", "manager", "access-binding", "binding"} {
 		t.Run(mode, func(t *testing.T) {
 			f := newFixture(t)
 			subject := "gva:" + f.plan.UUID
@@ -254,21 +252,21 @@ func TestIdentityCollisionsAndOrphanPrivilegesRefused(t *testing.T) {
 				if mode == "disabled" {
 					user.Enable = 2
 				}
+				if mode == "urn-uuid" || mode == "braced-uuid" {
+					must(t, testfixture.AllowDuplicateAccounts(f.db))
+				}
 				must(t, f.db.Create(&user).Error)
 			case "membership":
-				must(t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "alpha", Subject: subject, ReadScope: "own", WriteScope: "none"}))
+				must(t, f.db.Exec("INSERT INTO starter_memberships(tenant_id,subject,read_scope,write_scope,enabled,generation,version) VALUES(?, ?, ?, ?, TRUE,1,1)", "alpha", subject, "own", "none").Error)
 			case "manager":
 				must(t, f.db.Exec("INSERT INTO starter_membership_managers(tenant_id,subject,enabled,version,created_at,updated_at) VALUES('alpha',?,true,1,?,?)", subject, time.Now(), time.Now()).Error)
-			case "platform":
-				must(t, f.db.Exec("INSERT INTO starter_platform_admins(subject,enabled,version,created_at,updated_at) VALUES(?,true,1,?,?)", subject, time.Now(), time.Now()).Error)
+			case "access-binding":
+				roleID := uuid.NewString()
+				must(t, f.db.Exec("INSERT INTO starter_access_namespaces(id,kind,tenant_id,bootstrapped,version,revision) VALUES('platform','platform','',FALSE,1,1)").Error)
+				must(t, f.db.Exec("INSERT INTO starter_access_roles(id,namespace,name,canonical_name,description,administrative,enabled,deleted,version) VALUES(?,'platform','Orphan','orphan','',FALSE,TRUE,FALSE,1)", roleID).Error)
+				must(t, f.db.Exec("INSERT INTO starter_access_bindings(id,namespace,subject,role_id,enabled,membership_generation,version) VALUES(?,'platform',?,?,TRUE,0,1)", uuid.NewString(), subject, roleID).Error)
 			case "binding":
 				must(t, f.db.Exec("INSERT INTO starter_identity_bindings(id,issuer,external_subject,user_uuid,generation,enabled) VALUES(?,?,?, ?,1,true)", uuid.NewString(), "https://example.invalid/issuer", "reviewed-sub", f.plan.UUID).Error)
-			case "role-zero":
-				must(t, f.db.Exec("INSERT INTO sys_authorities(authority_id,authority_name) VALUES(0,'existing-role')").Error)
-			case "policy-zero":
-				must(t, f.db.Exec("INSERT INTO casbin_rule(ptype,v0,v1,v2) VALUES('p','0','/*','GET')").Error)
-			case "orphan-local-id":
-				must(t, f.db.Exec("INSERT INTO sys_user_authority(sys_user_id,sys_authority_authority_id) VALUES(1,888)").Error)
 			}
 			before := n(t, f.db, "sys_users")
 			auditBefore := n(t, f.db, "starter_audit_events")
@@ -385,7 +383,7 @@ func TestUnreadySchemaAndCancelledWorkDoNotCreateAccounts(t *testing.T) {
 	if _, err := Run(ctx, f.db, f.path, f.save(t), initialPassword, true); err == nil {
 		t.Fatal("cancelled work accepted")
 	}
-	must(t, f.db.Exec("DELETE FROM starter_schema_migrations WHERE version='sql/0007_account_provisions.sql'").Error)
+	must(t, f.db.Exec("DELETE FROM starter_v2_schema_migrations WHERE version='sql/0007_account_provisions.sql'").Error)
 	if _, err := Run(context.Background(), f.db, f.path, f.save(t), initialPassword, true); err == nil {
 		t.Fatal("unready schema accepted")
 	}

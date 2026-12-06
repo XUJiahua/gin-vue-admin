@@ -2,12 +2,17 @@ package legacyschema
 
 import (
 	"crypto/sha256"
+	"embed"
 	"fmt"
 	"testing"
 )
 
 // Frozen independently from the runtime. The retired models no longer define a product schema.
-// Catalog/adoption/drift tests continue to exercise the actual historical SQL and contracts.
+// Current-schema catalog/constraint/drift tests live in migrate, access and runtime.
+//
+//go:embed sql/*.sql contract_*.json
+var source embed.FS
+
 func TestHistoricalBaselineBytesRemainImmutable(t *testing.T) {
 	for path, want := range map[string]string{
 		"sql/0001_legacy_sqlite.sql":   "f39e97a3d4afeb7d860ba0ce6c4692382890d48ec2f0dee0a9aa2e42549cb68a",

@@ -9,7 +9,15 @@ import (
 )
 
 // Authentication gives a present external cookie precedence, including on failure.
+type CredentialPolicy struct{ ReadLocalCookie bool }
+
 func (s *Service) Authentication(external *externalauth.Service) gin.HandlerFunc {
+	return s.AuthenticationWithPolicy(external, CredentialPolicy{ReadLocalCookie: s.ReadCookies})
+}
+
+// AuthenticationWithPolicy captures a group-specific immutable credential policy.
+// Management and business groups share this Service, not a mutable auth singleton.
+func (s *Service) AuthenticationWithPolicy(external *externalauth.Service, policy CredentialPolicy) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var p identity.Principal
 		var err error
@@ -22,7 +30,7 @@ func (s *Service) Authentication(external *externalauth.Service) gin.HandlerFunc
 		} else {
 			raw := c.GetHeader("x-token")
 			ambient := false
-			if raw == "" && s.ReadCookies {
+			if raw == "" && policy.ReadLocalCookie {
 				raw, _ = c.Cookie("x-token")
 				ambient = raw != ""
 			}
