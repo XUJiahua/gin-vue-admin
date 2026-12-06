@@ -1,6 +1,6 @@
 # Starter复制与升级（P5）
 
-Starter沿用普通Git共同历史传播更新。`contracts/starter.json`声明兼容major=1、
+Starter沿用普通Git共同历史传播更新。`contracts/starter.json`声明独立Starter major=2（保留历史major1 lock读取与显式升级）、
 `starter-crud/v1`与`tenant-membership-v1`；它不是独立Go库发布号，也不代表任意上游升级均兼容。
 上游模块名/Apache版权保持，后续fork更新先进入此底座的隔离PR与全套gate，再由各应用审阅吸收。
 

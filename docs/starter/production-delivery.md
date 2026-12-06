@@ -39,7 +39,7 @@ CA文件可只读挂载；不需要可写uploads或本地数据库目录。
 
 使用独立owner与app角色，app必须NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOINHERIT/NOBYPASSRLS，
 且不拥有数据库/schema/表、不属于owner角色。专用库public schema归owner，PUBLIC无CREATE。
-先用owner执行legacy-schema-apply/显式adopt、migrate、必要的开户与授权，再执行：
+新空库用owner执行 `starterctl install`；已有库先检查/显式adopt原legacy lineage再migrate。执行必要的开户与授权后，再执行：
 
 ```bash
 psql "$OWNER_DSN" -v ON_ERROR_STOP=1 -v app_role=your_app_role -f deploy/starter/runtime-grants.sql
