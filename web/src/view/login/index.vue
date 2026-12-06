@@ -137,7 +137,7 @@
   import { checkDB } from '@/api/initdb'
   import BottomInfo from '@/components/bottomInfo/bottomInfo.vue'
   import { reactive, ref, onMounted } from 'vue'
-  import { getStarterProviders, passwordLogin } from '@/api/starter/auth'
+  import { getStarterProviders, passwordLogin, endStarterSession } from '@/api/starter/auth'
   import { ElMessage } from 'element-plus'
   import { useRouter } from 'vue-router'
   import { useUserStore } from '@/pinia/modules/user'
@@ -155,7 +155,11 @@
     catch { starterProviders.value = [] }
   })
   const startSSO = async (provider) => {
-    try { await session.authenticate(async () => { window.location.assign(provider.loginUrl); return new Promise(() => {}) }) }
+    try {
+      await session.authenticate(async () => { await endStarterSession(); return { external: true } })
+      clearContext()
+      window.location.assign(provider.loginUrl)
+    }
     catch (err) { ElMessage.error(err.message) }
   }
   const captchaRequiredLength = ref(6)

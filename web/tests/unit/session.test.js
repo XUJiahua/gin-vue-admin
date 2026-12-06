@@ -33,3 +33,10 @@ test('accepted local credential rotation advances session without changing view'
   assert.equal(s.state.viewEpoch,stamp.viewEpoch)
   assert.equal(s.invalidate(stamp),false)
 })
+
+test('confirmed external transition clears local credential and blocks competing authentication', async () => {
+ const { s, token }=fixture()
+ await s.authenticate(async()=>({external:true}))
+ assert.equal(token(),'');assert.equal(s.state.mode,'cookie');assert.equal(s.state.status,'redirecting')
+ await assert.rejects(s.authenticate(async()=>({token:'unexpected'})))
+})

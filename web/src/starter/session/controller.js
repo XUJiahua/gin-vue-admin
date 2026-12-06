@@ -31,7 +31,7 @@ export function createSessionController({ readToken, writeToken, changed = () =>
   // A failed/timeout Cookie mutation may have executed remotely. Keep auth locked
   // until an explicit retry resolves it; never queue a replacement login behind it.
   async function authenticate(operation) {
-    if (authentication || state.status === 'auth-unknown') throw new Error('认证变更结果未知或仍在进行，请先重试退出')
+    if (authentication || ['auth-unknown', 'redirecting'].includes(state.status)) throw new Error('认证变更结果未知或仍在进行，请先重试退出')
     isolate('auth-changing')
     const stamp = capture()
     authentication = Promise.resolve().then(operation)
@@ -40,7 +40,7 @@ export function createSessionController({ readToken, writeToken, changed = () =>
       if (!sameSession(stamp)) throw new Error('认证操作已过时')
       if (result?.token) { saveToken(result.token); state.mode = 'local' }
       else { saveToken(''); state.mode = 'cookie' }
-      state.status = 'unconfirmed'
+      state.status = result?.external ? 'redirecting' : 'unconfirmed'
       return result
     } catch (err) { if (sameSession(stamp)) state.status = err.response ? 'unconfirmed' : 'auth-unknown'; throw err }
     finally { authentication = null; changed(state) }
