@@ -68,6 +68,7 @@ func (s *Service) RunPlan(ctx context.Context, data []byte, sha string, apply bo
 			}
 		}
 		n, err := s.space(tx, in.Tenant, false)
+		expectedLockedRevision := in.ExpectedRevision
 		if errors.Is(err, ErrNotFound) {
 			if !in.Bootstrap || in.ExpectedRevision != 0 {
 				return ErrConflict
@@ -80,6 +81,9 @@ func (s *Service) RunPlan(ctx context.Context, data []byte, sha string, apply bo
 			if err = tx.Create(&n).Error; err != nil {
 				return err
 			}
+			// ExpectedRevision=0 names absence. This transaction exclusively
+			// inserted the initial row; its first locked revision must be 1.
+			expectedLockedRevision = 1
 		} else if err != nil {
 			return err
 		} else if in.ExpectedRevision != n.Revision || in.Bootstrap && n.Bootstrapped {
@@ -88,6 +92,11 @@ func (s *Service) RunPlan(ctx context.Context, data []byte, sha string, apply bo
 		n, err = s.space(tx, in.Tenant, true)
 		if err != nil {
 			return err
+		}
+		// A preflight read can become stale while waiting for the row lock.
+		// Check/apply must both reject that state before any plan mutation.
+		if n.Revision != expectedLockedRevision || in.Bootstrap && n.Bootstrapped {
+			return ErrConflict
 		}
 		for _, v := range in.Members {
 			before, after, e := s.writeMember(ctx, tx, n, v, "operator:starterctl", true)
