@@ -28,9 +28,13 @@ func Routes(db *gorm.DB, names []string) ([]routecontract.Route, error) {
 		seen[name] = true
 	}
 	for _, name := range names {
+		before := len(routes)
 		switch name {
 		case "workorders":
 			routes = append(routes, workorders.Routes(workorders.New(db))...)
+		}
+		if len(routes) == before {
+			return nil, fmt.Errorf("enabled module has no registered routes: %s", name)
 		}
 	}
 	return routes, routecontract.Validate(routes)

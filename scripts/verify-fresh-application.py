@@ -78,6 +78,13 @@ def main():
     run(['corepack','pnpm','run','lint:starter'],cwd=repo/'web')
     run(['go','test','./initialize','./middleware','./internal/starter/modules/...','./cmd/starterd','./config'],cwd=repo/'server')
     run(['make','build'],cwd=repo)
+    changed=run(['git','diff','--name-only'],cwd=repo).splitlines()
+    assert set(changed)<= {'web/src/pathInfo.json'}, changed
+    if changed:
+        run(['git','add','web/src/pathInfo.json'],cwd=repo)
+        run(['git','-c','user.name=Starter fixture','-c','user.email=starter-fixture@example.invalid','commit','-m','Record generated application component inventory'],cwd=repo)
+        paths += changed
+        install_sha=run(['git','rev-parse','HEAD'],cwd=repo)
     (out/'report.json').write_text(json.dumps({'status':'build-passed-runtime-pending','foundationCommit':sha,'applicationCommit':install_sha,'installationPaths':paths,'application':str(repo),'release':str(repo/'starter-release'),'runtimeChecks':'pending PostgreSQL least privilege, embedded browser, command, missing configuration/grant negatives'},indent=2)+'\n')
     print(out/'report.json')
 if __name__=='__main__':main()

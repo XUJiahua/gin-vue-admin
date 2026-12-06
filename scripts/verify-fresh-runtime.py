@@ -65,8 +65,37 @@ def main():
         sql(f'GRANT SELECT,INSERT,UPDATE,DELETE ON starter_stocktasks TO {app}',role=owner,database=db)
         browser={**os.environ,'STARTER_FRESH_URL':base}
         run(['corepack','pnpm','exec','playwright','test','--config=playwright.application.config.js'],env=browser,cwd=Path(__file__).resolve().parents[1]/'web')
+        # Deliberate missing-installation variants are confined to this disposable
+        # downstream. Restore exact sources after each build; never patch the
+        # foundation, runtime policy or independent acceptance assertions.
+        process.terminate();process.wait(timeout=15)
+        config=repo/'server/cmd/starterd/config.go';original=config.read_text()
+        try:
+            disabled=original.replace('"workorders", "stocktasks"','"workorders"')
+            assert disabled!=original
+            config.write_text(disabled)
+            run(['go','build','-buildvcs=false','-o',str(out/'starterd-disabled'),'./cmd/starterd'],cwd=repo/'server')
+        finally:config.write_text(original)
+        process=subprocess.Popen([str(out/'starterd-disabled')],env=env,stdout=log,stderr=subprocess.STDOUT)
+        for _ in range(60):
+            try:http('/readyz');break
+            except OSError:time.sleep(.25)
+        else:raise RuntimeError('disabled-module variant readiness timeout')
+        assert 'stocktasks' not in http('/api/starter/capabilities',token=token)['data']['enabledModules']
+        http(path,token=token,expected=404)
+        process.terminate();process.wait(timeout=15)
+        registry=repo/'server/internal/starter/modules/registry.go';original=registry.read_text()
+        try:
+            missing=original.replace('routes = append(routes, stocktasks.Routes(stocktasks.New(db))...)','')
+            missing=missing.replace('"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/stocktasks"','')
+            assert missing!=original
+            registry.write_text(missing)
+            run(['go','build','-buildvcs=false','-o',str(out/'starterd-missing-registry'),'./cmd/starterd'],cwd=repo/'server')
+        finally:registry.write_text(original)
+        process=subprocess.Popen([str(out/'starterd-missing-registry')],env=env,stdout=log,stderr=subprocess.STDOUT)
+        assert process.wait(timeout=15)!=0, 'missing registry was not rejected at startup'
         report.pop('runtimeChecks',None)
-        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command and stale409','foreign tenant404; undeclared404; HEAD404','missing runtime grant500','embedded browser navigation/CRUD/tenant/read-only/write-only']})
+        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command and stale409','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(out/'report.json')
     finally:process.terminate();process.wait(timeout=15);log.close()
 if __name__=='__main__':main()
