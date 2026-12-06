@@ -1,4 +1,0 @@
-
-> gin-vue-admin@2.9.2 lint:starter /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
-> eslint scripts src/api/starter src/view/starter src/starter src/components/starter src/view/layout/application.vue src/view/layout/frame.vue src/view/layout/header/frame.vue src/view/layout/tabs/applicationTabs.vue src/view/layout/aside/applicationNav.vue src/view/login/index.vue tests playwright.config.js playwright.delivery.config.js playwright.application.config.js
-

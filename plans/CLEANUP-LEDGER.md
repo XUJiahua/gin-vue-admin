@@ -267,3 +267,5 @@ Keycloak补足字面realm-admin反例及platform Cookie管理UI：fixture显式�
 **AC状态与边界**：AC1–9及AC10的capabilities/零数据member/platform入口/unknown-auth/README功能部分已有上述本地证明。AC10最终新head完整CI/starter-gate和独立源码diff review仍须分别完成；设计四项closed不是源码APPROVE。外部Keycloak角色同步未实现且不在本轮，OIDC账号使用本地DB角色已真实验证。演进fixture底座更新只改文档，实际业务演进另改code/key/schema，不声称历史零diff兼容。当前唯一receipt/lock严格校验；退役旧测试的原因/安全替代见003-REVIEW与CLEANUP-SECURITY-MAPPING，未skip适用测试。
 
 **SHA/PR/CI与下一步**：M1 4a49ded3，M2 c131eb67/c3e58b1f，M3 841bb875，M4 920eb5b4，M5 83635c55至0c242e89（逐次修正/证据归属见Git与本台账）。本批证据提交后累计push同Draft [PR20](https://github.com/XUJiahua/gin-vue-admin-v2/pull/20)，保留PR19最终91a0feaf依赖与diff基线；不另开PR/merge/deploy。[最终Checks入口](https://github.com/XUJiahua/gin-vue-admin-v2/pull/20/checks)按实际pushed head查询；具体最终run URL/状态更新PR正文和交付消息，避免为抄录CI结果循环改源码触发全量CI。父收到稳定累计成果后安排独立源码review，Worker不自行创建reviewer或宣布其通过。
+
+累计diff收尾检查另发现9个早期原始终端log含尾空格/空白EOF；同M4策略无损gzip并保留原SHA、原文件名→归档映射于cleanup-historical-log-archive-index.json，历史成功/失败内容未改，非测试源码修正。后续证据/文档提交不改变已测实现；原source快照清单中的log路径通过该索引解压取得。

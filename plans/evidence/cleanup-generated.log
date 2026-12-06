@@ -1,7 +1,0 @@
-{"mode": "foundation", "foundationCommit": "9df219a12a790d9b1103ca5a6a100737f835bb44", "migrationCount": 9}
-candidate generated; review before installation
-candidate generated; review before installation
-all 8 generated files replay exactly; manual edits: 0
-failed: 0/28; report /tmp/cleanup-generated-reports/workorders.json
-source must have no tracked changes: git failed: exit status 1
-
