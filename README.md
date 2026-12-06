@@ -14,18 +14,18 @@
 克隆本仓库后，从仓库根目录使用 bash 执行：
 
 ```bash
-corepack enable
 cd web
 corepack pnpm install --frozen-lockfile
 cd ..
-export STARTER_DATABASE_DSN="$(mktemp -d)/starter.sqlite"
+export STARTER_DEV_ROOT="$(mktemp -d)"
+export STARTER_DATABASE_DSN="$STARTER_DEV_ROOT/starter.sqlite"
 export STARTER_JWT_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
-(cd server && go build -o /tmp/starterctl ./cmd/starterctl)
-/tmp/starterctl install -driver sqlite
-cat > /tmp/starter-first-account.json <<'JSON'
+(cd server && go build -o "$STARTER_DEV_ROOT/starterctl" ./cmd/starterctl)
+"$STARTER_DEV_ROOT/starterctl" install -driver sqlite
+cat > "$STARTER_DEV_ROOT/first-account.json" <<'JSON'
 {"format":"starter-account-provision/v1","uuid":"10000000-0000-4000-8000-000000000001","username":"firstuser","nickname":"First user","mode":"local-password"}
 JSON
-/tmp/starterctl account-check -driver sqlite -plan /tmp/starter-first-account.json
+"$STARTER_DEV_ROOT/starterctl" account-check -driver sqlite -plan "$STARTER_DEV_ROOT/first-account.json"
 ```
 
 检查输出的 subject、username、mode 与 planSha256。确认是本次临时数据库后，读取密码并显式应用相同计划：
@@ -33,11 +33,11 @@ JSON
 ```bash
 read -r -s -p 'New account password (12..72 bytes): ' STARTER_ACCOUNT_PASSWORD
 export STARTER_ACCOUNT_PASSWORD
-plan_sha=$(sha256sum /tmp/starter-first-account.json | cut -d ' ' -f 1)
-/tmp/starterctl account-apply -driver sqlite -plan /tmp/starter-first-account.json \
+plan_sha=$(sha256sum "$STARTER_DEV_ROOT/first-account.json" | cut -d ' ' -f 1)
+"$STARTER_DEV_ROOT/starterctl" account-apply -driver sqlite -plan "$STARTER_DEV_ROOT/first-account.json" \
   -plan-sha256 "$plan_sha" -password-env STARTER_ACCOUNT_PASSWORD
 unset STARTER_ACCOUNT_PASSWORD
-/tmp/starterctl grant -driver sqlite -tenant example \
+"$STARTER_DEV_ROOT/starterctl" grant -driver sqlite -tenant example \
   -subject gva:10000000-0000-4000-8000-000000000001 -read own -write own
 (cd server && go run ./cmd/starterdev)
 ```
@@ -46,10 +46,10 @@ unset STARTER_ACCOUNT_PASSWORD
 
 ```bash
 cd web
-corepack pnpm exec vite --host 127.0.0.1 --port 8080 --strictPort --mode development
+corepack pnpm exec vite --host 127.0.0.1 --port 28080 --strictPort --mode development
 ```
 
-打开 http://127.0.0.1:8080/#/starter，使用 firstuser 和刚设置的密码登录。选择 example 租户，
+打开 http://127.0.0.1:28080/#/starter，使用 firstuser 和刚设置的密码登录。选择 example 租户，
 打开项目管理，新建项目，再修改与删除；页面要求版本检查。工单可使用相同授权；成员管理需要另行离线委派。
 不要将此临时开发配置用于生产。
 

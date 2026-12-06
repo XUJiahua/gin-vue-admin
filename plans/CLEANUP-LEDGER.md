@@ -81,3 +81,5 @@
 - fd404fce后累计PG/fresh/evolution并行时共享root磁盘耗尽，Go linker ENOSPC、PG SQLSTATE53100、npm TAR_ENTRY_ERROR；精确日志已持久化为*-enospc.log。首次verify应用组26/27，唯一失败是Chromium Target crashed；不据此跳过断言。
 - 自动审批审查拒绝含rm -f清理命令，未执行。随后使用逐个已知本任务文件unlink与受限本任务scratch清理，并正常stop/remove本任务临时PG；不清共享cache或他人workspace。
 - 父核对tmpfs资源后，已建立/dev/shm/starter-cleanup-2fwrkf93专属scratch（32GB tmpfs，无noexec），PG数据改为此scratch bind，新容器同label、同25432。后续TMPDIR/GOTMPDIR/GOCACHE/npm cache与下游均放此根，串行重测并限制占用。
+
+- README复现脚本scripts/verify-readme.py从精确HEAD archive全新副本执行三个实际bash代码块，监督文档中的starterdev/Vite并做真实密码登录/版本CRUD。发现默认8080被现存进程占用，文档显式改28080/strictPort；开户计划/CLI产物均使用独立STARTER_DEV_ROOT，不覆盖公共/tmp文件。不放宽readiness。
