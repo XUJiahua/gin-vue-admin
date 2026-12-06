@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@/api/starter/client'
 const path = (tenant, subject) => `/starter/tenants/${encodeURIComponent(tenant)}/members${subject ? '/' + encodeURIComponent(subject) : ''}`
 export const getMemberCapabilities = () => request({ url: '/starter/capabilities', method: 'get' })
 export const listMembers = (tenant, offset = 0) => request({ url: path(tenant), method: 'get', params: { limit: 20, offset } })

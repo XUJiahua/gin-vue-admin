@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
@@ -16,6 +17,11 @@ import (
 // Register expects an authenticated group. The service still requires a Principal,
 // so forgetting the authentication adapter denies requests instead of widening access.
 func Register(group *gin.RouterGroup, service *Service) {
+	routecontract.Register(group, Routes(service))
+}
+
+func Routes(service *Service) []routecontract.Route {
+	group := routecontract.New()
 	resources := group.Group("/tenants/:tenantID/workorders")
 	resources.GET("", func(c *gin.Context) {
 		limit, err := strconv.Atoi(c.DefaultQuery("limit", "20"))
@@ -75,6 +81,7 @@ func Register(group *gin.RouterGroup, service *Service) {
 		err := service.Delete(c.Request.Context(), c.Param("tenantID"), c.Param("id"), body.Version)
 		send(c, nil, err)
 	})
+	return group.Routes()
 }
 
 func validID(id string) bool {

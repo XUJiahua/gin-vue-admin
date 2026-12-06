@@ -1,17 +1,7 @@
 <template>
-  <div
-    class="bg-gray-50 text-slate-700 dark:text-slate-500 dark:bg-slate-800 w-screen h-screen"
-  >
-    <el-watermark
-      v-if="config.show_watermark"
-      :font="font"
-      :z-index="9999"
-      :gap="[180, 150]"
-      class="!absolute !inset-0 !pointer-events-none"
-      :content="userStore.userInfo.nickName"
-    />
-    <gva-header />
-    <div class="flex flex-row w-full gva-container pt-16 box-border !h-full">
+  <LayoutFrame>
+    <template #header><gva-header /></template>
+    <template #aside>
       <gva-aside
         v-if="
           config.side_mode === 'normal' ||
@@ -24,12 +14,8 @@
         v-if="config.side_mode === 'combination' && device !== 'mobile'"
         mode="normal"
       />
-      <div class="flex-1 w-0 h-full">
-        <gva-tabs v-if="config.showTabs" />
-        <div
-          class="overflow-auto px-2"
-          :class="config.showTabs ? 'gva-container2' : 'gva-container pt-1'"
-        >
+    </template>
+    <template #tabs><gva-tabs v-if="config.showTabs" /></template>
           <router-view v-if="reloadFlag" v-slot="{ Component, route }">
             <div
               id="gva-base-load-dom"
@@ -46,13 +32,11 @@
             </div>
           </router-view>
           <BottomInfo />
-        </div>
-      </div>
-    </div>
-  </div>
+  </LayoutFrame>
 </template>
 
 <script setup>
+  import LayoutFrame from './frame.vue'
   import GvaAside from '@/view/layout/aside/index.vue'
   import GvaHeader from '@/view/layout/header/index.vue'
   import useResponsive from '@/hooks/responsive'

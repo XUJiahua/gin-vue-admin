@@ -1,0 +1,27 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createSessionController } from '../../src/starter/session/controller.js'
+const fixture = () => { let token = 'a'; let changes = 0; const s = createSessionController({ readToken: () => token, writeToken: (v) => { token = v }, changed: () => changes++ }); return { s, token: () => token, changes: () => changes } }
+test('late tenant 401 invalidates once; old session cannot clear or rotate replacement', async () => {
+  const { s, token, changes } = fixture(); const a = s.capture(); s.changeView()
+  assert.equal(s.invalidate(a), true); const count = changes(); assert.equal(s.invalidate(a), false); assert.equal(changes(), count)
+  await s.authenticate(async () => ({ token: 'new' }))
+  assert.equal(s.invalidate(a), false); assert.equal(s.rotate(a, 'stale'), false); assert.equal(token(), 'new')
+})
+test('A B A views reject first A; view navigation preserves session', () => {
+  const { s } = fixture(); const a = s.capture(); s.changeView(); s.changeView()
+  assert.equal(s.current(a), false); assert.equal(s.sameSession(a), true)
+})
+test('delayed logout blocks replacement login before it can reach network', async () => {
+  const { s } = fixture(); let finish; let called = false
+  const logout = s.authenticate(() => new Promise((resolve) => { finish = resolve }))
+  await Promise.resolve()
+  await assert.rejects(s.authenticate(async () => { called = true }), /仍在进行/)
+  assert.equal(called, false); finish(); await logout
+  await s.authenticate(async () => ({ token: 'b' }))
+})
+test('ambiguous logout failure locks authentication until explicit retry', async () => {
+  const { s } = fixture(); await assert.rejects(s.authenticate(async () => { throw Error('timeout') }))
+  await assert.rejects(s.authenticate(async () => ({ token: 'b' })), /结果未知/)
+  s.retryAuthentication(); await s.authenticate(async () => ({}))
+})

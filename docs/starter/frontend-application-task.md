@@ -304,3 +304,15 @@ PG/Keycloak/delivery/evolution按operations和CI使用disposable fixture；不�
 - Milestone 2: pending.
 - Milestone 3: pending.
 - CI/PR/reviewer: pending. No acceptance criterion reported passed yet.
+
+### Implementation checkpoint (not a milestone acceptance)
+
+- Isolated Starter Axios transport, session controller, static page registry, shared existing layout/header chrome, application context/navigation and initial five-page integration implemented.
+- Generator bundle v2 descriptor and independent eight-path verifier implemented; generated historical SQL compared byte-for-byte before installation (unchanged).
+- `node --test web/tests/unit/*.test.js`: 6/6 passed (epoch/auth serialization and module permission projections).
+- `cd server && go test ./initialize ./middleware ./internal/starter/generator ./internal/starter/verifier ./internal/starter/routecontract`: passed (log `/tmp/starter-shell-go2.log`).
+- `corepack pnpm install --frozen-lockfile`: passed using Node24/pnpm10.34.8; first lint failed because dependencies were absent, installed and reran.
+- Initial production frontend build passed (`/tmp/starter-shell-build2.log`).
+- Initial real SQLite browser owner CRUD/tenant switch/read-only/anonymous suite: 3/3 passed (`/tmp/starter-shell-e2e.log`).
+- New application browser suite exposed a test interaction with a modal blocking the background tenant picker. Changed the test to exercise browser hash navigation while dirty; production modal behavior remains enforced. Revised suite pending.
+- No full gate, PostgreSQL, Keycloak, fresh downstream, CI or PR success claimed. All AC remain pending full evidence. Remaining: auth/request race coverage, tabs, permission refresh errors, production custom module fixture and runtime grants, foundation/application gate modes and migration allocation, final audits and independent review.

@@ -1,0 +1,27 @@
+import axios from 'axios'
+import { session } from '@/starter/session'
+export const clientEvents = new EventTarget()
+const transport = axios.create({ baseURL: import.meta.env.VITE_BASE_API, timeout: 30000 })
+export class StaleResponse extends Error { constructor() { super('响应所属视图已离开'); this.stale = true } }
+// Deliberately never imports the legacy request singleton: no toast, redirect,
+// credential writes or global error callbacks can run before epoch adjudication.
+export default async function request(config) {
+  const stamp = session.capture()
+  try {
+    const response = await transport({ ...config, headers: { 'x-token': session.token(), ...config.headers } })
+    if (!session.sameSession(stamp) || (!config.sessionOnly && !session.current(stamp))) throw new StaleResponse()
+    session.rotate(stamp, response.headers['new-token'])
+    if (config.responseType === 'blob') return response
+    if (response.data.code !== 0) throw Object.assign(new Error(response.data.msg || '请求失败'), { response })
+    return response.data
+  } catch (err) {
+    // A 401 belongs to the session even when its tenant/view was left.
+    if (err.response?.status === 401 && !config.publicRequest) session.invalidate(stamp)
+    else if (!session.sameSession(stamp) || (!config.sessionOnly && !session.current(stamp))) throw new StaleResponse()
+    if (!config.publicRequest && session.current(stamp)) {
+      if (err.response?.status === 403) clientEvents.dispatchEvent(new Event('forbidden'))
+      else if (!err.response || err.response.status === 503) clientEvents.dispatchEvent(new Event('unavailable'))
+    }
+    throw err
+  }
+}

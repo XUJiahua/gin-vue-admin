@@ -16,6 +16,7 @@ import (
 // so forgetting the authentication adapter denies requests instead of widening access.
 func Register(group *gin.RouterGroup, service *Service) {
 	group.GET("/me", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
 		rows, err := service.Memberships(c.Request.Context())
 		if err != nil {
 			send(c, nil, err)

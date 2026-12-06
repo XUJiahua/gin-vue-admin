@@ -68,6 +68,8 @@ jobs:
           cache-dependency-path: server/go.sum
       - run: pnpm install --frozen-lockfile
         working-directory: web
+      - run: pnpm run test:state
+        working-directory: web
       - run: pnpm run lint:starter
         working-directory: web
       - run: pnpm run build
@@ -76,6 +78,10 @@ jobs:
         working-directory: web
       - run: pnpm run test:e2e
         working-directory: web
+      - run: pnpm run test:e2e
+        working-directory: web
+        env:
+          STARTER_E2E_APPLICATION: '1'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

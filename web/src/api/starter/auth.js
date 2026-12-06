@@ -1,11 +1,10 @@
-import request from '@/utils/request'
-
-export const getStarterProviders = () => request({
-  url: '/starter/auth/providers', method: 'get', donNotShowLoading: true
-})
-export const getStarterSession = () => request({
-  url: '/starter/auth/session', method: 'get', donNotShowLoading: true
-})
-export const endStarterSession = () => request({
-  url: '/starter/auth/logout', method: 'post'
+import request from '@/api/starter/client'
+import { session } from '@/starter/session'
+export const getStarterProviders = () => request({ url: '/starter/auth/providers', method: 'get', publicRequest: true, sessionOnly: true })
+export const getStarterSession = () => request({ url: '/starter/auth/session', method: 'get', sessionOnly: true })
+export const endStarterSession = () => request({ url: '/starter/auth/logout', method: 'post', sessionOnly: true, publicRequest: true })
+export const passwordLogin = (data) => session.authenticate(async () => {
+  await endStarterSession()
+  const result = await request({ url: '/base/login', method: 'post', data, publicRequest: true, sessionOnly: true })
+  return { token: result.data.token }
 })

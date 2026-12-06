@@ -1,0 +1,65 @@
+import { test, expect } from '@playwright/test'
+const me = { principal: { subject: 'gva:alice' }, memberships: ['alpha', 'beta'].map((tenantId) => ({ tenantId, readScope: 'own', writeScope: 'own' })) }
+const caps = { memberManagement: true, attachments: true, customers: true, managedTenants: ['alpha'], enabledModules: ['projects', 'customers', 'attachments', 'members', 'workorders'] }
+async function context(page) {
+  await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: me } }))
+  await page.route('**/api/starter/capabilities', (route) => route.fulfill({ json: { code: 0, data: caps } }))
+  await page.route('**/api/starter/tenants/**', (route) => route.fulfill({ json: { code: 0, data: [] } }))
+}
+async function customerDraft(page) {
+  await context(page)
+  await page.goto('/#/starter/customers')
+  await page.getByRole('button', { name: '新建客户' }).click()
+  await page.getByRole('textbox', { name: '客户名称' }).fill('未保存客户')
+}
+test('one declaration supplies navigation, home, title and deep links without admin menus', async ({ page }) => {
+  const admin = []; page.on('request', (req) => { if (/getMenu|getUserInfo|asyncMenu/.test(req.url())) admin.push(req.url()) })
+  await context(page); await page.goto('/#/starter')
+  await expect(page.getByRole('main')).toHaveCount(1)
+  await expect(page.getByRole('navigation').getByRole('link', { name: '客户管理' })).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: '客户管理' }).click()
+  await expect(page.getByRole('heading', { name: '客户管理' })).toBeVisible()
+  await expect(page).toHaveTitle(/客户管理/)
+  await page.reload(); await expect(page.getByRole('heading', { name: '客户管理' })).toBeVisible()
+  await page.goto('/#/starter/unknown'); await expect(page.getByText('404：页面不存在')).toBeVisible()
+  expect(admin).toEqual([])
+})
+test('tenant and same-route query navigation cancel atomically with dirty input', async ({ page }) => {
+  await customerDraft(page)
+  const original = page.url()
+  const storage = await page.evaluate(() => ({ ...sessionStorage }))
+  await page.evaluate(() => { window.location.hash = '/starter/customers?tenant=beta' })
+  await page.getByRole('button', { name: '继续编辑' }).click()
+  expect(page.url()).toBe(original)
+  await expect(page.getByRole('textbox', { name: '客户名称' })).toHaveValue('未保存客户')
+  expect(await page.evaluate(() => ({ ...sessionStorage }))).toEqual(storage)
+})
+test('focus refresh retains dirty form and 503 preserves draft while locking submit', async ({ page }) => {
+  await customerDraft(page)
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByRole('textbox', { name: '客户名称' })).toHaveValue('未保存客户')
+  await page.route('**/api/starter/capabilities', (route) => route.fulfill({ status: 503, json: { code: 503, msg: '身份服务暂不可用' } }))
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByRole('textbox', { name: '客户名称' })).toHaveValue('未保存客户')
+  await expect(page.getByRole('alert').filter({ hasText: '503' })).toBeVisible()
+  expect(await page.getByRole('dialog').locator('form').evaluate((form) => form.inert)).toBe(true)
+})
+test('write-only projects create without issuing a list GET', async ({ page }) => {
+  await context(page)
+  await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: { ...me, memberships: [{ tenantId: 'alpha', readScope: 'none', writeScope: 'own' }] } } }))
+  let lists = 0
+  await page.route('**/api/starter/tenants/**', (route) => { if (route.request().method() === 'GET') lists++; return route.fulfill({ json: { code: 0, data: { id: 'created' } } }) })
+  await page.goto('/#/starter/projects'); await page.getByRole('button', { name: '新建项目' }).click()
+  await page.getByRole('dialog').getByRole('textbox').fill('只写创建')
+  await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/ }).click()
+  await expect(page.getByRole('dialog')).toBeHidden(); expect(lists).toBe(0)
+})
+for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 }); await context(page); await page.goto('/#/starter')
+  if (width < 800) {
+    const button = page.getByRole('button', { name: '打开业务导航' })
+    await button.click(); await expect(page.getByRole('dialog', { name: '业务导航' })).toBeVisible()
+    await page.keyboard.press('Escape'); await expect(button).toBeFocused()
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})

@@ -30,7 +30,7 @@
               :validate-on-rule-change="false"
               @keyup.enter="submitForm"
             >
-              <el-form-item prop="username" class="mb-6">
+              <el-form-item prop="username" label="用户名" class="mb-6">
                 <el-input
                   v-model="loginFormData.username"
                   size="large"
@@ -38,7 +38,7 @@
                   suffix-icon="user"
                 />
               </el-form-item>
-              <el-form-item prop="password" class="mb-6">
+              <el-form-item prop="password" label="密码" class="mb-6">
                 <el-input
                   v-model="loginFormData.password"
                   show-password
@@ -130,11 +130,14 @@
 </template>
 
 <script setup>
-  import { captcha } from '@/api/user'
+  import request from '@/api/starter/client'
+  import { session } from '@/starter/session'
+  import { clearContext } from '@/starter/context'
+  const captcha = () => request({ url: '/base/captcha', method: 'post', publicRequest: true, sessionOnly: true })
   import { checkDB } from '@/api/initdb'
   import BottomInfo from '@/components/bottomInfo/bottomInfo.vue'
   import { reactive, ref, onMounted } from 'vue'
-  import { getStarterProviders } from '@/api/starter/auth'
+  import { getStarterProviders, passwordLogin } from '@/api/starter/auth'
   import { ElMessage } from 'element-plus'
   import { useRouter } from 'vue-router'
   import { useUserStore } from '@/pinia/modules/user'
@@ -151,7 +154,10 @@
     try { const result = await getStarterProviders(); starterProviders.value = result.data || [] }
     catch { starterProviders.value = [] }
   })
-  const startSSO = (provider) => { window.location.assign(provider.loginUrl) }
+  const startSSO = async (provider) => {
+    try { await session.authenticate(async () => { window.location.assign(provider.loginUrl); return new Promise(() => {}) }) }
+    catch (err) { ElMessage.error(err.message) }
+  }
   const captchaRequiredLength = ref(6)
   // 验证函数
   const checkUsername = (rule, value, callback) => {
@@ -218,7 +224,13 @@
 
   const userStore = useUserStore()
   const login = async () => {
-    return await userStore.LoginIn(loginFormData)
+    try {
+      await passwordLogin(loginFormData)
+      clearContext()
+      const redirect = router.currentRoute.value.query.redirect
+      await router.replace(typeof redirect === 'string' && (redirect === '/starter' || redirect.startsWith('/starter/')) && router.resolve(redirect).name !== 'StarterNotFound' ? redirect : '/starter')
+      return true
+    } catch (err) { ElMessage.error(err.message); return false }
   }
   const submitForm = () => {
     loginForm.value.validate(async (v) => {

@@ -5,6 +5,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacytools"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -68,7 +69,7 @@ func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gi
 	if cfg.Starter.LegacyAdmin && cfg.Starter.BootstrapEnabled() {
 		add("POST", "/init/initdb")
 	}
-	for _, name := range append([]string{"projects"}, cfg.Starter.Modules...) {
+	for _, name := range []string{"projects"} {
 		path := "/starter/tenants/:tenantID/" + name
 		for _, method := range []string{"GET", "POST"} {
 			add(method, path)
@@ -77,6 +78,16 @@ func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gi
 			add(method, path+"/:id")
 		}
 	}
+	routes, err := modules.Routes(db, cfg.Starter.Modules)
+	if err != nil {
+		panic(err)
+	}
+	for _, route := range routes {
+		add(route.Method, "/starter"+route.Path)
+	}
+	// No implicit HEAD aliases. CORS OPTIONS is handled by framework middleware;
+	// modules may not add anonymous HEAD/OPTIONS handlers.
+
 	result := []gin.HandlerFunc{func(c *gin.Context) {
 		if c.FullPath() == "" {
 			c.AbortWithStatus(http.StatusNotFound)

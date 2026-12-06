@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@/api/starter/client'
 import { projectsPath } from './paths'
 
 export const getMemberships = () => request({ url: '/starter/me', method: 'get' })
