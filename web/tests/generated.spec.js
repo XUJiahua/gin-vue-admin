@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
 async function signIn(page, username = 'alice') {
   await page.goto('/#/starter/workorders')
   await expect(page).toHaveURL(/#\/login/)
@@ -91,6 +92,7 @@ test('workorder captions and unknown fallback preserve actual API enum values', 
     await route.fulfill({ response, json: body })
   })
   const mutations = []
+  let previousHintId
   page.on('request', (req) => { if (req.method() === 'PATCH' && req.url().endsWith(`/workorders/${record.id}`)) mutations.push(req.postDataJSON().status) })
   for (const [value, caption, choice, expected] of [
     ['future_paused', '未知状态（future_paused）', '已关闭', 'closed'],
@@ -102,9 +104,14 @@ test('workorder captions and unknown fallback preserve actual API enum values', 
     await row.getByRole('button', { name: '编辑', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.locator('.el-form-item').filter({ hasText: '状态' })).toContainText(caption)
-    await expect(dialog.locator('#workorders-status-unknown')).toHaveText(caption)
-    await expect(dialog.locator('#workorders-status-unknown')).toBeVisible()
-    await expect(dialog.getByRole('combobox', { name: '状态' })).toHaveAttribute('aria-describedby', 'workorders-status-unknown')
+    const hint = dialog.locator('.enum-hint')
+    await expect(hint).toHaveText(caption)
+    await expect(hint).toBeVisible()
+    const hintId = await hint.getAttribute('id')
+    expect(hintId).toBeTruthy()
+    if (previousHintId) expect(hintId).toBe(previousHintId)
+    previousHintId = hintId
+    await expect(dialog.getByRole('combobox', { name: '状态' })).toHaveAttribute('aria-describedby', hintId)
     await page.evaluate(() => document.fonts.ready)
     const screenshot = test.info().outputPath(value === null ? 'empty-status-form.png' : 'unknown-status-form.png')
     await page.screenshot({ path: screenshot, animations: 'disabled' })
@@ -127,4 +134,91 @@ test('workorder captions and unknown fallback preserve actual API enum values', 
     await expect(row.getByRole('cell', { name: choice, exact: true })).toBeVisible()
   }
   expect(mutations).toEqual(['closed', 'in_progress'])
+})
+
+test('two generated instances in one Vue app isolate description IDs through lifecycle changes', async ({ page, request }) => {
+  const errors = []; page.on('pageerror', (error) => errors.push(error.message))
+  await signIn(page)
+  const token = await page.evaluate(() => localStorage.getItem('token'))
+  const created = await request.post('http://127.0.0.1:18888/starter/tenants/alpha/workorders', {
+    headers: { 'x-token': token }, data: { title: '双实例上下文工单', status: 'open', priority: 1, urgent: false }
+  })
+  expect(created.ok()).toBe(true)
+  const record = (await created.json()).data
+  let reads = 0; let mutations = 0
+  await page.route('**/api/starter/tenants/alpha/workorders*', async (route) => {
+    if (route.request().method() !== 'GET') { mutations++; return route.continue() }
+    const unknown = `instance_unknown_${++reads}`
+    const response = await route.fetch(); const body = await response.json()
+    body.data = body.data.filter((item) => item.id === record.id).map((item) => ({ ...item, status: unknown }))
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/tests/fixtures/generated-instances.html')
+  const first = page.getByTestId('first-instance'), second = page.getByTestId('second-instance')
+  const unknownCell = (section) => section.getByRole('cell', { name: /未知状态（/ })
+  await expect(unknownCell(first)).toBeVisible(); await expect(unknownCell(second)).toBeVisible()
+  const firstCaption = await unknownCell(first).textContent(), secondCaption = await unknownCell(second).textContent()
+  expect(new Set([firstCaption, secondCaption]).size).toBe(2); expect(reads).toBe(2)
+
+  await second.getByRole('button', { name: '编辑', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: '工单', exact: true })).toHaveCount(1)
+  // Invoke the other real Edit button's Vue handler under the modal backdrop.
+  // No DOM nodes/inputs are copied or inserted and no component state is exposed.
+  await first.getByRole('button', { name: '编辑', exact: true }).evaluate((button) => button.click())
+  const dialogs = page.getByRole('dialog', { name: '工单', exact: true, includeHidden: true })
+  await expect(dialogs).toHaveCount(2)
+  const firstDialog = dialogs.filter({ has: page.locator('.enum-hint').filter({ hasText: firstCaption }) })
+  const secondDialog = dialogs.filter({ has: page.locator('.enum-hint').filter({ hasText: secondCaption }) })
+  await expect(firstDialog).toBeVisible(); await expect(secondDialog).toBeVisible()
+  // Keep the actual dialog elements across field updates, when their hint disappears.
+  const a = await firstDialog.elementHandle(), b = await secondDialog.elementHandle()
+  const relation = (dialog) => dialog.evaluate((root) => {
+    const input = root.querySelector('[role="combobox"][aria-label="状态"]')
+    const hint = root.querySelector('.enum-hint')
+    const id = input?.getAttribute('aria-describedby') || null
+    const target = id ? document.getElementById(id) : null
+    return { id, ownId: hint?.id || null, ownText: hint?.textContent || null, resolvedText: target?.textContent || null,
+      resolvesOwn: Boolean(target && target === hint && root.contains(target)),
+      occurrences: id ? [...document.querySelectorAll('[id]')].filter((node) => node.id === id).length : 0 }
+  })
+  const initial = { first: await relation(a), second: await relation(b), firstCaption, secondCaption, reads }
+  await writeFile(test.info().outputPath('two-instance-initial.json'), JSON.stringify(initial, null, 2))
+  expect(initial.first.id).toBeTruthy(); expect(initial.second.id).toBeTruthy()
+  expect(initial.first.id).not.toBe(initial.second.id)
+  for (const [value, caption] of [[initial.first, firstCaption], [initial.second, secondCaption]]) {
+    expect(value).toMatchObject({ ownId: value.id, ownText: caption, resolvedText: caption, resolvesOwn: true, occurrences: 1 })
+  }
+  await firstDialog.getByRole('combobox', { name: '状态', includeHidden: true }).press('Enter')
+  await page.getByRole('option', { name: '已关闭', exact: true }).click()
+  await expect.poll(() => relation(a)).toMatchObject({ id: null, ownId: null })
+  await expect.poll(() => relation(b)).toEqual(initial.second)
+  expect(await page.evaluate((id) => document.getElementById(id) === null, initial.first.id)).toBe(true)
+
+  // Original context refresh updates both real components without remounting drafts.
+  await page.getByRole('button', { name: '刷新原上下文', exact: true }).evaluate((button) => button.click())
+  await expect(page.getByTestId('fixture-status')).toHaveText('上下文已刷新')
+  await expect.poll(() => reads).toBe(4)
+  await expect.poll(() => relation(a)).toMatchObject({ id: null, ownId: null })
+  await expect.poll(() => relation(b)).toEqual(initial.second)
+  await page.getByRole('button', { name: '卸载第一实例', exact: true }).evaluate((button) => button.click())
+  await expect(first).toHaveCount(0); await expect(dialogs).toHaveCount(1)
+  expect(await a.evaluate((node) => node.isConnected)).toBe(false)
+  await expect.poll(() => relation(b)).toEqual(initial.second)
+
+  await page.getByRole('button', { name: '挂载第一实例', exact: true }).evaluate((button) => button.click())
+  await expect(unknownCell(first)).toBeVisible(); await expect.poll(() => reads).toBe(5)
+  const remountCaption = await unknownCell(first).textContent()
+  await first.getByRole('button', { name: '编辑', exact: true }).evaluate((button) => button.click())
+  await expect(dialogs).toHaveCount(2)
+  const remountedDialog = dialogs.filter({ has: page.locator('.enum-hint').filter({ hasText: remountCaption }) })
+  const remounted = await remountedDialog.elementHandle(), remountedRelation = await relation(remounted)
+  expect(remountedRelation.id).not.toBe(initial.second.id)
+  expect(remountedRelation).toMatchObject({ ownId: remountedRelation.id, ownText: remountCaption, resolvedText: remountCaption, resolvesOwn: true, occurrences: 1 })
+  await expect.poll(() => relation(b)).toEqual(initial.second)
+  await writeFile(test.info().outputPath('two-instance-lifecycle.json'), JSON.stringify({ initial, remounted: remountedRelation, second: await relation(b), reads, mutations }, null, 2))
+  await page.getByRole('button', { name: '卸载全部实例', exact: true }).evaluate((button) => button.click())
+  await expect(first).toHaveCount(0); await expect(second).toHaveCount(0); await expect(dialogs).toHaveCount(0)
+  await expect(page.locator('.enum-hint')).toHaveCount(0)
+  await expect(page.locator('[role="combobox"][aria-describedby]')).toHaveCount(0)
+  expect(mutations).toBe(0); expect(errors).toEqual([])
 })

@@ -36,13 +36,13 @@
           <el-input v-model="form.title" aria-label="标题" :maxlength="160" :disabled="!available || (loading)" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="form.status" v-select-description="!enumFields.status.values.includes(form.status) ? 'workorders-status-unknown' : undefined" aria-label="状态" :placeholder="enumText('status', form.status)" :disabled="!available || (loading)">
+          <el-select v-model="form.status" v-select-description="!enumFields.status.values.includes(form.status) ? enumHintId('status') : undefined" aria-label="状态" :placeholder="enumText('status', form.status)" :disabled="!available || (loading)">
             <el-option v-if="form.status != null && form.status !== '' && !enumFields.status.values.includes(form.status)" :label="enumText('status', form.status)" :value="form.status" disabled />
             <el-option :label="enumText('status', 'open')" value="open" />
             <el-option :label="enumText('status', 'in_progress')" value="in_progress" />
             <el-option :label="enumText('status', 'closed')" value="closed" />
           </el-select>
-          <p v-if="!enumFields.status.values.includes(form.status)" id="workorders-status-unknown" class="enum-hint" v-text="enumText('status', form.status)" />
+          <p v-if="!enumFields.status.values.includes(form.status)" :id="enumHintId('status')" class="enum-hint" v-text="enumText('status', form.status)" />
         </el-form-item>
         <el-form-item label="优先级">
           <el-input-number v-model="form.priority" aria-label="优先级" :min="1" :max="5" :precision="0" :disabled="!available || (loading)" />
@@ -60,13 +60,15 @@
 <script setup>
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal: subject, tenant, available } = usePageContext()
 import * as api from '@/api/starter/generated/workorders'
 
 // Optional, page-local captions; manifest/API enum values stay unchanged.
 const props = defineProps({ enumLabels: { type: Object, default: () => ({}) } })
+const enumHintPrefix = useId()
+const enumHintId = (field) => `${enumHintPrefix}-${field}-unknown`
 const enumFields = {
   status: { label: "状态", values: ["open", "in_progress", "closed"] },
 }
