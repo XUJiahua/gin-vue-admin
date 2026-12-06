@@ -75,7 +75,7 @@ func TestCandidateReceiptIsNotAnAllowlist(t *testing.T) {
 }
 
 func TestRuntimeImportBoundary(t *testing.T) {
-	for _, name := range []string{"github.com/flipped-aurora/gin-vue-admin/server/global", "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator", "github.com/flipped-aurora/gin-vue-admin/server/model/system/request", "github.com/gin-gonic/gin"} {
+	for _, name := range []string{"github.com/flipped-aurora/gin-vue-admin/server/global", "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator", "github.com/flipped-aurora/gin-vue-admin/server/model/system/request", "github.com/gin-gonic/gin", "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"} {
 		data := []byte("package candidate\nimport " + strconv.Quote(name))
 		if err := checkImports("server/internal/starter/modules/demo/service.go", data); err == nil {
 			t.Fatalf("forbidden import accepted: %s", name)

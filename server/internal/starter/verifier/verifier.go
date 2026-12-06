@@ -369,7 +369,7 @@ func checkImports(path string, data []byte) error {
 		} else if strings.Contains(strings.Split(name, "/")[0], ".") && !thirdParty[name] {
 			return fmt.Errorf("candidate third-party import requires contract review: %s", name)
 		}
-		if strings.HasSuffix(path, "/service.go") && (name == "github.com/gin-gonic/gin" || name == "net/http" || name == own+"internal/starter/httpinput") {
+		if strings.HasSuffix(path, "/service.go") && (name == "github.com/gin-gonic/gin" || name == "net/http" || name == own+"internal/starter/httpinput" || name == own+"internal/starter/routecontract") {
 			return fmt.Errorf("business service imports HTTP adapter: %s", name)
 		}
 	}
