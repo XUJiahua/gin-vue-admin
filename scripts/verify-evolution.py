@@ -108,14 +108,22 @@ func main(){db,e:=gorm.Open(sqlite.Open(os.Getenv("STARTER_DATABASE_DSN")),&gorm
 '''
 
 
-def verify_candidate(binary, repo, candidate, path):
-    run([str(binary), '-repo', str(repo), '-candidate', str(candidate), '-report', str(path)])
+def verify_candidate(binary, repo, candidate, path, historical_web):
+    # The frozen v1 Go verifier invokes the web checker by a repository path.
+    # Select its exact baseline checker as part of the frozen toolchain, without
+    # editing either the upgraded application's v2 checker or any assertion.
+    launcher=binary.parent/'historical-node';launcher.mkdir(exist_ok=True)
+    node=launcher/'node';real_node=shutil.which('node')
+    node.write_text('#!'+sys.executable+'\nimport os,sys\nreal='+repr(real_node)+'\nexpected='+repr(str(repo/'scripts/verify-generated-web.mjs'))+'\nhistorical='+repr(str(historical_web))+'\nargs=sys.argv[1:]\nif args and args[0]==expected:args[0]=historical\nos.execv(real,[real,*args])\n')
+    node.chmod(0o700)
+    env={**os.environ,'PATH':str(launcher)+os.pathsep+os.environ['PATH']}
+    run([str(binary), '-repo', str(repo), '-candidate', str(candidate), '-report', str(path)],env=env)
     report = json.loads(path.read_text())
     assert report['status'] == 'passed' and report['passed'] == 28 and report['expected'] == 28
     return {'baselineCommit': report['baselineCommit'], 'status':report['status'], 'passed':28, 'expected':28, 'candidateSha256':report['candidateSha256']}
 
 
-def application(tmp, reports, generator, verifier, setup, config):
+def application(tmp, reports, generator, verifier, historical_web, setup, config):
     name, module = setup['name'], setup['module']
     repo = tmp / name
     app.create(ROOT, config['baseCommit'], name, repo)
@@ -142,7 +150,7 @@ def application(tmp, reports, generator, verifier, setup, config):
         write(file,fixture_source(module,after))
     run(['gofmt','-w','cmd/downstreamfixture'],cwd=repo / 'server')
     before_commit=commit(repo,'Install reviewed downstream module and explicit integration')
-    before=verify_candidate(verifier,repo,candidate,reports / (name+'-before.json'))
+    before=verify_candidate(verifier,repo,candidate,reports / (name+'-before.json'),historical_web)
     db=tmp / (name+'.sqlite')
     subject='gva:'+str(uuid.uuid4())
     env={**os.environ,'STARTER_DATABASE_DSN':str(db),'STARTER_FIXTURE_SUBJECT':subject,'STARTER_FIXTURE_INPUT':json.dumps(manifest['acceptance']['create'])}
@@ -169,7 +177,7 @@ def application(tmp, reports, generator, verifier, setup, config):
         install_frontend(repo, upgraded_dependency_lock)
     for path,sha in business.items():
         assert hashlib.sha256((repo/path).read_bytes()).hexdigest()==sha, 'business file changed during upgrade'
-    after=verify_candidate(verifier,repo,candidate,reports / (name+'-after.json'))
+    after=verify_candidate(verifier,repo,candidate,reports / (name+'-after.json'),historical_web)
     # New operator executable applies only missing 0009; existing application migration/data persist.
     run(['go','build','-o',str(ctl),'./cmd/starterctl'],cwd=repo / 'server')
     run([str(ctl),'migrate','-driver','sqlite'],env=env)
@@ -192,7 +200,7 @@ def application(tmp, reports, generator, verifier, setup, config):
     app.git(repo,'restore','--','web/src/pathInfo.json')
     app.record(repo,config['targetCommit']);lock_commit=commit(repo,'Record reviewed and verified Starter base')
     app.clean(repo)
-    return {'application':name,'module':module,'baseCommit':config['baseCommit'],'targetCommit':config['targetCommit'],'beforeCommit':before_commit,'afterMergeCommit':after_commit,'lockCommit':lock_commit,'before':before,'after':after,'dependencyLocks':{'before':dependency_lock,'after':upgraded_dependency_lock,'independentInstall':True},'businessFileHashes':business,'businessFilesChanged':0,'database':'independent SQLite; old row/audits/ledger preserved; new correlated audit verified','checks':['full Go vet/race/test/build','Vue production build','starterd compile','explicit static registry/config/router integration retained'],'productionModuleActivation':'requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled'}
+    return {'application':name,'module':module,'baseCommit':config['baseCommit'],'targetCommit':config['targetCommit'],'beforeCommit':before_commit,'afterMergeCommit':after_commit,'lockCommit':lock_commit,'before':before,'after':after,'dependencyLocks':{'before':dependency_lock,'after':upgraded_dependency_lock,'independentInstall':True},'historicalWebVerifierSHA256':hashlib.sha256(historical_web.read_bytes()).hexdigest(),'businessFileHashes':business,'businessFilesChanged':0,'database':'independent SQLite; old row/audits/ledger preserved; new correlated audit verified','checks':['full Go vet/race/test/build','Vue production build','starterd compile','explicit static registry/config/router integration retained'],'productionModuleActivation':'requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled'}
 
 
 def main():
@@ -218,7 +226,7 @@ def main():
             archive.extractall(historical,filter='data')
         for binary,package in [(generator,'startergen'),(verifier,'starterverify')]:
             run(['go','build','-o',str(binary),'./cmd/'+package],cwd=historical / 'server')
-        apps=[application(tmp,reports,generator,verifier,setup,config) for setup in config['applications']]
+        apps=[application(tmp,reports,generator,verifier,historical/'scripts/verify-generated-web.mjs',setup,config) for setup in config['applications']]
     (reports / 'report.json').write_text(json.dumps({'format':'starter-evolution-verification/v1','status':'passed','applications':apps,'acceptanceChecks':{'passed':112,'expected':112},'limits':['two synthetic independent local apps','no arbitrary upstream compatibility guarantee','no production deploy or automatic merge','module activation/role ACL explicit per app']},indent=2)+'\n')
     print(json.dumps({'status':'passed','applications':2,'acceptance':'112/112','businessFilesChanged':0}))
 if __name__=='__main__':main()
