@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="flex justify-between fixed top-0 left-0 right-0 z-10 h-16 bg-white text-slate-700 dark:text-slate-300 dark:bg-slate-900 shadow dark:shadow-gray-700 items-center px-2"
-  >
+  <HeaderFrame>
     <div class="flex items-center cursor-pointer flex-1">
       <div
         class="flex items-center justify-center cursor-pointer"
@@ -102,10 +100,11 @@
         </template>
       </el-dropdown>
     </div>
-  </div>
+  </HeaderFrame>
 </template>
 
 <script setup>
+  import HeaderFrame from './frame.vue'
   import tools from './tools.vue'
   import CustomPic from '@/components/customPic/index.vue'
   import { useUserStore } from '@/pinia/modules/user'

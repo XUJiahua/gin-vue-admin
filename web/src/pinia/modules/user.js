@@ -1,13 +1,11 @@
-import { endStarterSession } from '@/api/starter/auth'
-import { login, getUserInfo } from '@/api/user'
-import { jsonInBlacklist } from '@/api/jwt'
+import { session, epochs } from '@/starter/session'
+import { clearContext } from '@/starter/context'
+import { endStarterSession, passwordLogin } from '@/api/starter/auth'
+import { getUserInfo } from '@/api/user'
 import router from '@/router/index'
-import { ElLoading, ElMessage } from 'element-plus'
+import { ElLoading } from 'element-plus'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useRouterStore } from './router'
-import { useCookies } from '@vueuse/integrations/useCookies'
-import { useStorage } from '@vueuse/core'
 
 import { useAppStore } from '@/pinia'
 
@@ -21,9 +19,8 @@ export const useUserStore = defineStore('user', () => {
     headerImg: '',
     authority: {}
   })
-  const token = useStorage('token', '')
-  const xToken = useCookies()
-  const currentToken = computed(() => token.value || xToken.get('x-token') || '')
+  // Read-only projection: legacy display consumers cannot create another writer.
+  const currentToken = computed(() => { void epochs.sessionEpoch; return session.token() })
 
   const setUserInfo = (val) => {
     userInfo.value = val
@@ -36,10 +33,7 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  const setToken = (val) => {
-    token.value = val
-    xToken.value = val
-  }
+  const setToken = () => { throw new Error('凭据仅允许由 Starter 会话控制器写入') }
 
   const NeedInit = async () => {
     await ClearStorage()
@@ -68,50 +62,9 @@ export const useUserStore = defineStore('user', () => {
         text: '登录中，请稍候...'
       })
 
-      const res = await login(loginInfo)
-
-      if (res.code !== 0) {
-        return false
-      }
-      // Switching to a password login explicitly ends any external business session.
-      await endStarterSession()
-
-      // 登陆成功，设置用户信息和权限相关信息
-      setUserInfo(res.data.user)
-      setToken(res.data.token)
-
-      // Business users may enter Starter without permission to load admin menus.
-      const redirect = router.currentRoute.value.query.redirect
-      if (typeof redirect === 'string' && redirect.startsWith('/starter/') && router.resolve(redirect).meta.starterBusiness) {
-        await router.replace(redirect)
-        return true
-      }
-
-      // 初始化路由信息
-      const routerStore = useRouterStore()
-      await routerStore.SetAsyncRouter()
-      const asyncRouters = routerStore.asyncRouters
-
-      // 注册到路由表里
-      asyncRouters.forEach((asyncRouter) => {
-        router.addRoute(asyncRouter)
-      })
-
-      if(router.currentRoute.value.query.redirect) {
-        await router.replace(router.currentRoute.value.query.redirect)
-        return true
-      }
-
-      if (!router.hasRoute(userInfo.value.authority.defaultRouter)) {
-        ElMessage.error('不存在可以登陆的首页，请联系管理员进行配置')
-      } else {
-        await router.replace({ name: userInfo.value.authority.defaultRouter })
-      }
-
-      const isWindows = /windows/i.test(navigator.userAgent)
-      window.localStorage.setItem('osType', isWindows ? 'WIN' : 'MAC')
-
-      // 全部操作均结束，关闭loading并返回
+      await passwordLogin(loginInfo)
+      clearContext()
+      await router.replace('/starter')
       return true
     } catch (error) {
       console.error('LoginIn error:', error)
@@ -122,28 +75,14 @@ export const useUserStore = defineStore('user', () => {
   }
   /* 登出*/
   const LoginOut = async () => {
-    const res = await jsonInBlacklist()
-
-    // 登出失败
-    if (res.code !== 0) {
-      return
-    }
-
-    await ClearStorage()
-
-    // 把路由定向到登录页，无需等待直接reload
-    router.push({ name: 'Login', replace: true })
-    window.location.reload()
+    await session.authenticate(() => endStarterSession())
+    clearContext()
+    await router.replace('/login')
   }
-  /* 清理数据 */
+  /* Explicit caller action; asynchronous request interceptors never call this. */
   const ClearStorage = async () => {
-    token.value = ''
-    // 使用remove方法正确删除cookie
-    xToken.remove()
-    sessionStorage.clear()
-    // 清理所有相关的localStorage项
-    localStorage.removeItem('originSetting')
-    localStorage.removeItem('token')
+    session.invalidate(session.capture())
+    clearContext()
   }
 
   return {

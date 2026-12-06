@@ -1,0 +1,71 @@
+// Framework-independent authority for JavaScript credential and response effects.
+export function createSessionController({ readToken, writeToken, changed = () => {} }) {
+  const state = { sessionEpoch: 0, viewEpoch: 0, mode: readToken() ? 'local' : 'cookie', status: 'unconfirmed' }
+  let authentication = null
+  let observedToken = readToken()
+  const saveToken = (token) => { writeToken(token); observedToken = readToken() }
+  const capture = () => ({ sessionEpoch: state.sessionEpoch, viewEpoch: state.viewEpoch })
+  const sameSession = (stamp) => stamp.sessionEpoch === state.sessionEpoch
+  const current = (stamp) => sameSession(stamp) && stamp.viewEpoch === state.viewEpoch
+  function isolate(status) {
+    state.sessionEpoch++
+    state.viewEpoch++
+    state.status = status
+    changed(state)
+  }
+  function invalidate(stamp) {
+    if (!sameSession(stamp)) return false
+    saveToken('')
+    isolate('expired')
+    return true
+  }
+  function rotate(stamp, token) {
+    if (!sameSession(stamp) || state.mode !== 'local' || !token) return false
+    if (token !== readToken()) {
+      saveToken(token)
+      state.sessionEpoch++
+      changed(state)
+    }
+    return true
+  }
+  // A failed/timeout Cookie mutation may have executed remotely. Keep auth locked
+  // until an explicit retry resolves it; never queue a replacement login behind it.
+  async function runAuthentication(operation, recoveringLogout = false) {
+    if (authentication || state.status === 'redirecting' || (state.status === 'auth-unknown' && !recoveringLogout)) throw new Error('认证变更结果未知或仍在进行，请先重试退出')
+    isolate('auth-changing')
+    let stamp = capture()
+    authentication = Promise.resolve().then(() => operation({
+      logoutConfirmed() {
+        if (!sameSession(stamp)) throw new Error('认证操作已过时')
+        saveToken(''); state.mode = 'cookie'; state.sessionEpoch++; stamp = capture(); changed(state)
+      }
+    }))
+    try {
+      const result = await authentication
+      if (!sameSession(stamp)) throw new Error('认证操作已过时')
+      if (result?.token) { saveToken(result.token); state.mode = 'local' }
+      else { saveToken(''); state.mode = 'cookie' }
+      state.sessionEpoch++
+      state.status = result?.external ? 'redirecting' : 'unconfirmed'
+      return result
+    } catch (err) { if (sameSession(stamp)) state.status = !recoveringLogout && err.response ? 'unconfirmed' : 'auth-unknown'; throw err }
+    finally { authentication = null; changed(state) }
+  }
+  // Recovery can only end the uncertain session. It cannot accept credentials or
+  // start SSO, and even a known server refusal must leave authentication locked.
+  async function recoverLogout(operation) {
+    if (state.status !== 'auth-unknown') throw new Error('当前没有需要恢复的未知会话')
+    return runAuthentication(async ({ logoutConfirmed }) => { await operation(); logoutConfirmed() }, true)
+  }
+  function retryAuthentication() { if (!authentication && state.status === 'auth-unknown') state.status = 'unconfirmed' }
+  return { state, capture, sameSession, current, invalidate, rotate, authenticate: (operation) => runAuthentication(operation), recoverLogout, retryAuthentication,
+    changeView() { state.viewEpoch++; changed(state) },
+    reconcile() {
+      if (readToken() === observedToken) return false
+      observedToken = readToken(); isolate('unconfirmed'); return true
+    },
+    allowsRequests() { return ['unconfirmed', 'ready'].includes(state.status) },
+    token: readToken,
+    confirm() { state.status = 'ready'; changed(state) }
+  }
+}

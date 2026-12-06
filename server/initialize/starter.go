@@ -11,13 +11,13 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/gin-gonic/gin"
 )
 
-func registerStarter(engine *gin.Engine) {
+func registerStarter(engine *gin.Engine, businessRoutes []routecontract.Route) {
 	auth, err := starterOIDC()
 	if err != nil {
 		panic(fmt.Errorf("starter OIDC initialization failed: %w", err))
@@ -42,6 +42,7 @@ func registerStarter(engine *gin.Engine) {
 	customerEnabled := global.GVA_CONFIG.Starter.Customers
 	memberService := members.New(global.GVA_DB)
 	group.GET("/capabilities", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
 		if _, err := identity.FromContext(c.Request.Context()); err != nil {
 			c.AbortWithStatus(401)
 			return
@@ -59,7 +60,17 @@ func registerStarter(engine *gin.Engine) {
 			c.JSON(status, gin.H{"code": status, "msg": "capabilities unavailable"})
 			return
 		}
-		c.JSON(200, gin.H{"code": 0, "data": gin.H{"memberManagement": memberEnabled, "managedTenants": tenants, "attachments": attachmentEnabled, "customers": customerEnabled}})
+		enabled := append([]string{"projects"}, global.GVA_CONFIG.Starter.Modules...)
+		if customerEnabled {
+			enabled = append(enabled, "customers")
+		}
+		if attachmentEnabled {
+			enabled = append(enabled, "attachments")
+		}
+		if memberEnabled {
+			enabled = append(enabled, "members")
+		}
+		c.JSON(200, gin.H{"code": 0, "data": gin.H{"enabledModules": enabled, "memberManagement": memberEnabled, "managedTenants": tenants, "attachments": attachmentEnabled, "customers": customerEnabled}})
 	})
 	if customerEnabled {
 		customerGroup := group.Group("")
@@ -74,7 +85,5 @@ func registerStarter(engine *gin.Engine) {
 	memberGroup := group.Group("")
 	memberGroup.Use(middleware.StarterMemberWrites())
 	members.Register(memberGroup, members.New(global.GVA_DB), global.GVA_CONFIG.Starter.MemberManagement)
-	if err := modules.Register(group, global.GVA_DB, global.GVA_CONFIG.Starter.Modules); err != nil {
-		panic(err)
-	}
+	routecontract.Register(group.Group("", middleware.StarterBusinessWrites()), businessRoutes)
 }

@@ -1,36 +1,18 @@
+import { pages } from '@/starter/modules'
 import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   {
-    path: '/starter/customers', name: 'StarterCustomers', component: () => import('@/view/starter/customers.vue'), meta: { title: '客户管理', starterBusiness: true }
-  },
-  {
-    path: '/starter/attachments',
-    name: 'StarterAttachments',
-    meta: { title: '业务附件', starterBusiness: true },
-    component: () => import('@/view/starter/attachments.vue')
-  },
-  {
-    path: '/starter/members',
-    name: 'StarterMembers',
-    meta: { title: '成员管理', starterBusiness: true },
-    component: () => import('@/view/starter/members.vue')
-  },
-  {
-    path: '/starter/workorders',
-    name: 'StarterWorkorders',
-    meta: { title: '工单管理', starterBusiness: true },
-    component: () => import('@/view/starter/generated/workorders.vue')
-  },
-  {
-    path: '/starter/projects',
-    name: 'StarterProjects',
-    meta: { title: '项目管理', starterBusiness: true },
-    component: () => import('@/view/starter/projects.vue')
+    path: '/starter', component: () => import('@/view/layout/application.vue'), meta: { starterBusiness: true },
+    children: [
+      { path: '', name: 'StarterHome', component: () => import('@/view/starter/home.vue'), meta: { title: '工作台' } },
+      ...pages.map((page) => ({ path: page.path, name: page.name, component: page.component, meta: { title: page.title } })),
+      { path: ':unknown(.*)', name: 'StarterNotFound', component: () => import('@/view/starter/home.vue'), meta: { title: '页面不存在' } }
+    ]
   },
   {
     path: '/',
-    redirect: import.meta.env.VITE_STARTER_ENTRY === '1' ? '/starter/projects' : '/login'
+    redirect: import.meta.env.VITE_STARTER_ENTRY === '1' ? '/starter' : '/login'
   },
   {
     path: '/init',

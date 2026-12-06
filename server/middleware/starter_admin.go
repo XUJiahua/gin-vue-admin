@@ -5,6 +5,8 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacytools"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -18,6 +20,19 @@ const starterAdminVerified = "starter.admin.authorized"
 // The positive allowlist uses Gin's matched route pattern, not caller path hints.
 // All other registered paths (including future plugins) inherit the admin gate.
 func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gin.HandlerFunc {
+	routes, err := modules.Routes(db, cfg.Starter.Modules)
+	if err != nil {
+		panic(err)
+	}
+	return StarterBoundaryRoutes(db, cfg, routes, staticPaths...)
+}
+
+// StarterBoundaryRoutes consumes the same immutable assembly subsequently
+// registered by startup; modules cannot nominate anonymous/public profiles.
+func StarterBoundaryRoutes(db *gorm.DB, cfg config.Server, routes []routecontract.Route, staticPaths ...string) []gin.HandlerFunc {
+	if err := routecontract.Validate(routes); err != nil {
+		panic(err)
+	}
 	prefix := cfg.System.RouterPrefix
 	public := map[string]bool{}
 	add := func(method, path string) { public[method+" "+prefix+path] = true }
@@ -68,7 +83,7 @@ func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gi
 	if cfg.Starter.LegacyAdmin && cfg.Starter.BootstrapEnabled() {
 		add("POST", "/init/initdb")
 	}
-	for _, name := range append([]string{"projects"}, cfg.Starter.Modules...) {
+	for _, name := range []string{"projects"} {
 		path := "/starter/tenants/:tenantID/" + name
 		for _, method := range []string{"GET", "POST"} {
 			add(method, path)
@@ -77,6 +92,12 @@ func StarterBoundary(db *gorm.DB, cfg config.Server, staticPaths ...string) []gi
 			add(method, path+"/:id")
 		}
 	}
+	for _, route := range routes {
+		add(route.Method, "/starter"+route.Path)
+	}
+	// No implicit HEAD aliases. CORS OPTIONS is handled by framework middleware;
+	// modules may not add anonymous HEAD/OPTIONS handlers.
+
 	result := []gin.HandlerFunc{func(c *gin.Context) {
 		if c.FullPath() == "" {
 			c.AbortWithStatus(http.StatusNotFound)

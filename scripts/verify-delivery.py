@@ -19,7 +19,11 @@ JWT = 'ci-jwt-independent-4f7866d6ff294f50a1f5d9e4'
 OBSERVE = 'ci-observe-independent-fdf13c4a1eea4438ba21343c'
 OWNER = 'starter_owner'
 APP = 'starter_app'
-BASE = 'http://127.0.0.1:18081'
+PG_PORT = int(os.environ.get('STARTER_DELIVERY_POSTGRES_PORT', '5432'))
+BASE_PORT = int(os.environ.get('STARTER_DELIVERY_BASE_PORT', '18081'))
+NAME_PREFIX = os.environ.get('STARTER_DELIVERY_NAME_PREFIX', 'starter-delivery')
+IMAGE = NAME_PREFIX + ':ci'
+BASE = f'http://127.0.0.1:{BASE_PORT}'
 checks = []
 containers = []
 
@@ -37,7 +41,7 @@ def scalar(query, db='starter_delivery'):
     return sql(query, db=db).stdout.decode().strip()
 
 def owner_env(db='starter_delivery'):
-    return {**os.environ, 'STARTER_DATABASE_DSN': f'postgres://{OWNER}:owner-ci-only@127.0.0.1:5432/{db}?sslmode=disable', 'DELIVERY_CI_PASSWORD': PASSWORD}
+    return {**os.environ, 'STARTER_DATABASE_DSN': f'postgres://{OWNER}:owner-ci-only@127.0.0.1:{PG_PORT}/{db}?sslmode=disable', 'DELIVERY_CI_PASSWORD': PASSWORD}
 
 def ctl(*args, db='starter_delivery'):
     return run([str(OUT / 'starterctl'), *args], env=owner_env(db)).stdout
@@ -76,11 +80,11 @@ def grants(db='starter_delivery'):
 
 def start(name, port, db):
     public = f'http://127.0.0.1:{port}'
-    env = {'STARTER_LISTEN': f'127.0.0.1:{port}', 'STARTER_PUBLIC_URL': public, 'STARTER_LOOPBACK_TEST': '1', 'STARTER_DATABASE_DSN': f'postgres://{APP}:app-ci-only@127.0.0.1:5432/{db}?sslmode=disable', 'STARTER_JWT_KEY': JWT, 'STARTER_OBSERVE_TOKEN': OBSERVE}
+    env = {'STARTER_LISTEN': f'127.0.0.1:{port}', 'STARTER_PUBLIC_URL': public, 'STARTER_LOOPBACK_TEST': '1', 'STARTER_DATABASE_DSN': f'postgres://{APP}:app-ci-only@127.0.0.1:{PG_PORT}/{db}?sslmode=disable', 'STARTER_JWT_KEY': JWT, 'STARTER_OBSERVE_TOKEN': OBSERVE}
     args = ['docker', 'run', '-d', '--name', name, '--network', 'host', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges']
     for key, value in env.items():
         args += ['-e', key + '=' + value]
-    args += ['starter-delivery:ci']
+    args += [IMAGE]
     run(args)
     containers.append(name)
     for _ in range(60):
@@ -113,7 +117,9 @@ def snapshot(db):
     return result
 
 def main():
-    assert os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('STARTER_DELIVERY_CI') == '1' and PG, 'requires explicitly disposable GitHub CI database'
+    ci = os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('STARTER_DELIVERY_CI') == '1'
+    local = os.environ.get('STARTER_DELIVERY_LOCAL_DISPOSABLE') == '1' and PG and run(['docker','inspect','-f','{{index .Config.Labels "starter.disposable"}}',PG]).stdout.strip() == b'frontend-application-v2'
+    assert PG and (ci or local), 'requires explicitly disposable CI or labelled local database'
     REPORT.mkdir(parents=True, exist_ok=True)
     existing = run(['docker', 'exec', PG, 'psql', '-U', 'starter', '-d', 'starter', '-A', '-t', '-c', "SELECT count(*) FROM pg_roles WHERE rolname IN ('starter_owner','starter_app')"]).stdout.strip()
     if existing == b'0':
@@ -141,8 +147,8 @@ def main():
         result = sql(query, role=APP, password='app-ci-only', check=False)
         assert result.returncode != 0 and b'permission denied' in result.stderr, (query, result.stderr)
     checks.append('11 least-privilege SQL denials; no DDL/account/delegation/proof/global audit access')
-    run(['docker', 'build', '-t', 'starter-delivery:ci', str(OUT)])
-    start('starter-delivery-source', 18081, 'starter_delivery')
+    run(['docker', 'build', '-t', IMAGE, str(OUT)])
+    start(NAME_PREFIX+'-source', BASE_PORT, 'starter_delivery')
     token = login()
     http('/api/starter/me', token='', expected=401)
     http('/api/starter/me', headers={'Cookie': 'x-token=' + token}, expected=401)
@@ -192,7 +198,7 @@ def main():
     assert before == after, 'restored data digests differ'
     ctl('check', db='starter_restored')
     ctl('legacy-schema-check', db='starter_restored')
-    restored = start('starter-delivery-restored', 18082, 'starter_restored')
+    restored = start(NAME_PREFIX+'-restored', BASE_PORT+1, 'starter_restored')
     restored_token = login(base=restored)
     assert http('/api/starter/tenants/alpha/attachments/' + attachment['id'] + '/content', token=restored_token, base=restored)[0] == payload
     restored_customer, _ = data('/api/starter/tenants/alpha/customers/' + customer['id'], token=restored_token, base=restored)
@@ -203,7 +209,7 @@ def main():
     revoked_token = login()
     data('/api/starter/auth/logout', 'POST', token=revoked_token)
     http('/api/starter/me', token=revoked_token, expected=401)
-    second = start('starter-delivery-replica', 18083, 'starter_delivery')
+    second = start(NAME_PREFIX+'-replica', BASE_PORT+2, 'starter_delivery')
     http('/api/starter/me', token=revoked_token, base=second, expected=401)
     checks.append('database logout revocation visible to fresh replica')
     logs = b''

@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@/api/starter/client'
 const path = (tenant, id) => `/starter/tenants/${encodeURIComponent(tenant)}/attachments${id ? '/' + encodeURIComponent(id) : ''}`
 export const listAttachments = (tenant, offset = 0) => request({ url: path(tenant), method: 'get', params: { limit: 20, offset } })
 export const uploadAttachment = (tenant, file) => {

@@ -23,6 +23,11 @@
                 A management platform using Golang and Vue
               </p>
             </div>
+            <div v-if="epochs.status === 'auth-unknown' || recoveryBusy" role="alert" class="mb-6">
+              <p id="login-auth-recovery-hint" class="mb-3">认证变更结果未知。请先结束先前会话，再重新选择登录方式。</p>
+              <el-button native-type="button" :loading="recoveryBusy" :disabled="recoveryBusy" aria-describedby="login-auth-recovery-hint" @click="retryEndSession">重试结束会话</el-button>
+            </div>
+            <p v-if="recoveryMessage" role="status" class="mb-6">{{ recoveryMessage }}</p>
             <el-form
               ref="loginForm"
               :model="loginFormData"
@@ -30,7 +35,7 @@
               :validate-on-rule-change="false"
               @keyup.enter="submitForm"
             >
-              <el-form-item prop="username" class="mb-6">
+              <el-form-item prop="username" label="用户名" class="mb-6">
                 <el-input
                   v-model="loginFormData.username"
                   size="large"
@@ -38,7 +43,7 @@
                   suffix-icon="user"
                 />
               </el-form-item>
-              <el-form-item prop="password" class="mb-6">
+              <el-form-item prop="password" label="密码" class="mb-6">
                 <el-input
                   v-model="loginFormData.password"
                   show-password
@@ -75,6 +80,7 @@
                   class="shadow shadow-active h-11 w-full"
                   type="primary"
                   size="large"
+                  :disabled="loginLocked"
                   @click="submitForm"
                   >登 录</el-button
                 >
@@ -91,7 +97,7 @@
             </el-form>
             <div v-if="starterProviders.length" class="flex flex-col gap-3 mb-4">
               <el-divider>企业统一登录</el-divider>
-              <el-button v-for="provider in starterProviders" :key="provider.id" @click="startSSO(provider)">
+              <el-button v-for="provider in starterProviders" :key="provider.id" :disabled="loginLocked" @click="startSSO(provider)">
                 使用 {{ provider.label }} 登录
               </el-button>
             </div>
@@ -130,11 +136,14 @@
 </template>
 
 <script setup>
-  import { captcha } from '@/api/user'
+  import request from '@/api/starter/client'
+  import { epochs, session } from '@/starter/session'
+  import { clearContext } from '@/starter/context'
+  const captcha = () => request({ url: '/base/captcha', method: 'post', publicRequest: true, sessionOnly: true })
   import { checkDB } from '@/api/initdb'
   import BottomInfo from '@/components/bottomInfo/bottomInfo.vue'
-  import { reactive, ref, onMounted } from 'vue'
-  import { getStarterProviders } from '@/api/starter/auth'
+  import { computed, reactive, ref, onMounted } from 'vue'
+  import { getStarterProviders, passwordLogin, endStarterSession } from '@/api/starter/auth'
   import { ElMessage } from 'element-plus'
   import { useRouter } from 'vue-router'
   import { useUserStore } from '@/pinia/modules/user'
@@ -147,11 +156,34 @@
 
   const router = useRouter()
   const starterProviders = ref([])
+  const recoveryBusy = ref(false)
+  const recoveryMessage = ref('')
+  const loginLocked = computed(() => recoveryBusy.value || ['auth-unknown', 'redirecting'].includes(epochs.status))
+  const retryEndSession = async () => {
+    if (recoveryBusy.value || epochs.status !== 'auth-unknown') return
+    recoveryBusy.value = true
+    recoveryMessage.value = ''
+    try {
+      await session.recoverLogout(endStarterSession)
+      clearContext()
+      recoveryMessage.value = '已结束先前会话，请重新选择登录方式。'
+    } catch (err) { ElMessage.error(err.message) }
+    finally { recoveryBusy.value = false }
+  }
   onMounted(async () => {
     try { const result = await getStarterProviders(); starterProviders.value = result.data || [] }
     catch { starterProviders.value = [] }
   })
-  const startSSO = (provider) => { window.location.assign(provider.loginUrl) }
+  const startSSO = async (provider) => {
+    if (loginLocked.value) return
+    recoveryMessage.value = ''
+    try {
+      await session.authenticate(async ({ logoutConfirmed }) => { await endStarterSession(); logoutConfirmed(); return { external: true } })
+      clearContext()
+      window.location.assign(provider.loginUrl)
+    }
+    catch (err) { ElMessage.error(err.message) }
+  }
   const captchaRequiredLength = ref(6)
   // 验证函数
   const checkUsername = (rule, value, callback) => {
@@ -190,13 +222,18 @@
     callback()
   }
 
-  // 获取验证码
+  // Captcha replies belong to the current auth attempt and latest refresh only.
+  let captchaSeq = 0
   const loginVerify = async () => {
+    const current = ++captchaSeq
+    try {
     const ele = await captcha()
+    if (current !== captchaSeq) return
     captchaRequiredLength.value = Number(ele.data?.captchaLength) || 0
     picPath.value = ele.data?.picPath
     loginFormData.captchaId = ele.data?.captchaId
     loginFormData.openCaptcha = ele.data?.openCaptcha
+    } catch (err) { if (!err.stale && current === captchaSeq) ElMessage.error(err.message || '验证码暂不可用，请重试') }
   }
   loginVerify()
 
@@ -218,9 +255,17 @@
 
   const userStore = useUserStore()
   const login = async () => {
-    return await userStore.LoginIn(loginFormData)
+    try {
+      await passwordLogin(loginFormData)
+      clearContext()
+      const redirect = router.currentRoute.value.query.redirect
+      await router.replace(typeof redirect === 'string' && (redirect === '/starter' || redirect.startsWith('/starter/')) && router.resolve(redirect).name !== 'StarterNotFound' ? redirect : '/starter')
+      return true
+    } catch (err) { ElMessage.error(err.message); return false }
   }
   const submitForm = () => {
+    if (loginLocked.value) return
+    recoveryMessage.value = ''
     loginForm.value.validate(async (v) => {
       if (!v) {
         // 未通过前端静态验证

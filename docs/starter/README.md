@@ -29,10 +29,11 @@ Element Plus、Casbin 管理权限和原生成器，新增 Agent 可理解、可
 | OIDC / Keycloak | 服务端授权码 + PKCE、显式绑定、加密短会话、逐次 introspection；仅 Starter 业务域 |
 | Starter 生成器 | 离线 manifest → Go/Vue/SQL/seed；工单 0 手改重放，独立固定 28 项验收；见 generator.md |
 
-业务入口：登录后打开 `/#/starter/projects`。此页面通过实时 membership 读取可访问租户，
+业务入口：登录后打开 `/#/starter` 工作台（原五个业务深链保留）。此页面通过实时 membership 读取可访问租户，
 不要求加载上游管理员菜单；API 始终执行身份、租户和数据范围验证。
 没有 membership 的账号默认没有租户业务权限，即使其 GVA AuthorityId 为管理员。
 
+- [前端应用与静态模块接入](frontend-application.md)
 - [架构与边界](architecture.md)
 - [Starter 工程边界](../../aiDoc/modules/starter-boundary.md)与[接口契约维护](../../aiDoc/frontend-backend/starter-contract.md)
 - [启动、迁移、授权及验证](operations.md)

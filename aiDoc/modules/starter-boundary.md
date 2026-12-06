@@ -8,7 +8,7 @@ Starter 基于现有 Go/Gin/GORM 与 Vue/Element Plus 栈，遵循 `AGENT.MD` �
 - HTTP 注册和 DTO 解码在 `server/internal/starter/<module>/http.go`，服务在同包 `service.go`。
 - 服务接受 context、通过 `identity.FromContext` 获取 Principal、构造注入数据库；不依赖 Gin、JWT claims 或 global。
 - `server/initialize/starter.go` 负责认证 middleware 和服务组合，`modules/registry.go` 显式注册生成模块。
-- 前端入口为 `web/src/view/starter/`，接口封装为 `web/src/api/starter/`，静态业务路由在 router 中注册。
+- 前端入口为 `web/src/view/starter/`，接口封装为 `web/src/api/starter/`，静态 descriptor 在 `web/src/starter/modules/` 显式注册，派生路由与公共应用导航；主入口 `/starter`。
 - 生产入口 `cmd/starterd`；迁移/开户/授权等离线操作在 `cmd/starterctl`；生成与验收是独立开发工具。
 
 这些入口替代 legacy 的 enter.go/ServiceGroupApp 组合方式，保留 HTTP adapter → Service → Model/DB

@@ -6,7 +6,7 @@ async function login(page, username = 'delivery.alice') {
   await page.getByPlaceholder('请输入用户名').fill(username)
   await page.getByPlaceholder('请输入密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: /登\s*录/ }).click()
-  await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '工作台' })).toBeVisible()
 }
 const headers = async (page) => ({ 'x-token': await page.evaluate(() => localStorage.getItem('token')) })
 test('release frontend at root uses real API and private customer CRUD', async ({ page }) => {
@@ -45,7 +45,7 @@ test('runtime grants preserve read-only membership and no implicit access', asyn
 })
 test('ungranted account stays empty and local logout revokes the old token', async ({ page }) => {
   await login(page, 'delivery.ungranted')
-  await expect(page.getByText('你还没有租户访问权限，请联系管理员。')).toBeVisible()
+  await expect(page.getByText('当前租户尚无可用业务，请联系管理员。')).toBeVisible()
   const auth = await headers(page)
   expect((await page.request.get('/api/starter/tenants/alpha/projects', { headers: auth })).status()).toBe(403)
   await page.getByRole('button', { name: '退出登录' }).click()

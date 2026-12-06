@@ -2,7 +2,6 @@ import axios from 'axios'
 import { useUserStore } from '@/pinia/modules/user'
 import { ElLoading, ElMessage } from 'element-plus'
 import { emitter } from '@/utils/bus'
-import router from '@/router/index'
 
 const DEFAULT_REQUEST_TIMEOUT = 1000 * 60 * 10
 const DEFAULT_LOADING_FORCE_CLOSE_DELAY = 30000
@@ -158,15 +157,11 @@ function getErrorMessage(error) {
 
 service.interceptors.response.use(
   (response) => {
-    const userStore = useUserStore()
-
     if (!response.config.donNotShowLoading) {
       closeLoading(response.config.loadingOption)
     }
 
-    if (response.headers['new-token']) {
-      userStore.setToken(response.headers['new-token'])
-    }
+    // Starter session controller is the sole credential writer.
 
     if (typeof response.data.code === 'undefined') {
       return response
@@ -201,18 +196,7 @@ service.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    if (error.response.status === 401) {
-      emitter.emit('show-error', {
-        code: '401',
-        message: getErrorMessage(error),
-        fn: () => {
-          const userStore = useUserStore()
-          userStore.ClearStorage()
-          router.push({ name: 'Login', replace: true })
-        }
-      })
-      return Promise.reject(error)
-    }
+    if (error.response.status === 401) return Promise.reject(error)
 
     emitter.emit('show-error', {
       code: error.response.status,

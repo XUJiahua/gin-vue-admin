@@ -95,8 +95,8 @@ func load(root string) (candidate, error) {
 	if err = httpinput.Decode(receiptRaw, &receipt); err != nil {
 		return c, err
 	}
-	if receipt.Format != "starter-bundle/v1" || receipt.Generator != "startergen/v1" || receipt.ManifestSHA256 != hash(raw) {
-		return c, fmt.Errorf("unsupported or inconsistent bundle")
+	if receipt.Format != "starter-bundle/v2" || receipt.Generator != "startergen/v2" || receipt.ManifestSHA256 != hash(raw) {
+		return c, fmt.Errorf("unsupported or inconsistent bundle; regenerate with startergen/v2 (v1 bundles are no longer accepted)")
 	}
 	m := c.spec
 	// This allowlist is owned by the verifier, not imported from generator output.
@@ -106,6 +106,7 @@ func load(root string) (candidate, error) {
 		"server/internal/starter/migrate/sql/" + m.Migration + ".sql",
 		"web/src/api/starter/generated/" + m.Name + ".js",
 		"web/src/view/starter/generated/" + m.Name + ".vue",
+		"web/src/starter/modules/" + m.Name + "/index.js",
 		"contracts/modules/" + m.Name + ".json",
 		"contracts/seeds/" + m.Name + ".json",
 	}
@@ -362,13 +363,13 @@ func checkImports(path string, data []byte) error {
 		}
 		if strings.HasPrefix(name, own) {
 			relative := strings.TrimPrefix(name, own)
-			if relative != "internal/starter/identity" && relative != "internal/starter/httpinput" && relative != "internal/starter/projects" {
+			if relative != "internal/starter/identity" && relative != "internal/starter/httpinput" && relative != "internal/starter/projects" && relative != "internal/starter/routecontract" {
 				return fmt.Errorf("candidate runtime import forbidden: %s", name)
 			}
 		} else if strings.Contains(strings.Split(name, "/")[0], ".") && !thirdParty[name] {
 			return fmt.Errorf("candidate third-party import requires contract review: %s", name)
 		}
-		if strings.HasSuffix(path, "/service.go") && (name == "github.com/gin-gonic/gin" || name == "net/http" || name == own+"internal/starter/httpinput") {
+		if strings.HasSuffix(path, "/service.go") && (name == "github.com/gin-gonic/gin" || name == "net/http" || name == own+"internal/starter/httpinput" || name == own+"internal/starter/routecontract") {
 			return fmt.Errorf("business service imports HTTP adapter: %s", name)
 		}
 	}

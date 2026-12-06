@@ -44,7 +44,7 @@ test('fresh production account: reviewed CLI plan, no grants, explicit grant, br
   await page.getByPlaceholder('请输入密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: /登\s*录/ }).click()
   await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
-  await expect(page.getByText('你还没有租户访问权限，请联系管理员。')).toBeVisible()
+  await expect(page.getByText('403：没有此租户的页面访问权限')).toBeVisible()
   await expect(page.getByRole('link', { name: '成员管理', exact: true })).toHaveCount(0)
   const headers = { 'x-token': await page.evaluate(() => localStorage.getItem('token')) }
   expect((await page.request.get('/api/starter/tenants/alpha/projects', { headers })).status()).toBe(403)

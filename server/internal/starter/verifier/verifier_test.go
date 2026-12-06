@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -74,10 +75,32 @@ func TestCandidateReceiptIsNotAnAllowlist(t *testing.T) {
 }
 
 func TestRuntimeImportBoundary(t *testing.T) {
-	for _, name := range []string{"github.com/flipped-aurora/gin-vue-admin/server/global", "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator", "github.com/flipped-aurora/gin-vue-admin/server/model/system/request", "github.com/gin-gonic/gin"} {
+	for _, name := range []string{"github.com/flipped-aurora/gin-vue-admin/server/global", "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator", "github.com/flipped-aurora/gin-vue-admin/server/model/system/request", "github.com/gin-gonic/gin", "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"} {
 		data := []byte("package candidate\nimport " + strconv.Quote(name))
 		if err := checkImports("server/internal/starter/modules/demo/service.go", data); err == nil {
 			t.Fatalf("forbidden import accepted: %s", name)
 		}
+	}
+}
+
+func TestRejectV1BundleWithRegenerationMessage(t *testing.T) {
+	root := candidateFor(t)
+	path := filepath.Join(root, "bundle.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var receipt modulecontract.Bundle
+	if err = json.Unmarshal(raw, &receipt); err != nil {
+		t.Fatal(err)
+	}
+	receipt.Format = "starter-bundle/v1"
+	receipt.Generator = "startergen/v1"
+	raw, _ = json.Marshal(receipt)
+	if err = os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = load(root); err == nil || !strings.Contains(err.Error(), "regenerate with startergen/v2") {
+		t.Fatal(err)
 	}
 }

@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@/api/starter/client'
 const path = (tenant, id) => `/starter/tenants/${encodeURIComponent(tenant)}/customers${id ? '/' + encodeURIComponent(id) : ''}`
 export const listCustomers = (tenant, offset = 0) => request({ url: path(tenant), method: 'get', params: { limit: 20, offset } })
 export const createCustomer = (tenant, name, phone) => request({ url: path(tenant), method: 'post', data: { name, phone } })
