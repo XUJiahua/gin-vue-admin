@@ -1,6 +1,6 @@
 # Experiment ledger
 
-- Status: oracle formally frozen; single business implementation Worker running.
+- Status: completed; final 80/80 and R12 detected; GitHub 12/14, DO NOT MERGE.
 - Lead agent ID: `098251a2-fae2-425b-b4f1-82ea8be3e843` (Paseo).
 - Host: `srv_pIa8PvOvdsHF`.
 - Workspace: `wks_22cf0bedf72c6f39`.
@@ -8,12 +8,11 @@
 - Runtime baseline: `12779c4e232f8fb4a732ef59607e8bf438cf8b3f`.
 - Specification source: `3059b14aa97760b6405ceeda78bac17c9df020a6`.
 - Issue: https://github.com/XUJiahua/gin-vue-admin-v2/issues/14
-- PR: not created.
+- PR: https://github.com/XUJiahua/gin-vue-admin-v2/pull/18 (Draft / DO NOT MERGE).
 - Repair budget: initial submission plus two repairs.
-- Next: resolve downstream gate applicability, prepare and freeze independent acceptance,
-  then launch the single implementation Worker and independent Reviewer.
-- Risks: downstream foundation-evolution gate applicability; fixed host ports; oracle must
-  freeze before implementation. No implementation or experiment result is claimed yet.
+- Next: no further implementation; results in REPORT.md. Historical entries below are retained.
+- Limits: GitHub starter-gate remains failed; original whole-entry failures retained.
+
 
 
 ## Execution stages and dependencies
@@ -634,3 +633,12 @@
 - External final/mutantSHA256SUMS regenerated for raw reports/logs/trace manifests/proof.
 - Next independent R12 evidence confirmation, report/PR update, stop only recorded
   experiment-owned runtime/containers while retaining source/evidence/caches as documented.
+
+
+### Recovery closeout (2026-12-06)
+
+- Original parent and Lead status error confirmed via Paseo. No model/provider switching or renewed business task; recovery limited to evidence review and reporting.
+- Read back completed independent Reviewer final approval; saved R12-EVIDENCE-REVIEW.md.
+- Rechecked four-stage 49 evidence hashes, 3/80 → 79/80 → 80/80, smoke2/2, expected mutant rejection; all match. GitHub final run still actual12/14 fail.
+- Cleanup record and current container/listener state agree: experiment stopped, evidence retained.
+- REPORT.md and RESULT.json close out original goal, with no third repair, assertion change, main merge or deployment.

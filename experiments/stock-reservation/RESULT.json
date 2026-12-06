@@ -30,5 +30,8 @@
   "scopeExceptions": [
     "server/middleware/starter_admin.go exact5routes",
     "contracts/examples/inventory.json migration0010->0011 only"
-  ]
+  ],
+  "status": "completed_with_disclosed_gate_limitations",
+  "independentFinalReview": "R12-EVIDENCE-REVIEW.md",
+  "cleanup": "verified stopped; local cleanup.json retained"
 }
