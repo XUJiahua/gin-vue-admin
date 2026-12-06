@@ -1,0 +1,31 @@
+# Starter 独立化实施账本
+
+执行契约：CLEANUP-EXECUTION.md；基线 PR19 `91a0feaf7b27d1903191d465f8c974183c8aa792`。
+唯一 Worker；不操作 PR19 原分支，不合并/部署。不修改历史 SQL，不自动 drop 数据。
+
+## 能力决策（实施前）
+
+| 能力 | 决策与实际消费者证据 | 退出代价/替代 |
+| --- | --- | --- |
+| 本地账号、密码校验、验证码、live enabled account | 提取；login.vue、OIDC、accountprovision、固定验收、starterd 使用 | 保持协议与 gva subject，离线开户 |
+| 在线账号资料/重置密码后台 | 退役；当前静态五模块无此消费者 | 不再提供在线资料编辑/管理员重置；不新建后台 |
+| 旧动态菜单/角色切换 | 退役；Starter modules registry/context 已声明导航与实时授权 | 菜单变更通过 Git；不转换平台角色为租户授权 |
+| 字典/参数后台 | 退役；Starter DTO/生成 manifest 自带枚举，无运行时字典 API 消费者 | 退出任意在线字典配置 |
+| 邮件插件 | 退役；旧系统配置和邮件页面消费者 | 退出邮件测试发送；无假设未来消费者 |
+| 旧分片/URL/扫码上传、Excel/Office/富文本/图表演示 | 退役旧 UI，导入源保留；Starter attachments API 与显式导入独立 | 退出旧增强上传/在线导出展示，不声称私有附件等价替代 |
+| 主题、品牌、共享布局、键盘/响应式 | 保留；application.vue 与 login.vue 实际使用 | 继续使用 Vue/Element Plus，保留版权 |
+| 五模块、离线生成/验收/开户授权迁移导入 | 保留；modules registry、cmd/starter*、delivery/evolution | 固定28项及缺陷对照仍须验证 |
+| 旧初始化/平台API/Casbin/插件/MCP/在线生成 | 先提取 runtime/auth 再退役 | 退出旧管理产品，不提供兼容控制台 |
+| 历史 schema/ledger/升级证明 | 保留不可变字节；legacyschema 与 migrate | 新 lineage 必须独立验证新库和旧库 |
+
+## 基线与环境
+
+- 当前分支 `refactor/starter-only-cleanup`，HEAD `91a0feaf`；计划文件由父写入。
+- Node v24.22.0；系统 pnpm 11.11.0，使用 `corepack pnpm` 获取仓库指定 10.34.8。
+- 系统 Go 1.25.7；server/go.mod 指定1.26.10，由 Go toolchain 机制选择。
+- 首次 web baseline 构建失败：尚未安装依赖，ERR_MODULE_NOT_FOUND vite；原始输出 evidence/cleanup-baseline-web.log。安装后重测，不将零产物作为基线收益。
+- Go baseline 包图/构建日志输出 evidence/cleanup-baseline-go-*。
+
+## 里程碑
+
+实施中，尚无完成声明。前三批 schema/权限不变；所有验收仍待执行。
