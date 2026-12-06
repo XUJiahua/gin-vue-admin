@@ -1,0 +1,29 @@
+{
+  "format": "starter-release/v1",
+  "revision": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+  "sourceDateEpoch": 1796560954,
+  "target": "linux/amd64",
+  "files": {
+    "Dockerfile": "7d50dcaf7441e5d179efd86237e2172c7ae8d96c9a15fab8e115d1832db5c58a",
+    "LICENSE": "25e83ca2ef06529725e603261ffac6dd522a1fadbf65351ce4027da9b85de40a",
+    "README.md": "bd745d1e2f478b3e758489f0911125fd57963092419502119aabda93900e1786",
+    "ca-certificates.crt": "9771e053d72ed372b627a1c9a30e5a0e1eca75b68a71ff4c9b42e887726cfde5",
+    "runtime-grants.sql": "f48ea714def96a6a25c42f8fa2df75bddd38b05db8b88ba5000c396f3a9c610b",
+    "starterctl": "09f87bb000c84cad096429aa07a6e098581346fc1e76eff70a6da070de87497d",
+    "starterd": "2791b28c629d23dab6910a999ed01fcfd176d6387949a2a967e0330988f8bfd9"
+  },
+  "migrations": {
+    "0001_projects.sql": "6edf6628d76aec2531906fef0c892066fa4f9a8b1350a2687e5536b5b3e653e5",
+    "0002_external_identity.sql": "9cd87465246491cd6862714343c6acf0d199bc3860aa8e335ab49fa395ba8a48",
+    "0003_workorders.sql": "41a598541a4e89153ed07d12318d5b8067de883cd8cd57721e8f2afc9cd07afe",
+    "0004_platform_admin.sql": "36c114d347758bf020f2a9369c8508fdd3cd0a8e885ce008f409304f67c1571a",
+    "0005_membership_management.sql": "95f8ebac426adae69184c0d21c2201eeacaaefa32e985f2217ac80eddbf51ed2",
+    "0006_attachments.sql": "a5423781501c9d26bf7b9a9090365a8b0593d1336e9ab1e5baa543adde2c4be5",
+    "0007_account_provisions.sql": "83a9af86711d78afa2bdbbaec1e0cc48c200ed4891135f0dfff95101d6f9dc58",
+    "0008_customers.sql": "798dc0b247d8029ea257b0aea902819d8237b6b731c0d477521a24d4ce0df309",
+    "0009_audit_request_context.sql": "8f3096e116dd24141821ad24f57232a517cecd3c53878399c6f18ccd59fa39d4",
+    "0010_access_roles.sql": "90d513b1547b04a0151d1965ed3fdc875cbca3cc9057cd351c6c39b8c7417266",
+    "v2/0001_accounts_postgres.sql": "cb0c40e000abc96fed5b2a3a44d55ef1fc0cd0cec22d68831a1eda55ae81ad2b",
+    "v2/0001_accounts_sqlite.sql": "32b35afe916141da415bc9b419d507f9fa547e3222e892c9eb295efa3dc5ee85"
+  }
+}

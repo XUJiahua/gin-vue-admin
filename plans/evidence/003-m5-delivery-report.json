@@ -1,0 +1,87 @@
+{
+  "format": "starter-delivery-verification/v1",
+  "status": "passed",
+  "checks": [
+    "18 least-privilege SQL denials; no DDL/account/fixed-profile/namespace-bootstrap/hard-delete/proof/global audit access",
+    "production HTTP surface and ambient cookie rejection",
+    "unprivileged embedded HTTP role CRUD/preview/binding/audit and explicit-key default-deny",
+    "low-privilege real CRUD projects/workorders/customers/blob + request/trace audit",
+    "audit permission fault rollback; physical store failure readiness503/liveness200",
+    "built frontend browser: source (3 tests)",
+    "built frontend browser: restored (3 tests)",
+    "pg_dump/restore full-row digests for 23 stores including roles/profile/bindings/generation/audit details, offline checks, original credentials, local role revocation and exact blob download",
+    "database logout revocation visible to fresh replica"
+  ],
+  "readiness": {
+    "command": "starterd in read-only container, user 65532:65532, host network",
+    "host": "127.0.0.1",
+    "ports": [
+      28181,
+      28182,
+      28183
+    ],
+    "probeURLs": [
+      "http://127.0.0.1:28181/readyz",
+      "http://127.0.0.1:28182/readyz",
+      "http://127.0.0.1:28183/readyz"
+    ],
+    "expectedStatus": 200
+  },
+  "sourceSnapshot": {
+    "starter_v2_schema_migrations": "43bc9509aca3e3ab559d2b3a5e62126d1adfaa5c205a339e8b2344e1d0dd64a1",
+    "sys_users": "540987af46fce710cca940cc0b190c64dfe3d30fd2936fded8f22d323fa40424",
+    "jwt_blacklists": "dadedf381582511d28b046a163f1d39c4cf4721f3df85987b160d6ccf1480312",
+    "starter_account_provisions": "b152bd6abf4b8c9ae77e5a255aab22389f6cdc0e1d28d7622319e9786e98bab0",
+    "starter_identity_bindings": "7eaee1c2906772aef64f2dbf96505c7961350fb22dcbc4a0d8f4a2ed72644758",
+    "starter_oidc_flows": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_oidc_sessions": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_memberships": "bc45384d93f86441cf2ab6f11fced02c0aac25ce728b9a67c5a172d16d75eb08",
+    "starter_membership_managers": "9cdfd507bd11563af95d273f9d952f167b45438e801c118d1d55e551601c4baa",
+    "starter_projects": "282b9d5cafb07ee7d68136df3b35f75f4e8d540d7a3b655ddb8ee2ff6b14af81",
+    "starter_workorders": "312a3275cc4dd154c9f52cef3d655b381a30979b1469d654df0d797ff5c005a4",
+    "starter_customers": "4598d9e8440de220fd6b187124105b2103fc27516a26397656fbba9f927e358b",
+    "starter_customer_imports": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_attachments": "f60262b86aaf9c4d98c29fa209ff5bd2fa0ac530a1b404aa67402654f5bb61e3",
+    "starter_attachment_blobs": "75989667f94d37bff6e25cbbaa6186af7cea519ab186c0cfc6fd412e483ed0b4",
+    "starter_attachment_imports": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_audit_events": "a4f197cdc12c4dbf048ac4e64fd5246290c59a617657f0523bcfa2688bd08c05",
+    "starter_access_namespaces": "7a25883309d35cd095a986bf5a586650bac548c1dfceb7ea6e07401fea2be391",
+    "starter_access_roles": "50f6b4292c9f3b3820d49c2228d4b552b7eb1a1345e7b89472e65ed346f266e5",
+    "starter_access_role_permissions": "76dcc466fb79754dc1c738ea94836165a5c54d1f9686f68bbb832dcae14d5db4",
+    "starter_access_bindings": "a29579cc7df79984f637607e1943f3fe216817ba013463e9515a674908783b4c",
+    "starter_access_profiles": "a0ca52cd622a4bcc384e8e0d5a568d9e5e4e6166a2bea501ab1f559204063da3",
+    "starter_access_change_details": "ec37655ca91f2e9c4de6d8b1be2528281c83da2e3d4ec172ad71b771df9934ce"
+  },
+  "restoredSnapshot": {
+    "starter_v2_schema_migrations": "43bc9509aca3e3ab559d2b3a5e62126d1adfaa5c205a339e8b2344e1d0dd64a1",
+    "sys_users": "540987af46fce710cca940cc0b190c64dfe3d30fd2936fded8f22d323fa40424",
+    "jwt_blacklists": "dadedf381582511d28b046a163f1d39c4cf4721f3df85987b160d6ccf1480312",
+    "starter_account_provisions": "b152bd6abf4b8c9ae77e5a255aab22389f6cdc0e1d28d7622319e9786e98bab0",
+    "starter_identity_bindings": "7eaee1c2906772aef64f2dbf96505c7961350fb22dcbc4a0d8f4a2ed72644758",
+    "starter_oidc_flows": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_oidc_sessions": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_memberships": "bc45384d93f86441cf2ab6f11fced02c0aac25ce728b9a67c5a172d16d75eb08",
+    "starter_membership_managers": "9cdfd507bd11563af95d273f9d952f167b45438e801c118d1d55e551601c4baa",
+    "starter_projects": "282b9d5cafb07ee7d68136df3b35f75f4e8d540d7a3b655ddb8ee2ff6b14af81",
+    "starter_workorders": "312a3275cc4dd154c9f52cef3d655b381a30979b1469d654df0d797ff5c005a4",
+    "starter_customers": "4598d9e8440de220fd6b187124105b2103fc27516a26397656fbba9f927e358b",
+    "starter_customer_imports": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_attachments": "f60262b86aaf9c4d98c29fa209ff5bd2fa0ac530a1b404aa67402654f5bb61e3",
+    "starter_attachment_blobs": "75989667f94d37bff6e25cbbaa6186af7cea519ab186c0cfc6fd412e483ed0b4",
+    "starter_attachment_imports": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "starter_audit_events": "a4f197cdc12c4dbf048ac4e64fd5246290c59a617657f0523bcfa2688bd08c05",
+    "starter_access_namespaces": "7a25883309d35cd095a986bf5a586650bac548c1dfceb7ea6e07401fea2be391",
+    "starter_access_roles": "50f6b4292c9f3b3820d49c2228d4b552b7eb1a1345e7b89472e65ed346f266e5",
+    "starter_access_role_permissions": "76dcc466fb79754dc1c738ea94836165a5c54d1f9686f68bbb832dcae14d5db4",
+    "starter_access_bindings": "a29579cc7df79984f637607e1943f3fe216817ba013463e9515a674908783b4c",
+    "starter_access_profiles": "a0ca52cd622a4bcc384e8e0d5a568d9e5e4e6166a2bea501ab1f559204063da3",
+    "starter_access_change_details": "ec37655ca91f2e9c4de6d8b1be2528281c83da2e3d4ec172ad71b771df9934ce"
+  },
+  "backupSha256": "7e82d6deec0b13dda88c53830f6a8ef0d8b76074c4e0391e79dc4dbd9e61622b",
+  "releaseManifestSha256": "c46f755fe10f6a5da2dabde630704c55eed0561bf11973bd4c0dcce56e46fdaf",
+  "limitations": [
+    "synthetic isolated CI only",
+    "no real staging/production target",
+    "no capacity/availability guarantee"
+  ]
+}

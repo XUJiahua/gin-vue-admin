@@ -1,6 +1,6 @@
 # 003 — 单一 Starter RBAC 与 OIDC 设计（第2轮定点修订）
 
-状态：**独立设计APPROVE（固定7809df56，全部设计问题closed）；父已授权实施，源码/运行验收尚未完成。**
+状态：**独立设计APPROVE（固定7809df56，全部设计问题closed）；五里程碑实现及本地累计验证已完成，最终新head CI与独立源码review待完成。** 设计规则不因本地验证通过而视为源码独立验收。
 用户已明确当前代码未投入使用，**无需兼容旧产品/旧授权/旧生成格式**。本版取代固定提交
 `7c85ed3035dbc07ccb480fd811f267c42fefe0e5` 中的复杂版；旧稿仅作为 Git 历史，不是实施要求。
 审查发现和处置见 [003-REVIEW.md](003-REVIEW.md)。PR20保持 Draft，不合并/部署。
@@ -248,7 +248,7 @@ fresh/delivery/evolution 统一当前生成消费者：新建独立应用、显�
 9. 唯一当前schema/格式：历史SQL字节保留，真实新PG/SQLite catalog/漂移/最小grants/备份恢复通过；当前生成重放/下游迭代/显式新key拒绝再授予有完整证据。
 10. context/capabilities最终动作范围、零数据member/platform无tenant入口、fingerprint收权、unknown-auth/键盘响应式/品牌保持；README全新副本、累计新head完整CI/starter-gate与独立diff review完成。
 
-### 实施后命令（本设计阶段未运行未实现的新 Role suites）
+### 实施后命令（设计批准后已实际执行，source归属与结果见CLEANUP-LEDGER）
 
 ```bash
 bash scripts/verify.sh

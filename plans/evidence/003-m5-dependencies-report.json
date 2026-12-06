@@ -1,0 +1,35 @@
+{
+  "format": "starter-dependency-gate/v2",
+  "status": "passed",
+  "packageManager": "pnpm@10.34.8",
+  "productionCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "fullCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 1,
+    "high": 0,
+    "critical": 0,
+    "total": 1
+  },
+  "lockfile": {
+    "file": "pnpm-lock.yaml",
+    "sha256": "3cea07dd9d81bcbb2ea2a60b2ab4bf690133361ff7ddd1934b99a5a4f0a35e9b"
+  },
+  "policy": {
+    "productionHigh": 0,
+    "productionCritical": 0,
+    "exceptions": []
+  },
+  "limits": [
+    "pnpm advisory counts are not directly comparable to historical npm package vulnerability counts",
+    "moderate and development findings remain visible in full.json",
+    "registry advisory snapshot changes over time; rerun before release"
+  ]
+}

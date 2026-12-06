@@ -1,5 +1,7 @@
 # 003 设计审查记录
 
+当前状态：固定7809df56独立设计APPROVE，全部设计发现closed。以下首审/两轮修订保留当时结论；后续实施证据见文末与CLEANUP-LEDGER。五里程碑实现与本地累计验证完成，最终CI和父安排的独立源码review待完成，不自行宣告源码APPROVE。
+
 本文件记录**设计审查**，不是源码实现/安全验收。原审查对象：
 `7c85ed3035dbc07ccb480fd811f267c42fefe0e5`。
 父指定 Reviewer `720bde79-899c-4912-9ab2-6993f3c55d86` 阶段结论：**REVISE，2 P1 + 1 P2**。
@@ -33,7 +35,7 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 
 以上允许和拒绝路径均验证状态/绑定generation/成功审计数量；注入审计故障，member创建、重启用和共享role编辑均全事务回滚，stale409不覆盖他人写入。并发与单快照/changed-binding范围沿用已closed的三项设计，不在本轮另建授权机制。
 
-状态：**P2-4已作设计修订，尚待e843e0da定点复审；不能标closed或宣告通过。** 本轮不恢复任何兼容路径，不写实现/DDL，不新增其他scope。
+当时状态：**P2-4已作设计修订，尚待e843e0da定点复审。** 该轮未恢复兼容路径、未写实现/DDL；后续7809df56批准与实施授权见下文。
 
 ## 简化建议的采纳
 
@@ -84,3 +86,19 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 
 
 实施收尾：退役Starter的LegacyAdmin/LegacySchemaCheck/DevelopmentTools/HTTP Bootstrap配置及无消费者的utils/request历史alias；明确首位access-plan bootstrap仍保留。原生产schema dialect/disable-auto-migrate/prefix/singular安全断言改为当前schema始终适用，旧工具/初始化安全目的仍由真实路由404/CLI不打开DB证明，未skip。Element Plus第三方switch的Enter默认行为会提交表单，恢复组件边界prevent并保留原Enter断言；原生输入不添加多余键盘处理。
+
+## 五里程碑实现与独立反例的本地执行（CI前快照）
+
+实现检查点0a9d7d2b的全PG包race与完整verify通过；0c242e89把真实build-tagged e2e SQLite入口测试加入backend，定向race通过。源码尚未被独立Reviewer验收，下面是Worker运行证据，不能把设计closed升级为源码APPROVE。
+
+| 设计发现 / 关联安全要求 | 当前实际证明 |
+| --- | --- |
+| P1-1混合快照 | access/snapshot_test.go真实PG两连接barrier；003-m5-snapshot-report.json baseline通过/split-key行为mutant拒绝，无sleep |
+| P1-2读取旧记录泄露 | policytest/leaks_test.go service+HTTP customer phone/attachment metadata、无read/双向own-tenant、无副作用及audit回滚；当前漏read有效receipt mutant固定28/28但独立role10/14而失败 |
+| P2-3混合来源binding | accesshttp/http_test.go mixed来源unchanged原字节、changed项完整role/单profile batch、越界拒绝与stale409；namespace锁后的原子审计；有效role mutant固定28/28仍被role0/14拒绝 |
+| P2-4资格时点 | access/access_test.go与accesshttp/http_test.go首次member/re-enable/旧generation不复活/dormant holder合法role编辑、ceiling/cross-tenant/self/stale/audit回滚；真实members浏览器re-enable→仍403→显式reauthorize成功 |
+| last-admin/Manager | service+HTTP第二管理员批准/单管理员限制、全部CLI共用锁、PG两连接最后管理员并发；Manager独立grant→验新→撤旧，无role默升Manager |
+| OIDC同权与CSRF | 003-m5-keycloak-final.log.gz真实5项，realm-admin由真实admin API核对；本地角色来源/platform与tenant UI/撤权/live account/Origin/invalid Cookie不回退；外部role同步未实现 |
+| schema/当前下游/恢复 | 全部当前迁移自引入字节不变，独立catalog/漂移/FK/CHECK证明、非owner18SQL拒绝与23表恢复；fresh嵌入下游、两当前下游84/84和真实业务permission迭代，不恢复旧历史兼容 |
+
+source逐项归属、原始log SHA和lossless gzip见evidence/003-m5-evidence-index.json。旧测试退役原因与安全替代仍适用；新模型并未只删测试或放宽超时。最终新head CI与源码独立审查由PR20 Checks/父安排的review继续记录。

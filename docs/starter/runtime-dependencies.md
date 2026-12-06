@@ -1,5 +1,26 @@
 # 依赖整改与旧在线工具退役
 
+## 当前独立Starter实测
+
+2026-12-06用`scripts/measure-cleanup.py`对PR19最终91a0feaf与当前实现0a9d7d2b的精确Git archive分别构建：
+同Go1.26.10、Node24.22.0、pnpm10.34.8，按各提交冻结锁安装，production Vue实际嵌入starterd，
+相同linux/amd64、CGO_ENABLED=0、trimpath/buildvcs/buildid flags、每边初始空Go编译cache。
+依赖集合本身是被测变化，未使用缺vite的失败作为基线。后续0c242e89只把既有build-tagged fixture测试加入门禁。
+
+| 指标 | 91a0feaf | 0a9d7d2b |
+| --- | ---: | ---: |
+| starterd依赖Go packages（含标准库） | 1001 | 362 |
+| 非标准库packages / module graph | 743 / 394 | 137 / 102 |
+| 前端声明生产依赖 / 安装实例（含dev） | 35 / 427 | 11 / 328 |
+| 未剥离且嵌入实际Vue的starterd bytes | 94,825,104 | 37,164,427 |
+| Vue dist bytes / 逐文件gzip合计 | 2,753,854 / 1,259,017 | 2,713,797 / 1,246,083 |
+| 单次冷Go build / Vue build秒 | 101.34 / 4.30 | 33.03 / 4.10 |
+
+源码、锁摘要、逐文件bytes及原始构建log见[可比报告](../../plans/evidence/003-m5-comparable-builds.json)与[证据索引](../../plans/evidence/003-m5-evidence-index.json)。
+单次共享主机耗时不是性能承诺；Vue保留必要布局/品牌和新授权UI，包体只小幅下降。
+同轮pnpm生产audit为0；完整树有1项dev moderate（ESLint传递glob，GHSA-c6wh-w8c3-cv3g），没有忽略名单，
+[完整audit](../../plans/evidence/003-m5-dependencies-full.json)保留路径与registry原始结果，发布前重跑。
+
 ## 当前包管理器
 
 当前交付统一使用上游固定的 pnpm 10.34.8 与 pnpm-lock.yaml；CI/构建采用 frozen 安装。

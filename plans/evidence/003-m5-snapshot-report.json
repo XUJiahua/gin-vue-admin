@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "baselineCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+  "baselinePassed": true,
+  "splitSnapshotMutantRejected": true,
+  "method": "two PostgreSQL connections and real barriers; no sleeps"
+}

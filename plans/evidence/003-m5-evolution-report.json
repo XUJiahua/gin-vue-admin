@@ -1,0 +1,165 @@
+{
+  "format": "starter-current-evolution/v1",
+  "status": "passed",
+  "foundationCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+  "applications": [
+    {
+      "application": "warehouse-app",
+      "module": "stockitems",
+      "foundationCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "generatedCommit": "32298ed20d9d9420065190cbd882aadc05308331",
+      "businessIterationCommit": "f6e5617de09201851e42edf666576a2d85dc2a98",
+      "targetCommit": "f54c954ae5fa40035ac608ae6509879300cd9421",
+      "mergeCommit": "c5098ca4465a265a85ed440396693afc7690ff10",
+      "lockCommit": "20b8529ffb2b7c045005f3ecd5ced4adf11d4d92",
+      "generatedAcceptance": {
+        "passed": 28,
+        "expected": 28,
+        "rolePassed": 14,
+        "roleExpected": 14
+      },
+      "upgradeReview": {
+        "format": "starter-upgrade-plan/v1",
+        "application": "warehouse-app",
+        "baseCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+        "applicationCommit": "f6e5617de09201851e42edf666576a2d85dc2a98",
+        "targetCommit": "f54c954ae5fa40035ac608ae6509879300cd9421",
+        "status": "review_required",
+        "compatibilityChange": {
+          "from": 3,
+          "to": 3,
+          "automaticUpgrade": false
+        },
+        "foundationChangedFiles": [
+          "docs/starter/evolution-fixture-note.md"
+        ],
+        "downstreamChangedFiles": [
+          "contracts/modules/stockitems.json",
+          "contracts/seeds/stockitems.json",
+          "deploy/starter/runtime-grants.sql",
+          "server/cmd/evolutionfixture/main.go",
+          "server/cmd/starterd/config.go",
+          "server/config/starter.go",
+          "server/internal/starter/migrate/sql/0011_stockitems.sql",
+          "server/internal/starter/migrate/sql/0012_stockitems_note.sql",
+          "server/internal/starter/modules/registry.go",
+          "server/internal/starter/modules/stockitems/activate.go",
+          "server/internal/starter/modules/stockitems/http.go",
+          "server/internal/starter/modules/stockitems/permissions.go",
+          "server/internal/starter/modules/stockitems/service.go",
+          "starter.base.json",
+          "web/src/api/starter/generated/stockitems.js",
+          "web/src/starter/modules/index.js",
+          "web/src/starter/modules/stockitems/index.js",
+          "web/src/view/starter/generated/stockitems.vue"
+        ],
+        "overlapCandidates": [],
+        "sharedIntegrationChanges": [
+          "deploy/starter/runtime-grants.sql",
+          "server/cmd/starterd/config.go",
+          "server/config/starter.go",
+          "server/internal/starter/modules/registry.go",
+          "web/src/starter/modules/index.js"
+        ],
+        "newCoreMigrations": {},
+        "instructions": "Review diff and migration plan, merge the explicit SHA in a worktree, resolve conflicts explicitly, run all gates, then record-base. This command modified no files."
+      },
+      "businessChecks": [
+        "current schema install and explicit bootstrap",
+        "existing row/audits/checksums preserved through append migration",
+        "new compiled key default deny; explicit reviewed role grant",
+        "read-own/activate-tenant cannot touch foreign owner",
+        "audit fault full rollback; success exactly one audit; stale409",
+        "reviewed Git update and base record",
+        "full Go vet/race/build; pinned pnpm Vue build"
+      ],
+      "limits": [
+        "two disposable CURRENT applications; no historical compatibility or zero-business-diff promise",
+        "synthetic foundation update changes documentation; actual business evolution adds code/key/schema"
+      ]
+    },
+    {
+      "application": "service-app",
+      "module": "servicetickets",
+      "foundationCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "generatedCommit": "e636144515ae790888e4e9c666fe478cc535eded",
+      "businessIterationCommit": "68e83bc0b0ee7866e77f171f95a92dcb32c7a98a",
+      "targetCommit": "f54c954ae5fa40035ac608ae6509879300cd9421",
+      "mergeCommit": "138d3adb2830fc3680638942daec6ae7bd39d3bf",
+      "lockCommit": "932585d1b043092b53eca7bb10794bee18c0e8b0",
+      "generatedAcceptance": {
+        "passed": 28,
+        "expected": 28,
+        "rolePassed": 14,
+        "roleExpected": 14
+      },
+      "upgradeReview": {
+        "format": "starter-upgrade-plan/v1",
+        "application": "service-app",
+        "baseCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+        "applicationCommit": "68e83bc0b0ee7866e77f171f95a92dcb32c7a98a",
+        "targetCommit": "f54c954ae5fa40035ac608ae6509879300cd9421",
+        "status": "review_required",
+        "compatibilityChange": {
+          "from": 3,
+          "to": 3,
+          "automaticUpgrade": false
+        },
+        "foundationChangedFiles": [
+          "docs/starter/evolution-fixture-note.md"
+        ],
+        "downstreamChangedFiles": [
+          "contracts/modules/servicetickets.json",
+          "contracts/seeds/servicetickets.json",
+          "deploy/starter/runtime-grants.sql",
+          "server/cmd/evolutionfixture/main.go",
+          "server/cmd/starterd/config.go",
+          "server/config/starter.go",
+          "server/internal/starter/migrate/sql/0013_servicetickets.sql",
+          "server/internal/starter/migrate/sql/0014_servicetickets_note.sql",
+          "server/internal/starter/modules/registry.go",
+          "server/internal/starter/modules/servicetickets/activate.go",
+          "server/internal/starter/modules/servicetickets/http.go",
+          "server/internal/starter/modules/servicetickets/permissions.go",
+          "server/internal/starter/modules/servicetickets/service.go",
+          "starter.base.json",
+          "web/src/api/starter/generated/servicetickets.js",
+          "web/src/starter/modules/index.js",
+          "web/src/starter/modules/servicetickets/index.js",
+          "web/src/view/starter/generated/servicetickets.vue"
+        ],
+        "overlapCandidates": [],
+        "sharedIntegrationChanges": [
+          "deploy/starter/runtime-grants.sql",
+          "server/cmd/starterd/config.go",
+          "server/config/starter.go",
+          "server/internal/starter/modules/registry.go",
+          "web/src/starter/modules/index.js"
+        ],
+        "newCoreMigrations": {},
+        "instructions": "Review diff and migration plan, merge the explicit SHA in a worktree, resolve conflicts explicitly, run all gates, then record-base. This command modified no files."
+      },
+      "businessChecks": [
+        "current schema install and explicit bootstrap",
+        "existing row/audits/checksums preserved through append migration",
+        "new compiled key default deny; explicit reviewed role grant",
+        "read-own/activate-tenant cannot touch foreign owner",
+        "audit fault full rollback; success exactly one audit; stale409",
+        "reviewed Git update and base record",
+        "full Go vet/race/build; pinned pnpm Vue build"
+      ],
+      "limits": [
+        "two disposable CURRENT applications; no historical compatibility or zero-business-diff promise",
+        "synthetic foundation update changes documentation; actual business evolution adds code/key/schema"
+      ]
+    }
+  ],
+  "acceptanceChecks": {
+    "passed": 84,
+    "expected": 84
+  },
+  "limits": [
+    "current receipt/policy/schema only; old unused fixture databases are rebuilt",
+    "no production deployment, remote writes or automatic merge"
+  ]
+}

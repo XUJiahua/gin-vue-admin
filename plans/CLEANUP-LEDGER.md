@@ -236,3 +236,34 @@ M4固定源码920eb5b4。其终端原始log含尾空格，现无损gzip存档（
 
 f75c1e3d：README全新副本三个bash块逐条执行、真实密码CRUD与starterdev8888/Vite28180探测200通过。当前新下游stocktasks build/runtime-passed（真实嵌入starterd、最小PG非owner角色、read+activate单Decision、新key403→显式role授予→成功、stale/audit回滚、外tenant404与缺config/注册/grant负例、4项嵌入浏览器）。两当前应用演进完成：每形状28+14，共84/84；实际追加业务列与activate代码/key，默认拒绝再显式授role、read-own/activate-tenant外owner404、审计失败回滚、stale、旧行/审计/checksum保留、显式Git更新与全Go vet/race/build+Vue build通过。底座fixture只改说明文档，真实业务演进另有代码/key/schema；不宣称历史零diff。报告随后归档，原M0历史成果不套用新scope。
 Keycloak补足字面realm-admin反例及platform Cookie管理UI：fixture显式赋realm-management/realm-admin，浏览器用真实Keycloak admin API核对映射后仍应本地无role403；尚待本轮新增断言重跑，不把旧starter-admin反例冒称realm-admin。
+
+### 003里程碑5本地累计完成（2026-12-06；CI前证据快照）
+
+实现源码检查点0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1；后续0c242e89c69f60cc3db0eb3d0e067bc93fd3bdae仅将既有真实e2e入口FK测试显式加入backend门禁，定向race通过。未把设计APPROVE或旧ade74662的绿CI当作本轮源码验收。
+
+| 本轮实际命令（均source /tmp/cleanup-env.sh，临时缓存只属本Worker） | source / 结果 / 持久化证据 |
+| --- | --- |
+| `cd server; STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd ./cmd/starterdev` | 0a9d7d2b全部通过；003-m5-postgres-all-final.log.gz，包含runtime/access/accesshttp/members/import/CLI等所有受影响PG包，不仅runtime单包 |
+| `STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable python3 scripts/verify-snapshot-mutant.py --out /dev/shm/starter-cleanup-2fwrkf93/m5-snapshot-final` | 0a9d7d2b真实两个PG连接/barrier、无sleep：baseline通过，split-key mutant以混合A.update/B.read的实际行为被拒；snapshot报告及baseline/mutant原log归档 |
+| `CI=true STARTER_E2E_WEB_PORT=28081 STARTER_VERIFICATION_REPORT_DIR=/dev/shm/starter-cleanup-2fwrkf93/m5-generated-final bash scripts/verify.sh` | 0a9d7d2b exit0：全Go vet/race/build，state12/12，lint/build，9组浏览器合计57项；两生成形状各28/28+14/14，完整重放无手改；003-m5-verify-final.log.gz |
+| `go test -race -count=1 -tags=starter_e2e ./internal/starter/e2e` | 0c242e89真实fixture SQLite安装/连接回收/事务FK通过，现CI backend强制；003-m5-real-fixture-final.log.gz。starterdev相同回归在全Go/PG命令内；生产PG MaxOpenConns10未改 |
+| `CI=true STARTER_E2E_KEYCLOAK_ISSUER=http://127.0.0.1:28090/realms/starter-test STARTER_E2E_WEB_PORT=28081 corepack pnpm run test:e2e`（web） | 11c49567真实Keycloak26.8.2：5/5；实际admin API核对unbound/Bob具有realm-management/realm-admin，仍无隐含本地权；OIDC Cookie platform/tenant UI、同Principal/caps、本地撤权即时、Origin/无效cookie不回退/live account与IdP停用都测；003-m5-keycloak-* |
+| `python3 scripts/verify-readme.py --out /dev/shm/starter-cleanup-2fwrkf93/m5-readme-current` | f75c1e3d全新精确副本，README三个bash块原文逐条成功，显式开户/bootstrap与版本CRUD；backend8888/Vite28180精确命令/127.0.0.1/探测200见report，setup/server/vite原log归档 |
+| `python3 scripts/verify-fresh-application.py --out /dev/shm/starter-cleanup-2fwrkf93/m5-fresh-current`，再`python3 scripts/verify-fresh-runtime.py --fixture /dev/shm/starter-cleanup-2fwrkf93/m5-fresh-current --pg-container cleanup-pg-11my3o3u --pg-port 25432 --web-port 28189` | f75c1e3d当前下游stocktasks commit a9c666461abdff27df4fe971c5584aedbca6694a；真实最小PG非owner、嵌入UI4项、append/custom activate单Decision、显式新key拒绝再授予、stale/audit/owner/缺注册/config/grant负例通过；003-m5-fresh-report.json/runtime.log.gz |
+| `STARTER_EVOLUTION_REPORT_DIR=/dev/shm/starter-cleanup-2fwrkf93/m5-evolution-current python3 scripts/verify-evolution.py` | f75c1e3d两个当前下游84/84；真实业务code/key/schema迭代、默认拒绝再显式role、新read依赖/owner/stale/audit与旧行/checksum保留；完整Go vet/race/build及Vue生产构建；003-m5-evolution-* |
+| `STARTER_RELEASE_DIR=/dev/shm/starter-cleanup-2fwrkf93/m5-release-current make build`；`STARTER_RELEASE_DIR=/dev/shm/starter-cleanup-2fwrkf93/m5-release-current STARTER_DELIVERY_LOCAL_DISPOSABLE=1 STARTER_DELIVERY_POSTGRES_CONTAINER=cleanup-pg-11my3o3u STARTER_DELIVERY_POSTGRES_PORT=25432 STARTER_DELIVERY_BASE_PORT=28181 STARTER_DELIVERY_NAME_PREFIX=cleanup-roles-11my3o3u python3 scripts/verify-delivery.py` | 0a9d7d2b通过；18实际最小权限SQL拒绝、65532只读容器、非owner运行凭据真实role/changed-binding写与显式新委派默认拒绝→授权成功、审计故障全回滚；23张表全行摘要源/恢复一致，恢复role撤权/私有附件/账号原凭据、source+restore浏览器各3项/replica注销拒绝。003-m5-delivery-report.json及原log/manifest |
+| `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v` | 05c0f083当前协议/lock/漂移/SQL不可改/冲突/失败封闭14/14，003-m5-python-final.log.gz |
+| `python3 scripts/verify-dependencies.py --report-dir /dev/shm/starter-cleanup-2fwrkf93/m5-dependencies-final` | 0a9d7d2b生产audit0，full开发1 moderate，无忽略；完整原JSON/锁SHA归档，不与历史npm计数混比 |
+| `python3 scripts/measure-cleanup.py --out /dev/shm/starter-cleanup-2fwrkf93/m5-comparable-builds` | 91a0feaf vs 0a9d7d2b精确archive、相同Go1.26.10/Node24.22.0/pnpm10.34.8/生产模式/冻结锁/实际嵌入dist/构建flags/初始空Go编译cache；passed，逐文件bytes/依赖graph/原build log归档 |
+
+有效receipt缺陷对照（当前14项独立suite，不套用M2的12项结果）：owner mutant固定22/28、role10/14；漏read依赖固定28/28、role10/14；漏role固定28/28、role0/14。三者都真实运行并失败，receipt完整校验通过后由行为拒绝；编译错误不算反例证明。独立phone/metadata泄露、双向own/tenant/无read、service+HTTP/无成功audit/回滚与PG混合快照不能被这些总数替代，所在policytest/access/accesshttp的独立断言亦在全包race运行。
+
+构建收益：Go依赖packages 1001→362（非标准743→137），module graph394→102；前端生产声明35→11，安装实例含dev427→328；实际Vue嵌入未剥离starterd94,825,104→37,164,427 bytes（-60.81%）；dist2,753,854→2,713,797、逐文件gzip1,259,017→1,246,083（-1.03%）。冷Go101.34→33.03秒、Vue4.30→4.10秒，仅共享主机单次观察，不承诺性能。首次缺vite不是基线。Vite大chunk/JSON import attribute警告保留；dev glob moderate保留在完整audit，不放宽production门禁。
+
+**完整文件清单**：evidence/003-m5-file-inventory.json.gz逐项列出基线91a0feaf与实现检查点0c242e89所有1181路径的动作、分组、前后Git blob/mode；169原字节保留、144保留重写、169新增、699删除。随后仅追加本批证据/文档，不将递归索引自身作为产品删除。原基线11个SQL Git blob未变；当前14个迁移SQL分别自引入以来未改（包括accounts两个方言及0010），LICENSE/openDocument原字节SHA和Go module首行一致。能力取舍以本台账003当前表为准，旧002整退角色取舍已被003覆盖。
+
+**Schema/权限与环境**：本轮仅append0010当前模型，不提供legacy/v2互通或历史角色回填；旧SQL仅冻结存档，独立catalog/漂移/FK/CHECK/索引与最小PG/23表恢复是另行实际证明，不能称自洽hash为完整schema证明。真实starterdev/e2e用每连接DSN PRAGMA，连接强制重建后仍FK拒绝。PG/Keycloak均专属带label的本地一次性fixture，未指生产、未自动drop用户库、未改PG pool；只用任务私有tmpfs/cache，未结束其他workspace的28080监听或清共享cache。旧环境root53100/源码缺陷日志归各历史SHA，本轮未用ENOSPC解释CI。
+
+**AC状态与边界**：AC1–9及AC10的capabilities/零数据member/platform入口/unknown-auth/README功能部分已有上述本地证明。AC10最终新head完整CI/starter-gate和独立源码diff review仍须分别完成；设计四项closed不是源码APPROVE。外部Keycloak角色同步未实现且不在本轮，OIDC账号使用本地DB角色已真实验证。演进fixture底座更新只改文档，实际业务演进另改code/key/schema，不声称历史零diff兼容。当前唯一receipt/lock严格校验；退役旧测试的原因/安全替代见003-REVIEW与CLEANUP-SECURITY-MAPPING，未skip适用测试。
+
+**SHA/PR/CI与下一步**：M1 4a49ded3，M2 c131eb67/c3e58b1f，M3 841bb875，M4 920eb5b4，M5 83635c55至0c242e89（逐次修正/证据归属见Git与本台账）。本批证据提交后累计push同Draft [PR20](https://github.com/XUJiahua/gin-vue-admin-v2/pull/20)，保留PR19最终91a0feaf依赖与diff基线；不另开PR/merge/deploy。[最终Checks入口](https://github.com/XUJiahua/gin-vue-admin-v2/pull/20/checks)按实际pushed head查询；具体最终run URL/状态更新PR正文和交付消息，避免为抄录CI结果循环改源码触发全量CI。父收到稳定累计成果后安排独立源码review，Worker不自行创建reviewer或宣布其通过。

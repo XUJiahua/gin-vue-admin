@@ -1,6 +1,6 @@
-# Starter独立化：当前执行契约（003第2轮定点修订）
+# Starter独立化：当前执行契约（003已批准实施版）
 
-状态：**独立设计APPROVE（固定7809df56）；父已明确授权实施全部10AC，源码尚未验收。** 用户已明确代码未投入使用，无需兼容。
+状态：**独立设计APPROVE（固定7809df56）；五里程碑实现及本地累计验证已完成，最终新head CI与独立源码review待完成。** 用户已明确代码未投入使用，无需兼容。
 [003单一RBAC设计](003-starter-roles-and-oidc.md)是已批准的当前实施契约；[003-REVIEW](003-REVIEW.md)记录原设计REVISE及逐项处置。
 7c85ed30复杂版已被替代，不再作为实施要求；002留历史。PR20保持Draft，不合并/部署。
 基线仍PR19最终91a0feaf7b27d1903191d465f8c974183c8aa792，不改PR19原分支/worktree。
@@ -62,7 +62,7 @@ role变更检查该完整role+全部holders；dormant holder参与raw潜在权�
 ## 验证与交付
 
 具体命令按003第8节：verify.sh、临时PG全部受影响包race、Role/OIDC真实浏览器、28+新负例与mutants、README/fresh/delivery/当前evolution、依赖测量。
-新Role suites/PG barrier当前未实施，不伪称已运行；旧兼容测试退役原因及有效安全断言替代逐项见003-REVIEW。
+当前Role suites、真实PG barrier和有效receipt mutants均已实施并运行；按source SHA记录的命令/结果见CLEANUP-LEDGER及evidence/003-m5-evidence-index.json。旧兼容测试退役原因及有效安全断言替代逐项见003-REVIEW。
 P1-1/P1-2/P2-3/P2-4均在设计层closed，接替Reviewer e843e0da对7809df56 APPROVE；现执行五里程碑，最终源码/运行证据仍待独立review。
 父决定当前worktree/分支累计同一个Draft PR20，不另开叠加PR或workspace，不合并；旧ade74662绿CI与历史本地证据仅归对应旧scope/source SHA。
 

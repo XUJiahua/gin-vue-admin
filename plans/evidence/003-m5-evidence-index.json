@@ -1,0 +1,441 @@
+{
+  "format": "starter-evidence-index/v1",
+  "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+  "scope": "Source-specific local evidence. Later evidence/document-only commits do not change tested implementation. CI must test the pushed head separately. No source review approval is implied.",
+  "files": [
+    {
+      "path": "plans/evidence/003-m5-postgres-all-final.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "76a93bb307089f730bf1c321a6d20db58e9821a781953ca7ce62abfaa00cdb1e",
+      "rawBytes": 3093,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-verify-final.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "007185b57f6491df35c6480e740009375559c1e3ff32beae16c8756f9f008b1d",
+      "rawBytes": 25429,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-snapshot-final-driver.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-dependencies-final-driver.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "065efa6f3127202c1e0c4bc936be30b48f26d699ad569eb574ea6d1f39ea3c6f",
+      "rawBytes": 839,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-comparable-builds-driver.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "cef0610733a52a5e39babe9d7a6a2387f636467277b3e57c78d2525341f7ce7b",
+      "rawBytes": 67,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-release-build-final.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "c649209416294d08dc98c736dbe0f86215a67923bceaa3b1fc8a97466d1bc303",
+      "rawBytes": 7459,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-delivery-current-driver.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "b2656433d11c8bcd8730d4cd4e673e8b66bc0f28c38c9c8f124a9de8afcbaa0d",
+      "rawBytes": 1985,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-initial-verify-failed.log.gz",
+      "sourceCommit": "15d1c8aac8b4b1544379cd39cea53e4dd50abe77",
+      "rawSHA256": "eb2acc70e3d51a9e231c7b73b285c78cf4b002fc42908866e3171b98101d2513",
+      "rawBytes": 21789,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-snapshot-baseline.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "c47f0da9693a84f92dc38380a2be3e68720173c91beaf1d054af3695fcac7221",
+      "rawBytes": 83,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-snapshot-mutant.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "743e247644fac21fd79880f00faf16500b37f4c76442f29692c4998aeb7e29a3",
+      "rawBytes": 223,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-snapshot-report.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "0c889106926ee8691a20f4c1504bfa58217480c7e23b0ebdbde0306dcf251dfc",
+      "rawBytes": 225,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-workorders.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "e0266e632f223956c7a28c378581e9ed911f66c3ac14df9c7ac022c62dbc29cf",
+      "rawBytes": 3539,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-inventory.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "bf4f8419796d6b7135415e9b978238c1689e22c3770a4416a2f2e4636ffea19c",
+      "rawBytes": 3538,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-report.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "09b6321d071846da32469dab61cbc3c4b5a367a311e91f3f3ee593b9d5882d1a",
+      "rawBytes": 595,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-owner.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "7aa0ff3cae2c3b9ea7cfed16348e2d0a9f0cd13571e023d15185f374c4814378",
+      "rawBytes": 16678,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-read-dependency.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "2d545b0587376d6a50bc779d26afd57aeda63c234f1966fe67702dbe24abdf98",
+      "rawBytes": 16701,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-role.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "df22bbcf15c451beb5d1f199625eb0c0cb2a12d20a4a09af21a57ed88c7605de",
+      "rawBytes": 16825,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-owner.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "78cbf75116d2f5df4c68bbc17855076c9ce24190eb857f8873c24c05ff86098b",
+      "rawBytes": 12179,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-read-dependency.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "05fdd50f768b0d37e1239bd1b4cbb3d176cf8875ec1f37d1034c09fd56e3fad7",
+      "rawBytes": 12189,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-generated-mutants-role.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "a8c4b73597ea14f4158c6aa58e35d329a368dacf245935b38961d0e45b2162b8",
+      "rawBytes": 12176,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-dependencies-report.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "065efa6f3127202c1e0c4bc936be30b48f26d699ad569eb574ea6d1f39ea3c6f",
+      "rawBytes": 839,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-dependencies-production.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "f2e436600e7520b79f93816965f5a2765f4e769857b7974890fcc0520ad35a1e",
+      "rawBytes": 308,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-dependencies-full.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "7bc5857314c90fbb07473b24ff8aa348c5c1ffc7c0be4d6f89a8663fb92ead94",
+      "rawBytes": 6858,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-comparable-builds.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "da497ce1eaec729316b6bb0f1cb2e778e6b87ee5c9c1924ac37b830a20397aeb",
+      "rawBytes": 8403,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-go-version.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "4e0b213cba780f63b02f3ab9001ee61e4101d254e0af1a8205574c19dad0f93b",
+      "rawBytes": 33,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-node-version.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "2b796b748c85883d00cfea9775eaa143435f0dc06c69311b444cf0dfc98214bc",
+      "rawBytes": 9,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-pnpm-version.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "c6c0aac91fa0f8fc987fa7cf7ef84739f928bba4259ddbc0e3a329d909afcc87",
+      "rawBytes": 8,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-install.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "f4eef482ea8305cd0abe4ea3cca7f65919709b7459644e7b337680997e36844b",
+      "rawBytes": 2550,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-web-build.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "fe7542652f5777930ab87d95fe131cec05a80c456e170027292adfa25f16004d",
+      "rawBytes": 6532,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-go-build.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-go-deps.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "42a7e806e796b1af18a8a19ec78905d0efe0aa9ba460bec9b01ffaf2ec079167",
+      "rawBytes": 36522,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-go-external-deps.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "27ce6daf5fafff6f14b78842fe4dfa8afa63f6aaf1eede6bff072120263854f8",
+      "rawBytes": 31945,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-baseline-go-modules.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "0cd695b0f2225fb752d4699306450f1ba4e9052cff5600e6aa2476c20f74ebd7",
+      "rawBytes": 15932,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-go-version.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "4e0b213cba780f63b02f3ab9001ee61e4101d254e0af1a8205574c19dad0f93b",
+      "rawBytes": 33,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-node-version.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "2b796b748c85883d00cfea9775eaa143435f0dc06c69311b444cf0dfc98214bc",
+      "rawBytes": 9,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-pnpm-version.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "c6c0aac91fa0f8fc987fa7cf7ef84739f928bba4259ddbc0e3a329d909afcc87",
+      "rawBytes": 8,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-install.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "621b18c49e5a0d1f64a7ae70b67ad35e8b058a88f1206f8d7a170e7fd1f2f11e",
+      "rawBytes": 1939,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-web-build.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "dbdfcc5ba87d84f21c3803827eda98bd77d940bf0e8ae5bb8cd76ff79ad503de",
+      "rawBytes": 6178,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-go-build.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "rawBytes": 0,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-go-deps.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "8435b310c9def5139f016403b3bb6afe873294ed4652a1f90343556ba73d96b7",
+      "rawBytes": 9410,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-go-external-deps.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "23f2d71827469572ef4b249cb0185698a2fcc2a765fe546cbec4423dfab128d6",
+      "rawBytes": 5294,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-build-current-go-modules.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "d7c9394cee5ef3a57cc590f7b7bb58f87f78e389c6086d7ff7e5b049e1bd25d3",
+      "rawBytes": 3709,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-file-inventory.json.gz",
+      "sourceCommit": "0c242e89c69f60cc3db0eb3d0e067bc93fd3bdae",
+      "rawSHA256": "eac612bd35bb2c8a5e9d59bdb7114d751d6950bfc6928d06fe2c1ddc039f72ba",
+      "rawBytes": 392592,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-real-fixture-final.log.gz",
+      "sourceCommit": "0c242e89c69f60cc3db0eb3d0e067bc93fd3bdae",
+      "rawSHA256": "6878351a92621625273c59b16cb4e3b10f8620cd9b861b529aa6a4d7354ec3ff",
+      "rawBytes": 80,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-python-final.log.gz",
+      "sourceCommit": "05c0f083b04f39bffde323df70d9d0a03c7fac3b",
+      "rawSHA256": "da5133d2758a9a4e52d7ad6c19f320970ffc94177752cb196fbf74d05c49189b",
+      "rawBytes": 2375,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-readme-report.json",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "de24a652f7122737a1ee02cd88109c5797c571a46cd3abb0bb0dbd764871a238",
+      "rawBytes": 929,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-readme-server.log.gz",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "4d0df4e8b87cddbccd6042dc5b21a9902f829fa60b53da60ec0a72745259007f",
+      "rawBytes": 9547,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-readme-vite.log.gz",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "3f07ed8c0801747e86fb69a3825d68bbdf0902a7e8e357b90d6b171a6cb01827",
+      "rawBytes": 1537,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-readme-setup.log.gz",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "d6706c7904e6cfea48a531683b85cd18219589859f9defa2b178d42a10a6c4b3",
+      "rawBytes": 14866,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-fresh-report.json",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "b67ffc0460651c2f1c0b41a6808f72148be8d4cfcebd504cc5b82c2afaf29923",
+      "rawBytes": 1684,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-fresh-runtime.log.gz",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "3b3f64dbc43e706140d6951bdea5555a6df13205b96a0146d52f4b127d65eed1",
+      "rawBytes": 59861,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-evolution-report.json",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "1dc94a0d02932d77b8c0a79111ba0ff18ed8d23740c59e70a5705685e0db33ae",
+      "rawBytes": 7441,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-evolution-warehouse-app-generated.json",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "d993979b66e5714ee43e110f8b8081ad8227b01ec6b4ce51be3194129ca88e8b",
+      "rawBytes": 3539,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-evolution-service-app-generated.json",
+      "sourceCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+      "rawSHA256": "159ca030ac28d8a3343becc8fa18650c8d3e57df989ed0e00fc6f5f5683005c8",
+      "rawBytes": 3543,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-delivery-report.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "17f1c4519c26df8ffe40a11225a4b31467ac5a54680eca0d25d68c619d5c0302",
+      "rawBytes": 6135,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-delivery-runtime.jsonl.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "72c1b585cfb7bc0e8ff56ed6d6d8cd7fa73355e5096734e79d4a4dbee49ef081",
+      "rawBytes": 95391,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-delivery-cleanup-roles-11my3o3u-source.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "10acf2d556f09ed0a9e46b427be264b3ef1a31041e09aab7abaa8ca3f4fec1f6",
+      "rawBytes": 51730,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-delivery-cleanup-roles-11my3o3u-restored.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "239d912a0932c21251194de9d29336ed744f4c303add337dead3e595a1f4cc32",
+      "rawBytes": 42871,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-delivery-cleanup-roles-11my3o3u-replica.log.gz",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "9bfc3c70f02052a55065044a848feb06fec8271131e33f70ae43505652866812",
+      "rawBytes": 790,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-release-manifest.json",
+      "sourceCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+      "rawSHA256": "c46f755fe10f6a5da2dabde630704c55eed0561bf11973bd4c0dcce56e46fdaf",
+      "rawBytes": 2006,
+      "encoding": "identity"
+    },
+    {
+      "path": "plans/evidence/003-m5-keycloak-final.log.gz",
+      "sourceCommit": "11c495672b84b3013916a8971c9def5d934436ee",
+      "rawSHA256": "52f81f870fef6fef960a7b09f39d39f3740ef2038446fec6928989ed36d22c2a",
+      "rawBytes": 6254,
+      "encoding": "gzip; exact original bytes"
+    },
+    {
+      "path": "plans/evidence/003-m5-keycloak-realm-admin-proof.json",
+      "sourceCommit": "11c495672b84b3013916a8971c9def5d934436ee",
+      "rawSHA256": "2b222c296884b99681f4dff1278d523f712113f85d0b18485967def78844fc48",
+      "rawBytes": 470,
+      "encoding": "identity"
+    }
+  ]
+}

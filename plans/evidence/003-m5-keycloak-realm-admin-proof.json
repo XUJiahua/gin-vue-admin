@@ -1,0 +1,18 @@
+{
+  "container": "cleanup-keycloak-11my3o3u",
+  "label": "starter-cleanup-11my3o3u",
+  "realm": "starter-test",
+  "subjects": [
+    {
+      "subject": "00000000-0000-0000-0000-000000000002",
+      "client": "realm-management",
+      "containsRealmAdmin": true
+    },
+    {
+      "subject": "00000000-0000-0000-0000-000000000003",
+      "client": "realm-management",
+      "containsRealmAdmin": true
+    }
+  ],
+  "credentials": "disposable fixture only; token omitted"
+}
