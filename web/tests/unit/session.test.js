@@ -25,3 +25,11 @@ test('ambiguous logout failure locks authentication until explicit retry', async
   await assert.rejects(s.authenticate(async () => ({ token: 'b' })), /结果未知/)
   s.retryAuthentication(); await s.authenticate(async () => ({}))
 })
+
+test('accepted local credential rotation advances session without changing view', () => {
+  const { s, token } = fixture(); const stamp=s.capture()
+  assert.equal(s.rotate(stamp,'rotated'),true)
+  assert.equal(token(),'rotated');assert.equal(s.sameSession(stamp),false)
+  assert.equal(s.state.viewEpoch,stamp.viewEpoch)
+  assert.equal(s.invalidate(stamp),false)
+})

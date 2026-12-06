@@ -21,7 +21,11 @@ export function createSessionController({ readToken, writeToken, changed = () =>
   }
   function rotate(stamp, token) {
     if (!sameSession(stamp) || state.mode !== 'local' || !token) return false
-    saveToken(token)
+    if (token !== readToken()) {
+      saveToken(token)
+      state.sessionEpoch++
+      changed(state)
+    }
     return true
   }
   // A failed/timeout Cookie mutation may have executed remotely. Keep auth locked
