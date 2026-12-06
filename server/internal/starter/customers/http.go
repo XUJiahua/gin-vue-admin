@@ -3,6 +3,7 @@ package customers
 import (
 	"encoding/json"
 	"errors"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/gin-gonic/gin"
@@ -106,6 +107,9 @@ func send(c *gin.Context, data any, e error) {
 	}
 	status, message := 500, "internal server error"
 	switch {
+	case errors.Is(e, authz.ErrUnavailable):
+		status = http.StatusServiceUnavailable
+		message = "authorization unavailable"
 	case errors.Is(e, identity.ErrUnauthenticated):
 		status = 401
 		message = e.Error()

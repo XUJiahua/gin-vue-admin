@@ -38,6 +38,9 @@ type Report struct {
 	Status          string  `json:"status"`
 	Expected        int     `json:"expected"`
 	Passed          int     `json:"passed"`
+	RoleExpected    int     `json:"roleExpected"`
+	RolePassed      int     `json:"rolePassed"`
+	RoleChecks      []Check `json:"roleChecks"`
 	Checks          []Check `json:"checks"`
 	Error           string  `json:"error,omitempty"`
 }
@@ -95,13 +98,14 @@ func load(root string) (candidate, error) {
 	if err = httpinput.Decode(receiptRaw, &receipt); err != nil {
 		return c, err
 	}
-	if receipt.Format != "starter-bundle/v2" || receipt.Generator != "startergen/v2" || receipt.ManifestSHA256 != hash(raw) {
-		return c, fmt.Errorf("unsupported or inconsistent bundle; regenerate with startergen/v2 (v1 bundles are no longer accepted)")
+	if receipt.Format != "starter-bundle/v3" || receipt.Generator != "startergen/v3" || receipt.ManifestSHA256 != hash(raw) {
+		return c, fmt.Errorf("unsupported or inconsistent bundle; regenerate with startergen/v3 (v1 bundles are no longer accepted)")
 	}
 	m := c.spec
 	// This allowlist is owned by the verifier, not imported from generator output.
 	expected := []string{
 		"server/internal/starter/modules/" + m.Name + "/service.go",
+		"server/internal/starter/modules/" + m.Name + "/permissions.go",
 		"server/internal/starter/modules/" + m.Name + "/http.go",
 		"server/internal/starter/migrate/sql/" + m.Migration + ".sql",
 		"web/src/api/starter/generated/" + m.Name + ".js",
@@ -263,9 +267,12 @@ func trackedCopy(ctx context.Context, repo, dest string, c candidate) (string, e
 }
 
 func Verify(ctx context.Context, repo, root string) (report Report) {
-	report = Report{Format: "starter-verification/v1", Status: "failed", Expected: len(acceptance.Checks)}
+	report = Report{Format: "starter-verification/v1", Status: "failed", Expected: len(acceptance.Checks), RoleExpected: len(acceptance.RoleChecks)}
 	for _, name := range acceptance.Checks {
 		report.Checks = append(report.Checks, Check{Name: name, Status: "not_run"})
+	}
+	for _, name := range acceptance.RoleChecks {
+		report.RoleChecks = append(report.RoleChecks, Check{Name: name, Status: "not_run"})
 	}
 	fail := func(err error) Report { report.Error = err.Error(); return report }
 	c, err := load(root)
@@ -283,7 +290,7 @@ func Verify(ctx context.Context, repo, root string) (report Report) {
 	if err != nil {
 		return fail(err)
 	}
-	version, err := command(ctx, temp, "go", "version")
+	version, err := command(ctx, filepath.Join(temp, "server"), "go", "version")
 	if err != nil {
 		return fail(err)
 	}
@@ -293,6 +300,8 @@ func Verify(ctx context.Context, repo, root string) (report Report) {
 	harness := fmt.Sprintf(`package verification_run
 import("os";"testing";"github.com/gin-gonic/gin";"gorm.io/gorm";"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance";"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract";candidate "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/%s")
 func TestContract(t *testing.T){data,err:=os.ReadFile("manifest.json");if err!=nil{t.Fatal(err)};m,err:=modulecontract.Decode(data);if err!=nil{t.Fatal(err)};acceptance.Run(t,m,func(g *gin.RouterGroup,db *gorm.DB){candidate.Register(g,candidate.New(db))})}
+func TestRolePolicy(t *testing.T){data,err:=os.ReadFile("manifest.json");if err!=nil{t.Fatal(err)};m,err:=modulecontract.Decode(data);if err!=nil{t.Fatal(err)};acceptance.RunRolePolicy(t,m,func(g *gin.RouterGroup,db *gorm.DB){candidate.Register(g,candidate.New(db))},func(db *gorm.DB)any{return candidate.New(db)})}
+
 `, c.spec.Name)
 	testDir := filepath.Join(temp, "server/internal/starter/verification_run")
 	if err = os.Mkdir(testDir, 0700); err != nil {
@@ -310,9 +319,17 @@ func TestContract(t *testing.T){data,err:=os.ReadFile("manifest.json");if err!=n
 	scanner := bufio.NewScanner(bytes.NewReader(output))
 	scanner.Buffer(make([]byte, 4096), 1<<20)
 	statuses := map[string]string{}
+	roleStatuses := map[string]string{}
 	for scanner.Scan() {
 		var event struct{ Action, Test string }
 		if json.Unmarshal(scanner.Bytes(), &event) != nil {
+			continue
+		}
+
+		if strings.HasPrefix(event.Test, "TestRolePolicy/") {
+			if event.Action == "pass" || event.Action == "fail" || event.Action == "skip" {
+				roleStatuses[strings.TrimPrefix(event.Test, "TestRolePolicy/")] = event.Action
+			}
 			continue
 		}
 		if !strings.HasPrefix(event.Test, "TestContract/") {
@@ -332,11 +349,19 @@ func TestContract(t *testing.T){data,err:=os.ReadFile("manifest.json");if err!=n
 			report.Passed++
 		}
 	}
-	if runErr != nil || report.Passed != report.Expected || scanner.Err() != nil {
+	for i := range report.RoleChecks {
+		if status, ok := roleStatuses[report.RoleChecks[i].Name]; ok {
+			report.RoleChecks[i].Status = status
+		}
+		if report.RoleChecks[i].Status == "pass" {
+			report.RolePassed++
+		}
+	}
+	if runErr != nil || report.Passed != report.Expected || report.RolePassed != report.RoleExpected || scanner.Err() != nil {
 		if len(output) > 12000 {
 			output = output[len(output)-12000:]
 		}
-		return fail(fmt.Errorf("independent CRUD suite failed (%d/%d): %v\n%s", report.Passed, report.Expected, runErr, output))
+		return fail(fmt.Errorf("independent CRUD/role suite failed (%d/%d; roles %d/%d): %v\n%s", report.Passed, report.Expected, report.RolePassed, report.RoleExpected, runErr, output))
 	}
 	// Parse, compile and lint candidate Vue/JS using the source toolchain. The full
 	// application build and browser checks remain separate CI jobs.
@@ -363,7 +388,7 @@ func checkImports(path string, data []byte) error {
 		}
 		if strings.HasPrefix(name, own) {
 			relative := strings.TrimPrefix(name, own)
-			if relative != "internal/starter/identity" && relative != "internal/starter/httpinput" && relative != "internal/starter/projects" && relative != "internal/starter/routecontract" {
+			if relative != "internal/starter/identity" && relative != "internal/starter/httpinput" && relative != "internal/starter/access" && relative != "internal/starter/audit" && relative != "internal/starter/routecontract" {
 				return fmt.Errorf("candidate runtime import forbidden: %s", name)
 			}
 		} else if strings.Contains(strings.Split(name, "/")[0], ".") && !thirdParty[name] {

@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
-	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
+
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"os"
@@ -40,10 +42,10 @@ func seed(ctx context.Context, db *gorm.DB, path string, ack bool, m projects.Me
 		return fmt.Errorf("invalid local subject")
 	}
 	return db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var user system.SysUser
-		if err := tx.Where("uuid = ? AND enable = ?", id.String(), 1).Take(&user).Error; err != nil {
+		var count int64
+		if err := tx.Table("sys_users").Where("uuid = ? AND enable = 1 AND deleted_at IS NULL", id.String()).Count(&count).Error; err != nil || count != 1 {
 			return fmt.Errorf("seed requires an existing enabled local account")
 		}
-		return projects.Grant(ctx, tx, m)
+		return access.New(tx, modules.Catalog()).OperatorMember(ctx, m.TenantID, m.Subject, m.ReadScope, m.WriteScope)
 	})
 }

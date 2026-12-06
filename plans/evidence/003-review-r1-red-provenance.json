@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "1e8c5583136688e9703213f48a6d2ebf4bf9fddb",
+  "workingTreeChange": "Only the new plan_concurrency_test.go regression, no implementation change",
+  "testSHA256": "16ed40939ca665f6fd4be3c4055e9c354f1cf62c2f0ade1c80ff6d998ee1a2c4",
+  "command": "cd server && STARTER_TEST_POSTGRES_DSN='postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable' go test -race -count=1 ./internal/starter/access -run TestPlanRejectsRevisionChangedWhileWaitingForNamespacePostgres -v",
+  "exitCode": 1,
+  "rawSHA256": "a3fe3784e893bd88910dbcfc2bee479db79234e172a35d4cdc4d938c0f44d0bc",
+  "symptoms": [
+    "check accepted stale revision after a real PG lock wait",
+    "apply resurrected revoked Manager B",
+    "apply changed namespace revision and emitted a success audit"
+  ],
+  "barrier": "two independent PG connections; pg_locks confirms a non-granted reader lock before writer proceeds, no sleeps"
+}

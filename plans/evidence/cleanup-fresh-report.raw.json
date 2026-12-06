@@ -1,0 +1,36 @@
+{
+  "status": "runtime-passed",
+  "foundationCommit": "4c011c643291b249116ae5877eedfc49c8cef745",
+  "applicationCommit": "5d60560b196939d227469f6122f612460996b7f5",
+  "installationPaths": [
+    "contracts/modules/stocktasks.json",
+    "contracts/seeds/stocktasks.json",
+    "deploy/starter/runtime-grants.sql",
+    "server/cmd/starterd/config.go",
+    "server/config/starter.go",
+    "server/internal/starter/migrate/sql/0010_stocktasks.sql",
+    "server/internal/starter/modules/registry.go",
+    "server/internal/starter/modules/stocktasks/http.go",
+    "server/internal/starter/modules/stocktasks/service.go",
+    "starter.base.json",
+    "web/src/api/starter/generated/stocktasks.js",
+    "web/src/starter/modules/index.js",
+    "web/src/starter/modules/stocktasks/index.js",
+    "web/src/view/starter/generated/stocktasks.vue"
+  ],
+  "application": "/dev/shm/starter-cleanup-2fwrkf93/fresh-final/application",
+  "release": "/dev/shm/starter-cleanup-2fwrkf93/fresh-final/application/starter-release",
+  "runtime": {
+    "embeddedUI": true,
+    "databaseRole": "shell_v2_app_9384c897",
+    "ownsSchema": false,
+    "commands": [
+      "offline legacy schema/migrate/account-apply/grant/runtime-grants",
+      "starterd embedded release",
+      "exact custom activate command, stale409, transactional audit and rollback",
+      "foreign tenant404; undeclared404; HEAD404",
+      "missing runtime grant500; missing config404/not advertised; missing registry startup rejection",
+      "embedded browser navigation/CRUD/tenant/read-only/write-only"
+    ]
+  }
+}

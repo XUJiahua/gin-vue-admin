@@ -10,6 +10,7 @@ bash scripts/verify-backend.sh
   pnpm run build
   pnpm run test:e2e
   STARTER_E2E_APPLICATION=1 pnpm run test:e2e
+  STARTER_E2E_ROLES=1 pnpm run test:e2e
   STARTER_E2E_MODULE=workorders pnpm run test:e2e
   STARTER_E2E_ADMIN_BOUNDARY=1 pnpm run test:e2e
   STARTER_E2E_MEMBERS=1 pnpm run test:e2e

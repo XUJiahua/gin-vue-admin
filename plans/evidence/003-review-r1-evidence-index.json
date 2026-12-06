@@ -1,0 +1,49 @@
+{
+  "format": "starter-source-review-regression/v1",
+  "reviewBase": "1e8c5583136688e9703213f48a6d2ebf4bf9fddb",
+  "fixedImplementationCommit": "dc3e4de44fb2d406cc46b7645653d8b03b5d21b8",
+  "fixedPlanSHA256": "159e3336764a29cd4c8af5eb4c184762afe2fc7bde50c05d8e7f0c2ccf077eda",
+  "finalRegressionSHA256": "c9abe71c72c32ba5cc308acc795e3c8688b65828836cfdc1141ccdca7220200f",
+  "criticalSuiteProvenance": "SQLite/PG critical packages ran with exactly the fixed production bytes; the final targeted run at dc3e4de4 additionally includes the last matching-revision/already-bootstrap assertion. No production bytes changed during the regression runs.",
+  "checks": [
+    "actual PG two-connection namespace lock wait, confirmed through pg_locks, check/apply conflict",
+    "Manager B stays revoked, no stale plan success audit or revision increment",
+    "competing first bootstrap: actual PG creation/advisory lock wait, one success/one conflict",
+    "SQLite preview and audit-failure rollback, repeated/current-revision bootstrap conflict, stale manager check/apply rejection",
+    "SQLite and PostgreSQL access/accesshttp/members/runtime/starterctl race suites",
+    "go vet ./internal/starter/access passed"
+  ],
+  "encoding": "gzip; original bytes unchanged",
+  "files": [
+    {
+      "path": "plans/evidence/003-review-r1-plan-red.log.gz",
+      "rawSHA256": "a3fe3784e893bd88910dbcfc2bee479db79234e172a35d4cdc4d938c0f44d0bc",
+      "rawBytes": 1008,
+      "result": "expected failure on unmodified 1e8 implementation plus initial regression"
+    },
+    {
+      "path": "plans/evidence/003-review-r1-plan-final.log.gz",
+      "rawSHA256": "9b51ce5f90465654a2276b54304efb18452b51a003045368b535ff3b6d340be8",
+      "rawBytes": 814,
+      "result": "passed fixed implementation"
+    },
+    {
+      "path": "plans/evidence/003-review-r1-sqlite-critical.log.gz",
+      "rawSHA256": "d332cf2243b1ce796e8d4a8e3b999c7d463968313b842108f3804bfdb7a95f84",
+      "rawBytes": 413,
+      "result": "passed fixed implementation"
+    },
+    {
+      "path": "plans/evidence/003-review-r1-postgres-critical.log.gz",
+      "rawSHA256": "f8321568ede7036652d50b2c85fa39bd8d0f2b9c6ffd6c92f13c67e78b6d3e2a",
+      "rawBytes": 413,
+      "result": "passed fixed implementation"
+    },
+    {
+      "path": "plans/evidence/003-review-r1-initial-regression.go.txt.gz",
+      "rawSHA256": "16ed40939ca665f6fd4be3c4055e9c354f1cf62c2f0ade1c80ff6d998ee1a2c4",
+      "rawBytes": 5918,
+      "result": "exact original red regression test source, before adding bootstrap/SQLite coverage"
+    }
+  ]
+}

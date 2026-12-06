@@ -26,6 +26,7 @@ def install(repo, candidate):
     source=registry.read_text().replace('"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"','"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"\n"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/stocktasks"')
     source=source.replace('name != "workorders" || seen[name]', '(name != "workorders" && name != "stocktasks") || seen[name]')
     source=source.replace('case "workorders":','case "stocktasks":\nroutes=append(routes,stocktasks.Routes(stocktasks.New(db))...)\ncase "workorders":')
+    source=source.replace("catalog.Modules = append(catalog.Modules, workorders.Spec)", "catalog.Modules = append(catalog.Modules, workorders.Spec, stocktasks.Spec)")
     registry.write_text(source)
     p=repo/'server/config/starter.go';p.write_text(p.read_text().replace('name != "workorders" || seen[name]', '(name != "workorders" && name != "stocktasks") || seen[name]'))
     p=repo/'server/cmd/starterd/config.go';p.write_text(p.read_text().replace('Modules: []string{"workorders"}', 'Modules: []string{"workorders", "stocktasks"}'))
@@ -42,18 +43,34 @@ def install(repo, candidate):
  return group.Routes()'''))
     p=repo/'server/internal/starter/modules/stocktasks/service.go'
     p.write_text(p.read_text()+'''
-// Activate is a domain command: both readable target and conditional write are required.
+// Activate obtains read+command in ONE snapshot; one Decision scopes both pre-read and write.
 func(s *Service) Activate(ctx context.Context,tenant,id string,version int64)(Record,error){
- row,err:=s.Get(ctx,tenant,id);if err!=nil{return Record{},err}
- enabled:=true
- return s.Update(ctx,tenant,id,Input{Stock:&row.Stock,Enabled:&enabled},version)
+ var row Record
+ err:=s.db.WithContext(ctx).Transaction(func(tx *gorm.DB)error{
+  decision,err:=authz.NewGuard(tx,Spec).AuthorizeAll(ctx,tenant,[]string{"stocktasks.read","stocktasks.activate"});if err!=nil{return err}
+  if version<1{return ErrInvalid}
+  err=decision.Constrain(tx).Clauses(clause.Locking{Strength:"UPDATE"}).Where("id=?",id).Take(&row).Error
+  if errors.Is(err,gorm.ErrRecordNotFound){return ErrNotFound};if err!=nil{return err};if row.Version!=version{return ErrConflict}
+  now:=time.Now().UTC()
+  result:=decision.Constrain(tx).Model(&Record{}).Where("id=? AND version=?",id,version).Updates(map[string]any{"enabled":true,"version":version+1,"updated_at":now})
+  if result.Error!=nil{return result.Error};if result.RowsAffected!=1{return ErrConflict}
+  row.Enabled=true;row.Version++;row.UpdatedAt=now
+  return audit(tx,tenant,decision.Principal().Subject,"stocktasks.activate",id)
+ });return row,err
 }
 ''')
+    p=repo/'server/internal/starter/modules/stocktasks/permissions.go'
+    p.write_text(p.read_text().replace('var Spec = authz.CRUDSpec("stocktasks")','''var Spec = func() authz.ModuleSpec {
+ spec:=authz.CRUDSpec("stocktasks")
+ spec.Permissions=append(spec.Permissions,authz.Permission{Key:"stocktasks.activate",Mode:"write",Ranges:[]string{"own","tenant"}})
+ spec.Actions=append(spec.Actions,authz.Action{Name:"activate",Required:[]string{"stocktasks.read","stocktasks.activate"}})
+ return spec
+}()'''))
     p=repo/'web/src/api/starter/generated/stocktasks.js';p.write_text(p.read_text()+"\nexport const activate = (tenant, row) => request({ url: path(tenant, row.id) + '/activate', method: 'post', data: { version: row.version } })\n")
     p=repo/'web/src/view/starter/generated/stocktasks.vue'
     button='<el-button link :disabled="!available || (loading || !canWrite(row))" @click="open(row)">'
     assert p.read_text().count(button)==1, 'generated command insertion point changed'
-    command='<el-button link :disabled="!available || (loading || !canWrite(row))" @click="mutate(() => api.activate(tenant, row), tenant)">启用库存任务</el-button>\n            '
+    command='<el-button link :disabled="!available || (loading || !canAct(\'stocktasks\', \'activate\', row))" @click="mutate(() => api.activate(tenant, row), tenant)">启用库存任务</el-button>\n            '
     p.write_text(p.read_text().replace(button,command+button))
     p=repo/'web/src/starter/modules/stocktasks/index.js';p.write_text(p.read_text().replace("entry: 'dataAccessible'", "entry: 'dataReadable'"))
     run(['gofmt','-w','internal/starter/modules','config/starter.go','cmd/starterd/config.go'],cwd=repo/'server')
@@ -63,7 +80,7 @@ def main():
     out=Path(args.out).absolute();out.mkdir(parents=True,exist_ok=False)
     sha=run(['git','rev-parse','HEAD'])
     repo=out/'application';candidate=out/'candidate'
-    run([sys.executable,'scripts/starter-app.py','create','--source',str(ROOT),'--commit',sha,'--name','shell-v2-acceptance','--out',str(repo)])
+    run([sys.executable,'scripts/starter-app.py','create','--source',str(ROOT),'--commit',sha,'--name','starter-current-acceptance','--out',str(repo)])
     manifest=json.loads((ROOT/'contracts/examples/inventory.json').read_text())
     next_seq=max(int(p.name[:4]) for p in (repo/'server/internal/starter/migrate/sql').glob('*.sql'))+1
     manifest.update(name='stocktasks',label='库存任务',migration=f'{next_seq:04d}_stocktasks')
@@ -80,15 +97,10 @@ def main():
     install_sha=run(['git','rev-parse','HEAD'],cwd=repo)
     run(['corepack','pnpm','install','--frozen-lockfile'],cwd=repo/'web')
     run(['corepack','pnpm','run','lint:starter'],cwd=repo/'web')
-    run(['go','test','./initialize','./middleware','./internal/starter/modules/...','./cmd/starterd','./config'],cwd=repo/'server')
+    run(['go','test','./internal/starter/runtime','./internal/starter/localauth','./internal/starter/modules/...','./cmd/starterd','./config'],cwd=repo/'server')
     run(['make','build'],cwd=repo)
     changed=run(['git','diff','--name-only'],cwd=repo).splitlines()
-    assert set(changed)<= {'web/src/pathInfo.json'}, changed
-    if changed:
-        run(['git','add','web/src/pathInfo.json'],cwd=repo)
-        run(['git','-c','user.name=Starter fixture','-c','user.email=starter-fixture@example.invalid','commit','-m','Record generated application component inventory'],cwd=repo)
-        paths += changed
-        install_sha=run(['git','rev-parse','HEAD'],cwd=repo)
+    assert changed == [], changed
     (out/'report.json').write_text(json.dumps({'status':'build-passed-runtime-pending','foundationCommit':sha,'applicationCommit':install_sha,'installationPaths':paths,'application':str(repo),'release':str(repo/'starter-release'),'runtimeChecks':'pending PostgreSQL least privilege, embedded browser, command, missing configuration/grant negatives'},indent=2)+'\n')
     print(out/'report.json')
 if __name__=='__main__':main()

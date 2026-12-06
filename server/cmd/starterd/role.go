@@ -19,11 +19,22 @@ func runtimeRole(ctx context.Context, db *gorm.DB) error {
 	if err != nil || unsafe {
 		return fmt.Errorf("runtime database role is unsafe")
 	}
-	for _, table := range []string{"sys_users", "starter_schema_migrations", "starter_legacy_schema_migrations", "starter_account_provisions", "starter_membership_managers", "starter_platform_admins", "starter_identity_bindings", "starter_legacy_seeds", "starter_attachment_imports", "starter_customer_imports"} {
+	tables := []string{"sys_users", "starter_v2_schema_migrations", "starter_account_provisions", "starter_membership_managers", "starter_identity_bindings", "starter_attachment_imports", "starter_customer_imports", "starter_access_profiles"}
+	for _, table := range tables {
 		var write bool
 		if err := db.WithContext(ctx).Raw("SELECT has_table_privilege(current_user, ?, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')", table).Scan(&write).Error; err != nil || write {
 			return fmt.Errorf("runtime operator privilege is unsafe")
 		}
+	}
+	for _, column := range []string{"id", "kind", "tenant_id", "bootstrapped", "version"} {
+		var write bool
+		if err := db.WithContext(ctx).Raw("SELECT has_column_privilege(current_user, 'starter_access_namespaces', ?, 'INSERT,UPDATE,REFERENCES')", column).Scan(&write).Error; err != nil || write {
+			return fmt.Errorf("runtime bootstrap privilege is unsafe")
+		}
+	}
+	var forbidden bool
+	if err := db.WithContext(ctx).Raw("SELECT has_table_privilege(current_user, 'starter_access_namespaces', 'INSERT,DELETE,TRUNCATE,TRIGGER')").Scan(&forbidden).Error; err != nil || forbidden {
+		return fmt.Errorf("runtime namespace privilege is unsafe")
 	}
 	return nil
 }

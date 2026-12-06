@@ -1,0 +1,185 @@
+{
+  "format": "starter-verification/v1",
+  "module": "inventory",
+  "candidateSha256": "320f63677f4c7fd3b831cddec1bacfa5c5e27ca2cdfc40fccccfc345f2ddabf0",
+  "baselineCommit": "0a9d7d2b4e5df5e3fefb90cc06b312e4362db4d1",
+  "toolchain": "go version go1.26.10 linux/amd64",
+  "status": "failed",
+  "expected": 28,
+  "passed": 28,
+  "roleExpected": 14,
+  "rolePassed": 0,
+  "roleChecks": [
+    {
+      "name": "01_member_without_role_read",
+      "status": "fail"
+    },
+    {
+      "name": "02_member_without_role_create",
+      "status": "fail"
+    },
+    {
+      "name": "03_member_without_role_update",
+      "status": "fail"
+    },
+    {
+      "name": "04_member_without_role_delete",
+      "status": "fail"
+    },
+    {
+      "name": "05_mutation_without_read",
+      "status": "fail"
+    },
+    {
+      "name": "06_read_own_write_tenant",
+      "status": "fail"
+    },
+    {
+      "name": "07_read_tenant_write_own",
+      "status": "fail"
+    },
+    {
+      "name": "08_readonly_role",
+      "status": "fail"
+    },
+    {
+      "name": "09_binding_revocation",
+      "status": "fail"
+    },
+    {
+      "name": "10_role_disable",
+      "status": "fail"
+    },
+    {
+      "name": "11_service_direct_scope",
+      "status": "fail"
+    },
+    {
+      "name": "12_service_direct_missing_read",
+      "status": "fail"
+    },
+    {
+      "name": "13_role_store_failure",
+      "status": "fail"
+    },
+    {
+      "name": "14_other_module_range",
+      "status": "fail"
+    }
+  ],
+  "checks": [
+    {
+      "name": "01_anonymous_list",
+      "status": "pass"
+    },
+    {
+      "name": "02_anonymous_create",
+      "status": "pass"
+    },
+    {
+      "name": "03_server_ownership",
+      "status": "pass"
+    },
+    {
+      "name": "04_persisted_fields",
+      "status": "pass"
+    },
+    {
+      "name": "05_owner_list",
+      "status": "pass"
+    },
+    {
+      "name": "06_tenant_list",
+      "status": "pass"
+    },
+    {
+      "name": "07_foreign_tenant_get",
+      "status": "pass"
+    },
+    {
+      "name": "08_foreign_tenant_update",
+      "status": "pass"
+    },
+    {
+      "name": "09_foreign_tenant_delete",
+      "status": "pass"
+    },
+    {
+      "name": "10_peer_get",
+      "status": "pass"
+    },
+    {
+      "name": "11_peer_update",
+      "status": "pass"
+    },
+    {
+      "name": "12_peer_delete",
+      "status": "pass"
+    },
+    {
+      "name": "13_tenant_reader",
+      "status": "pass"
+    },
+    {
+      "name": "14_readonly_create",
+      "status": "pass"
+    },
+    {
+      "name": "15_readonly_update",
+      "status": "pass"
+    },
+    {
+      "name": "16_readonly_delete",
+      "status": "pass"
+    },
+    {
+      "name": "17_no_admin_bypass",
+      "status": "pass"
+    },
+    {
+      "name": "18_live_revocation",
+      "status": "pass"
+    },
+    {
+      "name": "19_mass_assignment",
+      "status": "pass"
+    },
+    {
+      "name": "20_version_conflicts",
+      "status": "pass"
+    },
+    {
+      "name": "21_atomic_audit",
+      "status": "pass"
+    },
+    {
+      "name": "22_audit_failure_rollback",
+      "status": "pass"
+    },
+    {
+      "name": "23_strict_field_validation",
+      "status": "pass"
+    },
+    {
+      "name": "24_bounded_pagination",
+      "status": "pass"
+    },
+    {
+      "name": "25_scope_before_pagination",
+      "status": "pass"
+    },
+    {
+      "name": "26_disabled_account",
+      "status": "pass"
+    },
+    {
+      "name": "27_deleted_account",
+      "status": "pass"
+    },
+    {
+      "name": "28_invalid_resource_input",
+      "status": "pass"
+    }
+  ],
+  "error": "independent CRUD/role suite failed (28/28; roles 0/14): exit status 1\n2:55:57.625014823Z\\\"},\\\"msg\\\":\\\"success\\\"}\\n\"}\n{\"Time\":\"2026-12-06T20:55:57.630142649+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/07_read_tenant_write_own\",\"Output\":\"--- FAIL: TestRolePolicy/07_read_tenant_write_own (0.71s)\\n\"}\n{\"Time\":\"2026-12-06T20:55:57.630178469+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/07_read_tenant_write_own\",\"Elapsed\":0.71}\n{\"Time\":\"2026-12-06T20:55:57.630191203+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/08_readonly_role\"}\n{\"Time\":\"2026-12-06T20:55:57.630198107+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/08_readonly_role\",\"Output\":\"=== RUN   TestRolePolicy/08_readonly_role\\n\"}\n{\"Time\":\"2026-12-06T20:55:58.299069912+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/08_readonly_role\",\"Output\":\"    roles.go:117: POST /starter/tenants/alpha/inventory: want 403 got 200: {\\\"code\\\":0,\\\"data\\\":{\\\"id\\\":\\\"5c170dc5-b8cb-4f3c-b0ed-2c395c67617c\\\",\\\"tenantId\\\":\\\"alpha\\\",\\\"ownerId\\\":\\\"gva:fdfffd0c-2953-4800-8026-69fc0f962ce0\\\",\\\"stock\\\":0,\\\"enabled\\\":false,\\\"version\\\":1,\\\"createdAt\\\":\\\"2026-12-06T12:55:58.296976124Z\\\",\\\"updatedAt\\\":\\\"2026-12-06T12:55:58.296976124Z\\\"},\\\"msg\\\":\\\"success\\\"}\\n\"}\n{\"Time\":\"2026-12-06T20:55:58.303263064+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/08_readonly_role\",\"Output\":\"--- FAIL: TestRolePolicy/08_readonly_role (0.67s)\\n\"}\n{\"Time\":\"2026-12-06T20:55:58.30330239+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/08_readonly_role\",\"Elapsed\":0.67}\n{\"Time\":\"2026-12-06T20:55:58.303345415+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/09_binding_revocation\"}\n{\"Time\":\"2026-12-06T20:55:58.303358302+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/09_binding_revocation\",\"Output\":\"=== RUN   TestRolePolicy/09_binding_revocation\\n\"}\n{\"Time\":\"2026-12-06T20:55:59.063806778+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/09_binding_revocation\",\"Output\":\"    roles.go:122: GET /starter/tenants/alpha/inventory/e2ccd553-f47c-4832-b40d-9a3dd83cd3ae: want 403 got 200: {\\\"code\\\":0,\\\"data\\\":{\\\"id\\\":\\\"e2ccd553-f47c-4832-b40d-9a3dd83cd3ae\\\",\\\"tenantId\\\":\\\"alpha\\\",\\\"ownerId\\\":\\\"gva:f9d585cc-0644-4a5b-9f53-8b0f206d5ab0\\\",\\\"stock\\\":0,\\\"enabled\\\":false,\\\"version\\\":1,\\\"createdAt\\\":\\\"2026-12-06T12:55:58.841869091Z\\\",\\\"updatedAt\\\":\\\"2026-12-06T12:55:58.841869091Z\\\"},\\\"msg\\\":\\\"success\\\"}\\n\"}\n{\"Time\":\"2026-12-06T20:55:59.066227962+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/09_binding_revocation\",\"Output\":\"--- FAIL: TestRolePolicy/09_binding_revocation (0.76s)\\n\"}\n{\"Time\":\"2026-12-06T20:55:59.06627055+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/09_binding_revocation\",\"Elapsed\":0.76}\n{\"Time\":\"2026-12-06T20:55:59.066287623+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/10_role_disable\"}\n{\"Time\":\"2026-12-06T20:55:59.066362126+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/10_role_disable\",\"Output\":\"=== RUN   TestRolePolicy/10_role_disable\\n\"}\n{\"Time\":\"2026-12-06T20:55:59.926734853+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/10_role_disable\",\"Output\":\"    roles.go:132: GET /starter/tenants/alpha/inventory/e8798ba9-6c60-453f-8849-4822bee1a9c6: want 403 got 200: {\\\"code\\\":0,\\\"data\\\":{\\\"id\\\":\\\"e8798ba9-6c60-453f-8849-4822bee1a9c6\\\",\\\"tenantId\\\":\\\"alpha\\\",\\\"ownerId\\\":\\\"gva:f39dbc80-702f-406d-a99b-ef63c1bf1c5f\\\",\\\"stock\\\":0,\\\"enabled\\\":false,\\\"version\\\":1,\\\"createdAt\\\":\\\"2026-12-06T12:55:59.713490001Z\\\",\\\"updatedAt\\\":\\\"2026-12-06T12:55:59.713490001Z\\\"},\\\"msg\\\":\\\"success\\\"}\\n\"}\n{\"Time\":\"2026-12-06T20:55:59.92954875+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/10_role_disable\",\"Output\":\"--- FAIL: TestRolePolicy/10_role_disable (0.86s)\\n\"}\n{\"Time\":\"2026-12-06T20:55:59.929574471+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/10_role_disable\",\"Elapsed\":0.86}\n{\"Time\":\"2026-12-06T20:55:59.9296812+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/11_service_direct_scope\"}\n{\"Time\":\"2026-12-06T20:55:59.929712211+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/11_service_direct_scope\",\"Output\":\"=== RUN   TestRolePolicy/11_service_direct_scope\\n\"}\n{\"Time\":\"2026-12-06T20:56:00.711269878+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/11_service_direct_scope\",\"Output\":\"    roles.go:140: service foreign read bypassed scope\\n\"}\n{\"Time\":\"2026-12-06T20:56:00.713817422+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/11_service_direct_scope\",\"Output\":\"--- FAIL: TestRolePolicy/11_service_direct_scope (0.78s)\\n\"}\n{\"Time\":\"2026-12-06T20:56:00.713853337+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/11_service_direct_scope\",\"Elapsed\":0.78}\n{\"Time\":\"2026-12-06T20:56:00.713869504+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/12_service_direct_missing_read\"}\n{\"Time\":\"2026-12-06T20:56:00.713883994+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/12_service_direct_missing_read\",\"Output\":\"=== RUN   TestRolePolicy/12_service_direct_missing_read\\n\"}\n{\"Time\":\"2026-12-06T20:56:01.447327811+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/12_service_direct_missing_read\",\"Output\":\"    roles.go:153: service delete leaked existing record without read dependency\\n\"}\n{\"Time\":\"2026-12-06T20:56:01.449690056+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/12_service_direct_missing_read\",\"Output\":\"--- FAIL: TestRolePolicy/12_service_direct_missing_read (0.74s)\\n\"}\n{\"Time\":\"2026-12-06T20:56:01.449715403+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/12_service_direct_missing_read\",\"Elapsed\":0.74}\n{\"Time\":\"2026-12-06T20:56:01.449729394+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/13_role_store_failure\"}\n{\"Time\":\"2026-12-06T20:56:01.449732285+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/13_role_store_failure\",\"Output\":\"=== RUN   TestRolePolicy/13_role_store_failure\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.119578362+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/13_role_store_failure\",\"Output\":\"    roles.go:161: GET /starter/tenants/alpha/inventory/c667bb2e-1ab7-4292-a6f2-549748498cd6: want 503 got 200: {\\\"code\\\":0,\\\"data\\\":{\\\"id\\\":\\\"c667bb2e-1ab7-4292-a6f2-549748498cd6\\\",\\\"tenantId\\\":\\\"alpha\\\",\\\"ownerId\\\":\\\"gva:b6c973ae-0764-4e7c-b2d0-86fd742301fa\\\",\\\"stock\\\":0,\\\"enabled\\\":false,\\\"version\\\":1,\\\"createdAt\\\":\\\"2026-12-06T12:56:02.050250984Z\\\",\\\"updatedAt\\\":\\\"2026-12-06T12:56:02.050250984Z\\\"},\\\"msg\\\":\\\"success\\\"}\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.121736766+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/13_role_store_failure\",\"Output\":\"--- FAIL: TestRolePolicy/13_role_store_failure (0.67s)\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.121767615+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/13_role_store_failure\",\"Elapsed\":0.67}\n{\"Time\":\"2026-12-06T20:56:02.121780043+08:00\",\"Action\":\"run\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/14_other_module_range\"}\n{\"Time\":\"2026-12-06T20:56:02.121784477+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/14_other_module_range\",\"Output\":\"=== RUN   TestRolePolicy/14_other_module_range\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.846536714+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/14_other_module_range\",\"Output\":\"    roles.go:165: GET /starter/tenants/alpha/inventory/18858ef6-14cf-4126-be6d-2b2c8784df66: want 404 got 200: {\\\"code\\\":0,\\\"data\\\":{\\\"id\\\":\\\"18858ef6-14cf-4126-be6d-2b2c8784df66\\\",\\\"tenantId\\\":\\\"alpha\\\",\\\"ownerId\\\":\\\"gva:dfa63f22-42fd-46c9-9007-e0d915c1e4b5\\\",\\\"stock\\\":0,\\\"enabled\\\":false,\\\"version\\\":1,\\\"createdAt\\\":\\\"2026-12-06T12:56:02.734172397Z\\\",\\\"updatedAt\\\":\\\"2026-12-06T12:56:02.734172397Z\\\"},\\\"msg\\\":\\\"success\\\"}\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.849018119+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/14_other_module_range\",\"Output\":\"--- FAIL: TestRolePolicy/14_other_module_range (0.73s)\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.84904707+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy/14_other_module_range\",\"Elapsed\":0.73}\n{\"Time\":\"2026-12-06T20:56:02.849054887+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy\",\"Output\":\"--- FAIL: TestRolePolicy (10.34s)\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.849069384+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Test\":\"TestRolePolicy\",\"Elapsed\":10.34}\n{\"Time\":\"2026-12-06T20:56:02.849386223+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.858347406+08:00\",\"Action\":\"output\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Output\":\"FAIL\\tgithub.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\\t27.262s\\n\"}\n{\"Time\":\"2026-12-06T20:56:02.858376448+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verification_run\",\"Elapsed\":27.263}\n"
+}

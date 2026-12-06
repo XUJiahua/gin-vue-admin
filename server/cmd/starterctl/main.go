@@ -6,22 +6,21 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"os"
 	"regexp"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyseed"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
+
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
-	"github.com/glebarez/sqlite"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -29,7 +28,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl audit-read|migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|legacy-schema-check|legacy-schema-apply|legacy-schema-adopt|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl access-check|access-apply|audit-read|install|migrate|check|grant|seed|bind|unbind|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	globalAudit := flags.Bool("global-audit", false, "explicit operator selection of all tenant and global audit records")
@@ -43,27 +42,23 @@ func run() error {
 	externalSubject := flags.String("external-subject", "", "OIDC sub, never email (bind/unbind)")
 	plan := flags.String("plan", "", "reviewed JSON seed, attachment import or account provision plan")
 	ack := flags.Bool("ack-shared-policy", false, "acknowledge membership affects all Starter modules")
-	ackLegacy := flags.Bool("ack-legacy-metadata", false, "apply reviewed plugin metadata to an already initialized legacy schema, without role grants")
 	sourceRoot := flags.String("source-root", "", "immutable local legacy snapshot root for attachment import")
 	afterID := flags.Int64("after-id", 0, "exclusive legacy customer ID cursor for customer-import-scan")
 	scanLimit := flags.Int("limit", 100, "customer-import-scan page size 1..100")
 	passwordEnv := flags.String("password-env", "", "environment variable with a NEW local-password account credential (account-apply only)")
-	snapshotSHA := flags.String("snapshot-sha256", "", "exact reviewed physical snapshot SHA for legacy-schema-adopt")
 	planSHA := flags.String("plan-sha256", "", "exact reviewed raw plan SHA-256 for attachment-import-apply/account-apply")
 	replace := flags.Bool("replace", false, "explicitly replace an existing binding with another local account")
 	if err := flags.Parse(os.Args[2:]); err != nil {
 		return err
 	}
 	command := os.Args[1]
-	if command != "audit-read" && command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "legacy-schema-check" && command != "legacy-schema-apply" && command != "legacy-schema-adopt" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
+	if command != "access-check" && command != "access-apply" && command != "install" && command != "audit-read" && command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected arguments")
 	}
-	if command == "legacy-plugins" && !*ackLegacy {
-		return fmt.Errorf("legacy-plugins requires -ack-legacy-metadata")
-	}
+
 	dsn := os.Getenv("STARTER_DATABASE_DSN")
 	if dsn == "" {
 		return fmt.Errorf("STARTER_DATABASE_DSN is required")
@@ -73,7 +68,7 @@ func run() error {
 	case "pgsql":
 		dialect = postgres.Open(dsn)
 	case "sqlite":
-		dialect = sqlite.Open(dsn)
+		dialect = starterdb.SQLite(dsn)
 	default:
 		return fmt.Errorf("unsupported driver")
 	}
@@ -90,6 +85,20 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	switch command {
+	case "access-check", "access-apply":
+		if err := migrate.Check(ctx, db); err != nil {
+			return err
+		}
+		data, err := os.ReadFile(*plan)
+		if err != nil {
+			return err
+		}
+		catalog := modules.Catalog()
+		report, err := access.New(db, catalog).RunPlan(ctx, data, *planSHA, command == "access-apply")
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(report)
 	case "audit-read":
 		rows, err := auditread.Read(ctx, db, *tenant, *globalAudit, *afterEvent, *scanLimit)
 		if err != nil {
@@ -129,27 +138,8 @@ func run() error {
 			return err
 		}
 		return json.NewEncoder(os.Stdout).Encode(report)
-	case "legacy-schema-check", "legacy-schema-apply", "legacy-schema-adopt":
-		var report legacyschema.Report
-		var err error
-		switch command {
-		case "legacy-schema-check":
-			report, err = legacyschema.Inspect(ctx, db)
-		case "legacy-schema-apply":
-			report, err = legacyschema.Apply(ctx, db)
-		case "legacy-schema-adopt":
-			report, err = legacyschema.Adopt(ctx, db, *snapshotSHA)
-		}
-		if err != nil {
-			return err
-		}
-		if err = json.NewEncoder(os.Stdout).Encode(report); err != nil {
-			return err
-		}
-		if !report.Compatible {
-			return fmt.Errorf("legacy schema is %s; review the JSON report", report.Status)
-		}
-		return nil
+	case "install":
+		return migrate.Install(ctx, db)
 	case "migrate":
 		return migrate.Apply(ctx, db)
 	case "check":
@@ -167,24 +157,12 @@ func run() error {
 			return err
 		}
 		return seed(ctx, db, *plan, *ack, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
-	case "admin-grant", "admin-revoke", "legacy-plugins":
-		if err := migrate.Check(ctx, db); err != nil {
-			return err
-		}
-		if command == "legacy-plugins" {
-			result, err := legacyseed.Apply(ctx, db)
-			if err != nil {
-				return err
-			}
-			fmt.Printf("plugin metadata: APIs=%d menus=%d already-applied=%t\n", result.APIs, result.Menus, result.AlreadyApplied)
-			return nil
-		}
-		return adminaccess.Set(ctx, db, *subject, command == "admin-grant")
+
 	case "member-manager-grant", "member-manager-revoke":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
 		}
-		return members.SetManager(ctx, db, *tenant, *subject, command == "member-manager-grant")
+		return access.New(db, modules.Catalog()).OperatorManager(ctx, *tenant, *subject, command == "member-manager-grant")
 	case "attachment-import-check", "attachment-import-apply":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
@@ -200,7 +178,7 @@ func run() error {
 		if err := migrate.Check(ctx, db); err != nil {
 			return err
 		}
-		return projects.Grant(ctx, db, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
+		return access.New(db, modules.Catalog()).OperatorMember(ctx, *tenant, *subject, *read, *write)
 	}
 	return nil
 }
@@ -209,7 +187,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if len(os.Args) > 1 && (os.Args[1] == "audit-read" || os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply" || os.Args[1] == "legacy-schema-check" || os.Args[1] == "legacy-schema-apply" || os.Args[1] == "legacy-schema-adopt" || os.Args[1] == "account-check" || os.Args[1] == "account-apply" || os.Args[1] == "customer-import-scan" || os.Args[1] == "customer-import-check" || os.Args[1] == "customer-import-apply") {
+	if len(os.Args) > 1 && (os.Args[1] == "access-check" || os.Args[1] == "access-apply" || os.Args[1] == "audit-read" || os.Args[1] == "attachment-import-check" || os.Args[1] == "attachment-import-apply" || os.Args[1] == "account-check" || os.Args[1] == "account-apply" || os.Args[1] == "customer-import-scan" || os.Args[1] == "customer-import-check" || os.Args[1] == "customer-import-apply") {
 		return
 	}
 	fmt.Println("starter operation completed")

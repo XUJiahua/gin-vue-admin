@@ -1,0 +1,23 @@
+
+> gin-vue-admin@2.9.2 test:state /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> node --test tests/unit/*.test.js
+
+✔ reject duplicate registrations and unsafe declarations (1.729942ms)
+✔ read, create, manager and enabled configuration remain independent (0.504313ms)
+✔ hidden detail routes retain explicit entry checks without becoming navigation links (1.538333ms)
+✔ late tenant 401 invalidates once; old session cannot clear or rotate replacement (1.699969ms)
+✔ A B A views reject first A; view navigation preserves session (0.255566ms)
+✔ delayed logout blocks replacement login before it can reach network (1.008864ms)
+✔ ambiguous logout failure locks authentication until explicit retry (0.45852ms)
+✔ accepted local credential rotation advances session without changing view (0.206385ms)
+✔ confirmed external transition clears local credential and blocks competing authentication (0.321384ms)
+✔ confirmed logout persists when replacement login is rejected; old confirmation cannot clear new login (0.75086ms)
+✔ unknown-session recovery only unlocks after serialized successful logout (1.271092ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.174238

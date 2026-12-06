@@ -9,14 +9,14 @@ import re
 import subprocess
 import sys
 
-FORMAT = 'starter-base-lock/v1'
+FORMAT = 'starter-base-lock/v3'
 MODULE = 'starter-crud/v1'
-POLICY = 'tenant-membership-v1'
-REPOSITORY = 'https://github.com/XUJiahua/gin-vue-admin.git'
+POLICY = 'tenant-permissions-v1'
+REPOSITORY = 'https://github.com/XUJiahua/gin-vue-admin-v2.git'
 UPSTREAM = 'dcac232afb56d17c167840f69864d2765c2ca512'
 LOCK = 'starter.base.json'
 MIGRATIONS = 'server/internal/starter/migrate/sql/'
-SHARED = ['server/config/starter.go', 'server/internal/starter/modules/registry.go', 'server/initialize/starter.go', 'server/cmd/starterd/config.go', 'web/src/router/index.js', 'web/src/starter/modules/index.js', 'deploy/starter/runtime-grants.sql', '.github/workflows/ci.yaml']
+SHARED = ['server/config/starter.go', 'server/internal/starter/modules/registry.go', 'server/internal/starter/runtime/starter.go', 'server/cmd/starterd/config.go', 'web/src/router/index.js', 'web/src/starter/modules/index.js', 'deploy/starter/runtime-grants.sql', '.github/workflows/ci.yaml']
 
 class Invalid(ValueError):
     pass
@@ -53,9 +53,9 @@ def tree(repo, sha, prefix=MIGRATIONS):
         meta, raw_path = row.split(b'\t', 1)
         path = raw_path.decode()
         mode, kind, blob = meta.decode().split()
-        if mode != '100644' or kind != 'blob' or not re.fullmatch(re.escape(prefix) + r'[0-9]{4}_[a-z][a-z0-9_]*\.sql', path):
+        if mode != '100644' or kind != 'blob' or not re.fullmatch(re.escape(prefix) + r'(?:[0-9]{4}_[a-z][a-z0-9_]*|v2/[0-9]{4}_[a-z][a-z0-9_]*_(?:sqlite|postgres))\.sql', path):
             raise Invalid('invalid migration tree entry')
-        seq = path[len(prefix):len(prefix)+4]
+        seq = path if "/v2/" in path else path[len(prefix):len(prefix)+4]
         if seq in sequences:
             raise Invalid('migration sequence collision: ' + seq)
         sequences[seq] = path
@@ -69,9 +69,10 @@ def compatibility(repo, sha):
     if f'const Version = "{MODULE}"' not in source or f'const Policy = "{POLICY}"' not in source:
         raise Invalid('unsupported module or authorization policy contract')
     contract = git(repo, 'show', sha + ':contracts/starter.json', check=False)
+    if contract.returncode != 0: raise Invalid('current foundation contract is required')
     if contract.returncode == 0:
         value = decode(contract.stdout)
-        if not isinstance(value,dict) or value.get('format') != 'starter-foundation/v1' or type(value.get('compatibilityMajor')) is not int or value.get('compatibilityMajor') != 1 or value.get('moduleContract') != MODULE or value.get('authorizationPolicy') != POLICY or value.get('automaticGrant') is not False:
+        if not isinstance(value,dict) or value.get('format') != 'starter-foundation/v3' or type(value.get('compatibilityMajor')) is not int or value.get('compatibilityMajor') != 3 or value.get('moduleContract') != MODULE or value.get('authorizationPolicy') != POLICY or value.get('automaticGrant') is not False:
             raise Invalid('unsupported foundation compatibility contract')
 
 def decode(data):
@@ -91,7 +92,9 @@ def decode(data):
 
 def lock(repo, sha, name):
     compatibility(repo, sha)
-    return {'format': FORMAT, 'application': name, 'repository': REPOSITORY, 'upstreamCommit': UPSTREAM, 'baseCommit': sha, 'compatibilityMajor': 1, 'moduleContract': MODULE, 'authorizationPolicy': POLICY, 'coreMigrations': tree(repo, sha)}
+    migrations=tree(repo,sha)
+    return {'format': FORMAT, 'application': name, 'repository': REPOSITORY, 'upstreamCommit': UPSTREAM, 'baseCommit': sha, 'compatibilityMajor': 3, 'moduleContract': MODULE, 'authorizationPolicy': POLICY, 'coreMigrations': migrations}
+
 
 def read_lock(repo):
     path = Path(repo) / LOCK
@@ -158,7 +161,7 @@ def check_upgrade(repo, target):
             raise Invalid('new foundation/downstream migration collision: ' + seq)
     target_changes = changed(repo, base, target); app_changes = changed(repo, base, head)
     overlap = sorted(target_changes & app_changes)
-    return {'format':'starter-upgrade-plan/v1','application':metadata['application'],'baseCommit':base,'applicationCommit':head,'targetCommit':target,'status':'review_required','foundationChangedFiles':sorted(target_changes),'downstreamChangedFiles':sorted(app_changes),'overlapCandidates':overlap,'sharedIntegrationChanges':sorted(set(SHARED) & (target_changes | app_changes)),'newCoreMigrations':{p:new[p] for p in sorted(new.keys()-old.keys())},'instructions':'Review diff and migration plan, merge the explicit SHA in a worktree, resolve conflicts explicitly, run all gates, then record-base. This command modified no files.'}
+    return {'format':'starter-upgrade-plan/v1','application':metadata['application'],'baseCommit':base,'applicationCommit':head,'targetCommit':target,'status':'review_required','compatibilityChange':{'from':metadata['compatibilityMajor'],'to':lock(repo,target,metadata['application'])['compatibilityMajor'],'automaticUpgrade':False},'foundationChangedFiles':sorted(target_changes),'downstreamChangedFiles':sorted(app_changes),'overlapCandidates':overlap,'sharedIntegrationChanges':sorted(set(SHARED) & (target_changes | app_changes)),'newCoreMigrations':{p:new[p] for p in sorted(new.keys()-old.keys())},'instructions':'Review diff and migration plan, merge the explicit SHA in a worktree, resolve conflicts explicitly, run all gates, then record-base. This command modified no files.'}
 
 def record(repo, target):
     plan = check_upgrade(repo, target)

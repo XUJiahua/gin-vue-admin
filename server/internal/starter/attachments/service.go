@@ -7,13 +7,14 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -22,7 +23,7 @@ import (
 const MaxBytes = 5 * 1024 * 1024
 
 var (
-	ErrForbidden = errors.New("attachment access denied")
+	ErrForbidden = authz.ErrForbidden
 	ErrNotFound  = errors.New("attachment not found")
 	ErrInvalid   = errors.New("invalid attachment request")
 	ErrTooLarge  = errors.New("attachment exceeds 5 MiB")
@@ -75,56 +76,29 @@ func validID(id string) bool {
 	u, err := uuid.Parse(id)
 	return err == nil && u != uuid.Nil && u.String() == id
 }
-func access(ctx context.Context, db *gorm.DB, tenant string, write bool) (identity.Principal, string, error) {
-	p, err := identity.FromContext(ctx)
-	if err != nil {
-		return p, "", err
+func access(ctx context.Context, db *gorm.DB, tenant, action string) (identity.Principal, authz.Decision, error) {
+	keys := []string{"attachments." + action}
+	if action == "update" || action == "delete" {
+		keys = []string{"attachments.read", "attachments." + action}
 	}
-	if !projects.ValidTenant(tenant) {
-		return p, "", ErrInvalid
+	decision, err := authz.NewGuard(db, authz.CRUDSpec("attachments")).AuthorizeAll(ctx, tenant, keys)
+	if errors.Is(err, authz.ErrInvalid) {
+		err = ErrInvalid
 	}
-	if !ValidSubject(p.Subject) {
-		return p, "", identity.ErrUnauthenticated
-	}
-	var count int64
-	if err = db.WithContext(ctx).Table("sys_users").Where("uuid = ? AND enable = ? AND deleted_at IS NULL", strings.TrimPrefix(p.Subject, "gva:"), 1).Count(&count).Error; err != nil {
-		return p, "", err
-	}
-	if count != 1 {
-		return p, "", identity.ErrUnauthenticated
-	}
-	var m projects.Membership
-	if err = db.WithContext(ctx).Where("tenant_id = ? AND subject = ?", tenant, p.Subject).Take(&m).Error; errors.Is(err, gorm.ErrRecordNotFound) {
-		return p, "", ErrForbidden
-	}
-	if err != nil {
-		return p, "", err
-	}
-	scope := m.ReadScope
-	if write {
-		scope = m.WriteScope
-	}
-	if scope != "own" && scope != "tenant" {
-		return p, "", ErrForbidden
-	}
-	return p, scope, nil
+	return decision.Principal(), decision, err
 }
-func scoped(db *gorm.DB, tenant string, p identity.Principal, scope string) *gorm.DB {
-	q := db.Where("tenant_id = ? AND deleted_at IS NULL", tenant)
-	if scope == "own" {
-		q = q.Where("owner_id = ?", p.Subject)
-	}
-	return q
+func scoped(db *gorm.DB, tenant string, p identity.Principal, decision authz.Decision) *gorm.DB {
+	return decision.Constrain(db).Where("deleted_at IS NULL")
 }
 func Audit(tx *gorm.DB, tenant, actor, action, id string) error {
-	return tx.Create(&projects.AuditEvent{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: id, CreatedAt: time.Now().UTC()}).Error
+	return tx.Create(&starteraudit.Event{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: id, CreatedAt: time.Now().UTC()}).Error
 }
 func (s *Service) CanUpload(ctx context.Context, tenant string) error {
-	_, _, err := access(ctx, s.db, tenant, true)
+	_, _, err := access(ctx, s.db, tenant, "create")
 	return err
 }
 func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([]Record, error) {
-	p, scope, err := access(ctx, s.db, tenant, false)
+	p, scope, err := access(ctx, s.db, tenant, "read")
 	if err != nil {
 		return nil, err
 	}
@@ -136,7 +110,7 @@ func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([
 	return rows, err
 }
 func (s *Service) Get(ctx context.Context, tenant, id string) (Record, error) {
-	p, scope, err := access(ctx, s.db, tenant, false)
+	p, scope, err := access(ctx, s.db, tenant, "read")
 	if err != nil {
 		return Record{}, err
 	}
@@ -153,7 +127,7 @@ func (s *Service) Get(ctx context.Context, tenant, id string) (Record, error) {
 func (s *Service) Upload(ctx context.Context, tenant, name string, data []byte) (Record, error) {
 	var row Record
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, _, err := access(ctx, tx, tenant, true)
+		p, _, err := access(ctx, tx, tenant, "create")
 		if err != nil {
 			return err
 		}
@@ -179,7 +153,7 @@ func (s *Service) Download(ctx context.Context, tenant, id string) (Record, []by
 	var row Record
 	var content []byte
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, scope, err := access(ctx, tx, tenant, false)
+		p, scope, err := access(ctx, tx, tenant, "read")
 		if err != nil {
 			return err
 		}
@@ -217,7 +191,11 @@ func (s *Service) Delete(ctx context.Context, tenant, id string, version int64) 
 func (s *Service) change(ctx context.Context, tenant, id, name string, version int64, remove bool) (Record, error) {
 	var row Record
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, scope, err := access(ctx, tx, tenant, true)
+		actionKey := "update"
+		if remove {
+			actionKey = "delete"
+		}
+		p, scope, err := access(ctx, tx, tenant, actionKey)
 		if err != nil {
 			return err
 		}
@@ -245,7 +223,7 @@ func (s *Service) change(ctx context.Context, tenant, id, name string, version i
 			changes["name"] = name
 			row.Name = name
 		}
-		result := tx.Model(&Record{}).Where("id = ? AND tenant_id = ? AND version = ? AND deleted_at IS NULL", id, tenant, version).Updates(changes)
+		result := scope.Constrain(tx).Model(&Record{}).Where("id = ? AND tenant_id = ? AND version = ? AND deleted_at IS NULL", id, tenant, version).Updates(changes)
 		if result.Error != nil {
 			return result.Error
 		}

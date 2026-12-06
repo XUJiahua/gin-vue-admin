@@ -1,0 +1,106 @@
+{
+  "headSha": "ade7466220a0a1b91d49766b15c727cee8c49095",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074",
+  "jobs": [
+    {
+      "databaseId": 146015206342,
+      "name": "members",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206342"
+    },
+    {
+      "databaseId": 146015206495,
+      "name": "postgres",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206495"
+    },
+    {
+      "databaseId": 146015206568,
+      "name": "admin-boundary",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206568"
+    },
+    {
+      "databaseId": 146015206575,
+      "name": "generated",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206575"
+    },
+    {
+      "databaseId": 146015206585,
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206585"
+    },
+    {
+      "databaseId": 146015206587,
+      "name": "customers",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206587"
+    },
+    {
+      "databaseId": 146015206611,
+      "name": "delivery",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206611"
+    },
+    {
+      "databaseId": 146015206612,
+      "name": "keycloak",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206612"
+    },
+    {
+      "databaseId": 146015206619,
+      "name": "attachments",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206619"
+    },
+    {
+      "databaseId": 146015206623,
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206623"
+    },
+    {
+      "databaseId": 146015206637,
+      "name": "evolution",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206637"
+    },
+    {
+      "databaseId": 146015206649,
+      "name": "dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206649"
+    },
+    {
+      "databaseId": 146015206666,
+      "name": "provisioning",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146015206666"
+    },
+    {
+      "databaseId": 146017767322,
+      "name": "starter-gate",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074/job/146017767322"
+    }
+  ]
+}

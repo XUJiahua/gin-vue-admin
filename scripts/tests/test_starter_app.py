@@ -22,6 +22,7 @@ class StarterAppTests(unittest.TestCase):
         self.write(self.source, 'server/internal/starter/modulecontract/manifest.go', f'package modulecontract\nconst Version = "{app.MODULE}"\nconst Policy = "{app.POLICY}"\n')
         self.write(self.source, app.MIGRATIONS + '0001_first.sql', 'CREATE TABLE fixture(id int);\n')
         self.write(self.source, 'server/config/starter.go', 'original foundation line\n')
+        self.write(self.source, 'contracts/starter.json', json.dumps({'format':'starter-foundation/v3','compatibilityMajor':3,'moduleContract':app.MODULE,'authorizationPolicy':app.POLICY,'automaticGrant':False}))
         self.write(self.source, 'LICENSE', 'Upstream fixture copyright\n')
         self.base = self.commit(self.source, 'base')
         app.create(self.source, self.base, 'app-one', self.root / 'app')

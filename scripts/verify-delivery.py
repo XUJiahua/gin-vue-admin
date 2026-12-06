@@ -6,12 +6,15 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import socket
 import urllib.error
 import urllib.request
 import uuid
+from starter_fixture import CORE_MODULES, bootstrap_plan, role_id
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'starter-release'
+OUT = Path(os.environ.get('STARTER_RELEASE_DIR', str(ROOT / 'starter-release')))
+if not OUT.is_absolute(): OUT = ROOT / OUT
 REPORT = OUT / 'verification'
 PG = os.environ.get('STARTER_DELIVERY_POSTGRES_CONTAINER', '')
 PASSWORD = 'starter-delivery-ci-password'
@@ -79,6 +82,9 @@ def grants(db='starter_delivery'):
     run(['docker', 'exec', '-i', '-e', 'PGPASSWORD=owner-ci-only', PG, 'psql', '-h', '127.0.0.1', '-U', OWNER, '-d', db, '-v', 'app_role=starter_app', '-v', 'ON_ERROR_STOP=1'], data=(ROOT / 'deploy/starter/runtime-grants.sql').read_bytes())
 
 def start(name, port, db):
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        if probe.connect_ex(('127.0.0.1',port))==0:raise RuntimeError(f'delivery port {port} occupied; no existing process was stopped')
     public = f'http://127.0.0.1:{port}'
     env = {'STARTER_LISTEN': f'127.0.0.1:{port}', 'STARTER_PUBLIC_URL': public, 'STARTER_LOOPBACK_TEST': '1', 'STARTER_DATABASE_DSN': f'postgres://{APP}:app-ci-only@127.0.0.1:{PG_PORT}/{db}?sslmode=disable', 'STARTER_JWT_KEY': JWT, 'STARTER_OBSERVE_TOKEN': OBSERVE}
     args = ['docker', 'run', '-d', '--name', name, '--network', 'host', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges']
@@ -108,7 +114,10 @@ def browser(base, suffix):
     checks.append('built frontend browser: ' + suffix + ' (3 tests)')
 
 def snapshot(db):
-    tables = ['starter_schema_migrations', 'starter_legacy_schema_migrations', 'starter_account_provisions', 'sys_users', 'starter_identity_bindings', 'starter_memberships', 'starter_membership_managers', 'starter_projects', 'starter_workorders', 'starter_customers', 'starter_attachments', 'starter_attachment_blobs', 'starter_audit_events']
+    tables = ['starter_v2_schema_migrations','sys_users','jwt_blacklists','starter_account_provisions','starter_identity_bindings','starter_oidc_flows','starter_oidc_sessions','starter_memberships','starter_membership_managers','starter_projects','starter_workorders','starter_customers','starter_customer_imports','starter_attachments','starter_attachment_blobs','starter_attachment_imports','starter_audit_events','starter_access_namespaces','starter_access_roles','starter_access_role_permissions','starter_access_bindings','starter_access_profiles','starter_access_change_details']
+    actual=scalar("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename",db).splitlines()
+    assert set(actual)==set(tables), ('snapshot inventory drift',actual)
+
     result = {}
     for table in tables:
         # Digest all rows (not just counts), deterministic row order, never publish payloads.
@@ -127,26 +136,29 @@ def main():
     else:
         raise RuntimeError('CI role collision')
     run(['docker', 'exec', PG, 'createdb', '-U', 'starter', '-O', OWNER, 'starter_delivery'])
-    ctl('legacy-schema-apply')
-    ctl('migrate')
+    ctl('install')
     subjects = {}
-    for name in ['alice', 'reader', 'ungranted']:
+    for name in ['alice', 'reader', 'ungranted', 'operator', 'delegate']:
         user_uuid = str(uuid.uuid4())
         subjects[name] = 'gva:' + user_uuid
         path = REPORT / (name + '-plan.json')
         path.write_text(json.dumps({'format': 'starter-account-provision/v1', 'uuid': user_uuid, 'username': 'delivery.' + name, 'nickname': name, 'mode': 'local-password'}))
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         ctl('account-apply', '-plan', str(path), '-plan-sha256', digest, '-password-env', 'DELIVERY_CI_PASSWORD')
-    ctl('grant', '-tenant', 'alpha', '-subject', subjects['alice'], '-read', 'own', '-write', 'own')
-    ctl('grant', '-tenant', 'alpha', '-subject', subjects['reader'], '-read', 'tenant', '-write', 'none')
-    ctl('member-manager-grant', '-tenant', 'alpha', '-subject', subjects['alice'])
+    initial=bootstrap_plan('alpha',subjects['operator'],[{'subject':subjects['alice'],'readScope':'own','writeScope':'own'},{'subject':subjects['reader'],'readScope':'tenant','writeScope':'none'},{'subject':subjects['delegate'],'readScope':'own','writeScope':'own'}],CORE_MODULES,manager_subjects=[subjects['alice']])
+    delegate_role=role_id('alpha',subjects['delegate'])
+    initial['roles']=[r for r in initial['roles'] if r['id']!=delegate_role]
+    initial['bindings']=[b for b in initial['bindings'] if b['subject']!=subjects['delegate']]
+    access_path=REPORT/'explicit-access.json';access_path.write_text(json.dumps(initial))
+    ctl('access-check','-plan',str(access_path))
+    ctl('access-apply','-plan',str(access_path),'-plan-sha256',hashlib.sha256(access_path.read_bytes()).hexdigest())
     ctl('bind', '-issuer', 'https://identity.example/ci', '-external-subject', 'fixed-ci-subject', '-subject', subjects['alice'])
     grants()
-    denied = ["CREATE TABLE should_deny (id int)", "CREATE TEMP TABLE should_deny (id int)", "UPDATE sys_users SET enable=1 WHERE false", "UPDATE starter_schema_migrations SET checksum='x' WHERE false", "UPDATE starter_account_provisions SET mode='local-password' WHERE false", "UPDATE starter_membership_managers SET enabled=true WHERE false", "UPDATE starter_platform_admins SET enabled=true WHERE false", "UPDATE starter_identity_bindings SET enabled=true WHERE false", "DELETE FROM starter_customer_imports WHERE false", "DELETE FROM starter_attachment_imports WHERE false", "SELECT actor FROM starter_audit_events"]
+    denied = ["CREATE TABLE should_deny (id int)", "CREATE TEMP TABLE should_deny (id int)", "UPDATE sys_users SET enable=1 WHERE false", "UPDATE starter_v2_schema_migrations SET checksum='x' WHERE false", "UPDATE starter_account_provisions SET mode='local-password' WHERE false", "UPDATE starter_membership_managers SET enabled=true WHERE false", "TRUNCATE starter_projects", "UPDATE starter_identity_bindings SET enabled=true WHERE false", "DELETE FROM starter_customer_imports WHERE false", "DELETE FROM starter_attachment_imports WHERE false", "SELECT actor FROM starter_audit_events", "INSERT INTO starter_access_namespaces(id,kind,tenant_id,bootstrapped,version,revision) VALUES('tenant:forbidden','tenant','forbidden',false,1,1)", "UPDATE starter_access_namespaces SET bootstrapped=true WHERE false", "UPDATE starter_access_namespaces SET version=2 WHERE false", "UPDATE starter_access_profiles SET can_edit_roles=true WHERE false", "DELETE FROM starter_access_roles WHERE false", "DELETE FROM starter_access_bindings WHERE false", "SELECT before_json FROM starter_access_change_details"]
     for query in denied:
         result = sql(query, role=APP, password='app-ci-only', check=False)
         assert result.returncode != 0 and b'permission denied' in result.stderr, (query, result.stderr)
-    checks.append('11 least-privilege SQL denials; no DDL/account/delegation/proof/global audit access')
+    checks.append(str(len(denied))+' least-privilege SQL denials; no DDL/account/fixed-profile/namespace-bootstrap/hard-delete/proof/global audit access')
     run(['docker', 'build', '-t', IMAGE, str(OUT)])
     start(NAME_PREFIX+'-source', BASE_PORT, 'starter_delivery')
     token = login()
@@ -155,6 +167,29 @@ def main():
     for path in ['/api/autoCode/getDB', '/api/customer/getExaCustomerList', '/api/sysExportTemplate/exportExcel', '/api/swagger/index.html', '/not-a-build-asset', '/api/user/getUserInfo']:
         http(path, token=token, expected=404)
     checks.append('production HTTP surface and ambient cookie rejection')
+    # Actual role/binding writes under the unprivileged embedded process, not owner SQL.
+    delegate_token=login('delivery.delegate')
+    http('/api/starter/tenants/alpha/projects',token=delegate_token,expected=403)
+    access='/api/starter/tenants/alpha/access'
+    def access_mutate(input, method, path, auth, base=BASE):
+        preview,_=data(access+'/'+('roles' if input['kind']=='role' else 'bindings')+'/preview','POST',input,auth,base=base)
+        input={**input,'previewHash':preview['previewHash']}
+        return data(access+path,method,input,auth,base=base)[0]
+    roles,_=data(access+'/roles',token=token)
+    change={'kind':'role','expectedRevision':roles['namespace']['revision'],'role':{'name':'Runtime-created readers','description':'Low-privilege administration proof','administrative':False,'enabled':True,'version':0,'permissions':{'projects.read':'own'}}}
+    created_role=access_mutate(change,'POST','/roles',token)['after']
+    def binding_change(auth, enabled, base=BASE):
+        bindings,_=data(access+'/bindings?subject='+subjects['delegate'],token=auth,base=base)
+        items=[{'roleId':b['roleId'],'enabled':b['enabled']} for b in bindings['bindings'] if b['roleId']!=created_role['id']]
+        items.append({'roleId':created_role['id'],'enabled':enabled})
+        return access_mutate({'kind':'bindings','expectedRevision':bindings['namespace']['revision'],'bindings':{'subject':subjects['delegate'],'setHash':bindings['setHash'],'items':items}},'PUT','/bindings',auth,base)
+    binding_change(token,True)
+    http('/api/starter/tenants/alpha/projects',token=delegate_token)
+    http('/api/starter/tenants/alpha/projects','POST',{'title':'missing create key'},delegate_token,expected=403)
+    http('/api/starter/tenants/alpha/customers',token=delegate_token,expected=403)
+    http('/api/starter/tenants/alpha/members',token=delegate_token,expected=403)
+    checks.append('unprivileged embedded HTTP role CRUD/preview/binding/audit and explicit-key default-deny')
+
     trace = '00-12345678901234567890123456789012-1234567890123456-01'
     customer, corr = data('/api/starter/tenants/alpha/customers', 'POST', {'name': 'Restore customer', 'phone': 'private-contact-ci'}, token, headers={'traceparent': trace, 'X-Request-ID': 'forged'})
     assert corr['X-Request-ID'] != 'forged'
@@ -197,14 +232,19 @@ def main():
     after = snapshot('starter_restored')
     assert before == after, 'restored data digests differ'
     ctl('check', db='starter_restored')
-    ctl('legacy-schema-check', db='starter_restored')
     restored = start(NAME_PREFIX+'-restored', BASE_PORT+1, 'starter_restored')
     restored_token = login(base=restored)
     assert http('/api/starter/tenants/alpha/attachments/' + attachment['id'] + '/content', token=restored_token, base=restored)[0] == payload
     restored_customer, _ = data('/api/starter/tenants/alpha/customers/' + customer['id'], token=restored_token, base=restored)
     assert restored_customer['phone'] == 'private-contact-ci'
+    restored_delegate=login('delivery.delegate',restored)
+    http('/api/starter/tenants/alpha/projects',token=restored_delegate,base=restored)
+    restored_roles,_=data(access+'/roles',token=restored_token,base=restored)
+    assert any(r['id']==created_role['id'] and r['permissions']==created_role['permissions'] for r in restored_roles['roles'])
+    binding_change(restored_token,False,restored)
+    http('/api/starter/tenants/alpha/projects',token=restored_delegate,base=restored,expected=403)
     browser(restored, 'restored')
-    checks.append('pg_dump/restore full-row digests for 13 stores, offline checks, original credentials and exact blob download')
+    checks.append('pg_dump/restore full-row digests for '+str(len(before))+' stores including roles/profile/bindings/generation/audit details, offline checks, original credentials, local role revocation and exact blob download')
     # No cache-only revocation: second process over source DB must deny a blacklisted token.
     revoked_token = login()
     data('/api/starter/auth/logout', 'POST', token=revoked_token)
@@ -219,7 +259,7 @@ def main():
     for secret in [JWT, OBSERVE, PASSWORD, token, revoked_token, 'private-contact-ci', 'private-attachment-ci']:
         assert secret.encode() not in logs, 'runtime log redaction failed'
     (REPORT / 'runtime.jsonl').write_bytes(logs)
-    report = {'format': 'starter-delivery-verification/v1', 'status': 'passed', 'checks': checks, 'sourceSnapshot': before, 'restoredSnapshot': after, 'backupSha256': hashlib.sha256(dump).hexdigest(), 'releaseManifestSha256': hashlib.sha256((OUT / 'manifest.json').read_bytes()).hexdigest(), 'limitations': ['synthetic isolated CI only', 'no real staging/production target', 'no capacity/availability guarantee']}
+    report = {'format': 'starter-delivery-verification/v1', 'status': 'passed', 'checks': checks, 'readiness':{'command':'starterd in read-only container, user 65532:65532, host network','host':'127.0.0.1','ports':[BASE_PORT,BASE_PORT+1,BASE_PORT+2],'probeURLs':[f'http://127.0.0.1:{p}/readyz' for p in [BASE_PORT,BASE_PORT+1,BASE_PORT+2]],'expectedStatus':200},'sourceSnapshot': before, 'restoredSnapshot': after, 'backupSha256': hashlib.sha256(dump).hexdigest(), 'releaseManifestSha256': hashlib.sha256((OUT / 'manifest.json').read_bytes()).hexdigest(), 'limitations': ['synthetic isolated CI only', 'no real staging/production target', 'no capacity/availability guarantee']}
     (REPORT / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({'status': 'passed', 'checks': checks}, indent=2))
 

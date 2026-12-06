@@ -14,32 +14,29 @@ async function legacyRequest(page, url, token) {
     return { status: response.status, body: await response.text() }
   }, { url, token })
 }
-test('business user with legacy admin role cannot enter enabled management domain', async ({ page }) => {
+test('retired management routes are absent for business users', async ({ page }) => {
   const token = await signIn(page, 'alice')
   await expect(page.getByText('暂无可访问的项目')).toBeVisible()
   for (const path of ['/sysParams/getSysParamsList?page=1&pageSize=10', '/info/getInfoPublic', '/api/freshCasbin']) {
-    expect((await legacyRequest(page, path, token)).status).toBe(403)
+    expect((await legacyRequest(page, path, token)).status).toBe(404)
   }
   await page.getByRole('button', { name: '新建项目' }).click()
   await page.getByRole('dialog').getByRole('textbox').fill('Boundary business project')
   await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/i }).click()
   await expect(page.getByRole('cell', { name: 'Boundary business project', exact: true })).toBeVisible()
 })
-test('offline platform grant enables header requests but rejects ambient login cookie', async ({ page }) => {
+test('retired management routes stay absent for operator identities and ambient cookies', async ({ page }) => {
   const token = await signIn(page, 'operator')
   await expect(page.getByText('403：没有此租户的页面访问权限')).toBeVisible()
   const path = '/sysParams/getSysParamsList?page=1&pageSize=10'
   const allowed = await legacyRequest(page, path, token)
-  expect(allowed.status).toBe(200)
-  expect(JSON.parse(allowed.body).code).toBe(0)
-  expect(JSON.parse(allowed.body).data.list).toEqual(expect.arrayContaining([expect.objectContaining({ value: 'operator-only' })]))
-  // GVA login has set a real cookie. It must not authenticate the management API.
-  expect((await legacyRequest(page, path, null)).status).toBe(401)
+  expect(allowed.status).toBe(404)
+  expect((await legacyRequest(page, path, null)).status).toBe(404)
 })
-test('anonymous legacy public endpoints require explicit authentication', async ({ page }) => {
+test('retired public management endpoints are absent anonymously', async ({ page }) => {
   await page.goto('/#/login')
   for (const path of ['/info/getInfoPublic', '/api/freshCasbin']) {
-    expect((await legacyRequest(page, path, null)).status).toBe(401)
+    expect((await legacyRequest(page, path, null)).status).toBe(404)
   }
 })
 

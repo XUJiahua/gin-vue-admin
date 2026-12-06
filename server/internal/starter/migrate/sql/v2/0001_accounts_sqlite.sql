@@ -1,0 +1,19 @@
+CREATE TABLE sys_users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ uuid VARCHAR(36) NOT NULL UNIQUE,
+ username VARCHAR(64) NOT NULL UNIQUE,
+ password TEXT NOT NULL,
+ nick_name VARCHAR(100) NOT NULL,
+ enable INTEGER NOT NULL CHECK (enable IN (1,2)),
+ authority_id BIGINT NOT NULL DEFAULT 0 CHECK (authority_id = 0),
+ header_img TEXT NOT NULL DEFAULT '',
+ created_at TIMESTAMP NOT NULL,
+ updated_at TIMESTAMP NOT NULL,
+ deleted_at TIMESTAMP
+);
+CREATE TABLE jwt_blacklists (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ jwt TEXT NOT NULL UNIQUE,
+ created_at TIMESTAMP NOT NULL,
+ updated_at TIMESTAMP NOT NULL
+);

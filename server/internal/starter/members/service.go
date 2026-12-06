@@ -1,38 +1,23 @@
-// Package members implements explicit, tenant-scoped membership administration.
-// It does not interpret legacy roles or grant management/platform identities.
+// Package members manages live tenant relationships, independently from role assignment.
 package members
 
 import (
 	"context"
 	"errors"
-	"fmt"
-	"strings"
-	"time"
-
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
-	"github.com/google/uuid"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
+	"time"
 )
 
 var (
-	ErrForbidden = errors.New("member management denied")
-	ErrInvalid   = errors.New("invalid membership request or shared policy acknowledgement")
-	ErrNotFound  = errors.New("membership not found")
-	ErrConflict  = errors.New("membership changed or already exists; refresh and retry")
+	ErrForbidden = authz.ErrForbidden
+	ErrInvalid   = authz.ErrInvalid
+	ErrNotFound  = authz.ErrNotFound
+	ErrConflict  = authz.ErrConflict
 )
 
-type Record struct {
-	TenantID   string `json:"tenantId" gorm:"primaryKey"`
-	Subject    string `json:"subject" gorm:"primaryKey"`
-	ReadScope  string `json:"readScope"`
-	WriteScope string `json:"writeScope"`
-	Version    int64  `json:"version"`
-}
-
-func (Record) TableName() string { return "starter_memberships" }
-
+type Record = authz.Membership
 type Manager struct {
 	TenantID  string `gorm:"primaryKey"`
 	Subject   string `gorm:"primaryKey"`
@@ -47,67 +32,57 @@ func (Manager) TableName() string { return "starter_membership_managers" }
 type Values struct {
 	ReadScope       string `json:"readScope"`
 	WriteScope      string `json:"writeScope"`
+	Enabled         bool   `json:"enabled"`
 	AckSharedPolicy bool   `json:"ackSharedPolicy"`
 }
-type Service struct{ db *gorm.DB }
+type Service struct {
+	db      *gorm.DB
+	catalog authz.Catalog
+}
 
-func New(db *gorm.DB) *Service { return &Service{db: db} }
-func validSubject(subject string) bool {
-	id, err := uuid.Parse(strings.TrimPrefix(subject, "gva:"))
-	return err == nil && id != uuid.Nil && subject == "gva:"+id.String()
-}
-func validValues(v Values) bool {
-	return projects.ValidScope(v.ReadScope) && projects.ValidScope(v.WriteScope) && v.AckSharedPolicy
-}
-func liveAccount(ctx context.Context, db *gorm.DB, subject string) error {
-	if !validSubject(subject) {
-		return ErrInvalid
+func New(db *gorm.DB, catalog authz.Catalog) *Service { return &Service{db: db, catalog: catalog} }
+func membersSpec() authz.ModuleSpec {
+	for _, m := range authz.CoreCatalog().Modules {
+		if m.ID == "members" {
+			return m
+		}
 	}
-	var count int64
-	if err := db.WithContext(ctx).Table("sys_users").Where("uuid = ? AND enable = ? AND deleted_at IS NULL", strings.TrimPrefix(subject, "gva:"), 1).Count(&count).Error; err != nil {
-		return err
-	}
-	if count != 1 {
-		return ErrInvalid
-	}
-	return nil
-}
-func verified(ctx context.Context, db *gorm.DB) (identity.Principal, error) {
-	p, err := identity.FromContext(ctx)
-	if err != nil {
-		return p, err
-	}
-	if err = liveAccount(ctx, db, p.Subject); errors.Is(err, ErrInvalid) {
-		return p, identity.ErrUnauthenticated
-	}
-	return p, err
+	panic("members spec missing")
 }
 func access(ctx context.Context, db *gorm.DB, tenant string) (identity.Principal, error) {
-	p, err := verified(ctx, db)
+	d, err := authz.NewGuard(db, membersSpec()).AuthorizeAll(ctx, tenant, []string{"members.read"})
+	if err != nil {
+		return identity.Principal{}, err
+	}
+	p := d.Principal()
+	var count int64
+	err = db.WithContext(ctx).Model(&Manager{}).Where("tenant_id=? AND subject=? AND enabled=TRUE", tenant, p.Subject).Count(&count).Error
 	if err != nil {
 		return p, err
 	}
-	if !projects.ValidTenant(tenant) {
-		return p, ErrInvalid
-	}
-	var m Manager
-	if err = db.WithContext(ctx).Where("tenant_id = ? AND subject = ? AND enabled = ?", tenant, p.Subject, true).Take(&m).Error; errors.Is(err, gorm.ErrRecordNotFound) {
+	if count != 1 {
 		return p, ErrForbidden
 	}
-	return p, err
-}
-
-func audit(tx *gorm.DB, tenant, actor, action, subject string) error {
-	return tx.Create(&projects.AuditEvent{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: subject, CreatedAt: time.Now().UTC()}).Error
+	return p, nil
 }
 func (s *Service) ManagedTenants(ctx context.Context) ([]string, error) {
-	p, err := verified(ctx, s.db)
+	p, err := identity.FromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
-	rows := []string{}
-	err = s.db.WithContext(ctx).Model(&Manager{}).Where("subject = ? AND enabled = ?", p.Subject, true).Order("tenant_id").Pluck("tenant_id", &rows).Error
-	return rows, err
+	tenants := []string{}
+	if err = s.db.WithContext(ctx).Model(&Manager{}).Where("subject=? AND enabled=TRUE", p.Subject).Order("tenant_id").Pluck("tenant_id", &tenants).Error; err != nil {
+		return nil, err
+	}
+	out := []string{}
+	for _, tenant := range tenants {
+		if _, err = access(ctx, s.db, tenant); err == nil {
+			out = append(out, tenant)
+		} else if !errors.Is(err, ErrForbidden) {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([]Record, error) {
 	if _, err := access(ctx, s.db, tenant); err != nil {
@@ -117,107 +92,55 @@ func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([
 		return nil, ErrInvalid
 	}
 	rows := []Record{}
-	err := s.db.WithContext(ctx).Where("tenant_id = ?", tenant).Order("subject").Limit(limit).Offset(offset).Find(&rows).Error
+	err := s.db.WithContext(ctx).Where("tenant_id=?", tenant).Order("subject").Limit(limit).Offset(offset).Find(&rows).Error
 	return rows, err
 }
+func (s *Service) change(ctx context.Context, tenant, subject string, v Values, version int64) (Record, error) {
+	if _, err := identity.FromContext(ctx); err != nil {
+		return Record{}, err
+	}
+	if !authz.ValidTenant(tenant) {
+		return Record{}, ErrInvalid
+	}
+	if !v.AckSharedPolicy {
+		return Record{}, ErrInvalid
+	}
+	var n authz.Space
+	if err := s.db.WithContext(ctx).Where("id=?", authz.Namespace(tenant)).Take(&n).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return Record{}, ErrForbidden
+		}
+		return Record{}, err
+	}
+	change := authz.Mutation{Kind: "member", ExpectedRevision: n.Revision, Member: &authz.MemberInput{Subject: subject, ReadScope: v.ReadScope, WriteScope: v.WriteScope, Enabled: v.Enabled, Version: version}}
+	report, err := authz.New(s.db, s.catalog).Mutate(ctx, tenant, change, false)
+	if err != nil {
+		return Record{}, err
+	}
+	row, ok := report.After.(authz.Membership)
+	if !ok {
+		return Record{}, ErrInvalid
+	}
+	return row, nil
+}
 func (s *Service) Create(ctx context.Context, tenant, subject string, v Values) (Record, error) {
-	var row Record
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, err := access(ctx, tx, tenant)
-		if err != nil {
-			return err
-		}
-		if !validValues(v) {
-			return ErrInvalid
-		}
-		if err = liveAccount(ctx, tx, subject); err != nil {
-			return err
-		}
-		row = Record{TenantID: tenant, Subject: subject, ReadScope: v.ReadScope, WriteScope: v.WriteScope, Version: 1}
-		inserted := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&row)
-		if inserted.Error != nil {
-			return inserted.Error
-		}
-		if inserted.RowsAffected != 1 {
-			return ErrConflict
-		}
-		return audit(tx, tenant, p.Subject, "membership.create", subject)
-	})
-	return row, err
+	return s.change(ctx, tenant, subject, v, 0)
 }
 func (s *Service) Update(ctx context.Context, tenant, subject string, v Values, version int64) (Record, error) {
-	return s.change(ctx, tenant, subject, v, version, false)
+	if version < 1 {
+		return Record{}, ErrInvalid
+	}
+	return s.change(ctx, tenant, subject, v, version)
 }
 func (s *Service) Revoke(ctx context.Context, tenant, subject string, version int64, ack bool) (Record, error) {
-	return s.change(ctx, tenant, subject, Values{ReadScope: "none", WriteScope: "none", AckSharedPolicy: ack}, version, true)
-}
-func (s *Service) change(ctx context.Context, tenant, subject string, v Values, version int64, revoke bool) (Record, error) {
-	var row Record
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, err := access(ctx, tx, tenant)
-		if err != nil {
-			return err
-		}
-		if !validSubject(subject) || !validValues(v) || version < 1 {
-			return ErrInvalid
-		}
-		err = tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("tenant_id = ? AND subject = ?", tenant, subject).Take(&row).Error
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return ErrNotFound
-		}
-		if err != nil {
-			return err
-		}
-		if row.Version != version {
-			return ErrConflict
-		}
-		// Revocation remains possible for disabled/deleted accounts. Any regrant must
-		// resolve to exactly one active local account, without a global user directory.
-		if v.ReadScope != "none" || v.WriteScope != "none" {
-			if err = liveAccount(ctx, tx, subject); err != nil {
-				return err
-			}
-		}
-		result := tx.Model(&Record{}).Where("tenant_id = ? AND subject = ? AND version = ?", tenant, subject, version).Updates(map[string]interface{}{"read_scope": v.ReadScope, "write_scope": v.WriteScope, "version": version + 1})
-		if result.Error != nil {
-			return result.Error
-		}
-		if result.RowsAffected != 1 {
-			return ErrConflict
-		}
-		row.ReadScope = v.ReadScope
-		row.WriteScope = v.WriteScope
-		row.Version = version + 1
-		action := "membership.update"
-		if revoke {
-			action = "membership.revoke"
-		}
-		return audit(tx, tenant, p.Subject, action, subject)
-	})
-	return row, err
+	if version < 1 {
+		return Record{}, ErrInvalid
+	}
+	return s.change(ctx, tenant, subject, Values{ReadScope: "none", WriteScope: "none", Enabled: false, AckSharedPolicy: ack}, version)
 }
 
-// SetManager is an offline operator command, absent from HTTP. A manager grant is
-// distinct from data scopes, platform identities, and legacy roles.
+// SetManager is explicit offline delegation; the access module serializes it with
+// every HTTP/CLI writer and enforces last-manager protection and transactional audit.
 func SetManager(ctx context.Context, db *gorm.DB, tenant, subject string, enabled bool) error {
-	if !projects.ValidTenant(tenant) || !validSubject(subject) {
-		return ErrInvalid
-	}
-	return db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if enabled {
-			if err := liveAccount(ctx, tx, subject); err != nil {
-				return fmt.Errorf("manager grant requires one enabled local account: %w", err)
-			}
-		}
-		now := time.Now().UTC()
-		row := Manager{TenantID: tenant, Subject: subject, Enabled: enabled, Version: 1, CreatedAt: now, UpdatedAt: now}
-		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "tenant_id"}, {Name: "subject"}}, DoUpdates: clause.Assignments(map[string]interface{}{"enabled": enabled, "version": gorm.Expr("starter_membership_managers.version + 1"), "updated_at": now})}).Create(&row).Error; err != nil {
-			return err
-		}
-		action := "membership.manager.revoke"
-		if enabled {
-			action = "membership.manager.grant"
-		}
-		return audit(tx, tenant, "operator:starterctl", action, subject)
-	})
+	return authz.New(db, authz.CoreCatalog()).OperatorManager(ctx, tenant, subject, enabled)
 }

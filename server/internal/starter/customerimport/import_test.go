@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -34,17 +36,19 @@ func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	db := testutil.Open(t)
 	ctx := context.Background()
-	must(t, migrate.Apply(ctx, db))
-	must(t, db.Exec("CREATE TABLE sys_users(id BIGINT PRIMARY KEY,uuid TEXT,enable INTEGER,deleted_at TIMESTAMP)").Error)
+	must(t, migrate.Install(ctx, db))
 	must(t, db.Exec("CREATE TABLE exa_customers(id BIGINT PRIMARY KEY,customer_name TEXT,customer_phone_data TEXT,sys_user_id BIGINT,sys_user_authority_id BIGINT,created_at TIMESTAMP,updated_at TIMESTAMP,deleted_at TIMESTAMP)").Error)
 	f := &fixture{db: db, path: filepath.Join(t.TempDir(), "plan.json"), plan: Plan{Format: Format, SourceID: "legacy-customers-v1"}}
 	for i, tenant := range []string{"alpha", "beta"} {
 		id := int64(i + 1)
 		u := uuid.NewString()
-		must(t, db.Exec("INSERT INTO sys_users(id,uuid,enable) VALUES(?,?,1)", id, u).Error)
-		must(t, projects.Grant(ctx, db, projects.Membership{TenantID: tenant, Subject: "gva:" + u, ReadScope: "own", WriteScope: "own"}))
+		must(t, db.Exec("INSERT INTO sys_users (id,uuid,enable,username,password,nick_name,created_at,updated_at) VALUES (?,?,1,'fixture-' || CAST(? AS TEXT),'fixture-password','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", id, u, fmt.Sprint(id)).Error)
 		must(t, db.Exec("INSERT INTO exa_customers(id,customer_name,customer_phone_data,sys_user_id,sys_user_authority_id) VALUES(?,?,?,999,888)", id, "Private legacy name", "private-phone-test").Error)
 		f.plan.Entries = append(f.plan.Entries, Entry{LegacyID: id, TenantID: tenant, OwnerID: "gva:" + u})
+	}
+	for _, v := range f.plan.Entries {
+		_, err := testfixture.Bootstrap(ctx, db, access.CoreCatalog(), v.TenantID, []access.MemberInput{{Subject: v.OwnerID, Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{v.OwnerID})
+		must(t, err)
 	}
 	scanned, e := Scan(ctx, db, 0, 100)
 	must(t, e)
@@ -179,7 +183,8 @@ func TestSourceDriftAndOwnerChecks(t *testing.T) {
 			case "disabled-owner":
 				must(t, f.db.Exec("UPDATE sys_users SET enable=2 WHERE id=1").Error)
 			case "duplicate-owner":
-				must(t, f.db.Exec("INSERT INTO sys_users(id,uuid,enable) SELECT 3,uuid,1 FROM sys_users WHERE id=1").Error)
+				must(t, testfixture.AllowDuplicateAccounts(f.db))
+				must(t, f.db.Exec("INSERT INTO sys_users SELECT 3,uuid,username,password,nick_name,enable,authority_id,header_img,created_at,updated_at,deleted_at FROM sys_users WHERE id=1").Error)
 			case "mapping":
 				f.plan.Entries[0].TenantID = "beta"
 				f.plan.Entries[0].OwnerID = f.plan.Entries[1].OwnerID

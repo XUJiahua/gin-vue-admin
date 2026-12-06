@@ -12,11 +12,9 @@ import './core/gin-vue-admin'
 import router from '@/router/index'
 import '@/permission'
 import run from '@/core/gin-vue-admin.js'
-import auth from '@/directive/auth'
 import clickOutSide from '@/directive/clickOutSide'
 import { store } from '@/pinia'
 import App from './App.vue'
-import '@/core/error-handel'
 
 const app = createApp(App)
 
@@ -30,7 +28,6 @@ app
   .use(run)
   .use(ElementPlus)
   .use(store)
-  .use(auth)
   .use(clickOutSide)
   .use(router)
   .mount('#app')

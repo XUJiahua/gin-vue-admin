@@ -85,15 +85,7 @@
                   >登 录</el-button
                 >
               </el-form-item>
-              <el-form-item v-if="isDev" class="mb-6">
-                <el-button
-                  class="shadow shadow-active h-11 w-full"
-                  type="primary"
-                  size="large"
-                  @click="checkInit"
-                  >前往初始化</el-button
-                >
-              </el-form-item>
+
             </el-form>
             <div v-if="starterProviders.length" class="flex flex-col gap-3 mb-4">
               <el-divider>企业统一登录</el-divider>
@@ -140,15 +132,12 @@
   import { epochs, session } from '@/starter/session'
   import { clearContext } from '@/starter/context'
   const captcha = () => request({ url: '/base/captcha', method: 'post', publicRequest: true, sessionOnly: true })
-  import { checkDB } from '@/api/initdb'
   import BottomInfo from '@/components/bottomInfo/bottomInfo.vue'
   import { computed, reactive, ref, onMounted } from 'vue'
   import { getStarterProviders, passwordLogin, endStarterSession } from '@/api/starter/auth'
   import { ElMessage } from 'element-plus'
   import { useRouter } from 'vue-router'
-  import { useUserStore } from '@/pinia/modules/user'
   import Logo from '@/components/logo/index.vue'
-  import { isDev } from '@/utils/env.js'
 
   defineOptions({
     name: 'Login'
@@ -253,7 +242,6 @@
     captcha: [{ validator: checkCaptcha, trigger: 'blur' }]
   })
 
-  const userStore = useUserStore()
   const login = async () => {
     try {
       await passwordLogin(loginFormData)
@@ -291,19 +279,4 @@
     })
   }
 
-  // 跳转初始化
-  const checkInit = async () => {
-    const res = await checkDB()
-    if (res.code === 0) {
-      if (res.data?.needInit) {
-        userStore.NeedInit()
-        await router.push({ name: 'Init' })
-      } else {
-        ElMessage({
-          type: 'info',
-          message: '已配置数据库信息，无法初始化'
-        })
-      }
-    }
-  }
 </script>

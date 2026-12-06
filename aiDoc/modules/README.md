@@ -1,17 +1,7 @@
-# Modules
+# Starter 工程索引
 
-这个目录用于存放模块级与分层级说明。
-
-适合记录：
-
-- 模块用途
-- 前后端入口位置
-- 分层职责
-- 依赖关系
-- 对外暴露的契约
-- 其他协作者在接入前必须知道的约束
-
-当前已拆分出的核心说明：
-
-- `backend-layer-rules.md`
-- `plugin-development.md`
+遵循 [AGENT.MD](../../AGENT.MD) 与 [AGENTS.md](../../AGENTS.md)。
+当前可执行入口与验证命令见 [README](../../README.md) 和 [操作手册](../../docs/starter/operations.md)。
+业务范例为 server/internal/starter/projects 与 web/src/view/starter；HTTP装配在 internal/starter/runtime，认证在 localauth/externalauth。
+服务通过context Principal与实时数据库授权，DTO显式字段，写入与审计同事务。前端使用Vue3/Element Plus和代码声明模块导航。
+历史平台教程已退役；不可从旧平台角色推断租户或manager权限。历史schema与显式导入证明仍保留。

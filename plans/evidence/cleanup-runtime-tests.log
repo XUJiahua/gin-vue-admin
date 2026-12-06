@@ -1,0 +1,4 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth	1.085s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime	1.759s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance	7.502s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd	1.036s

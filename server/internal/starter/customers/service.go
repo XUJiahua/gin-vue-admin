@@ -4,6 +4,8 @@ package customers
 import (
 	"context"
 	"errors"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/google/uuid"
@@ -16,7 +18,7 @@ import (
 	"unicode/utf8"
 )
 
-var ErrForbidden = errors.New("customer access denied")
+var ErrForbidden = authz.ErrForbidden
 var ErrNotFound = errors.New("customer not found")
 var ErrInvalid = errors.New("invalid customer request")
 var ErrConflict = errors.New("customer changed; refresh and retry")
@@ -92,36 +94,25 @@ func ValidateOwner(ctx context.Context, db *gorm.DB, tenant, subject string) err
 	}
 	return nil
 }
-func access(ctx context.Context, db *gorm.DB, tenant string, write bool) (identity.Principal, string, error) {
-	p, e := identity.FromContext(ctx)
-	if e != nil {
-		return p, "", e
+func access(ctx context.Context, db *gorm.DB, tenant, action string) (identity.Principal, authz.Decision, error) {
+	keys := []string{"customers." + action}
+	if action == "update" || action == "delete" {
+		keys = []string{"customers.read", "customers." + action}
 	}
-	m, e := membership(ctx, db, tenant, p.Subject)
-	if e != nil {
-		return p, "", e
+	decision, err := authz.NewGuard(db, authz.CRUDSpec("customers")).AuthorizeAll(ctx, tenant, keys)
+	if errors.Is(err, authz.ErrInvalid) {
+		err = ErrInvalid
 	}
-	scope := m.ReadScope
-	if write {
-		scope = m.WriteScope
-	}
-	if scope != "own" && scope != "tenant" {
-		return p, "", ErrForbidden
-	}
-	return p, scope, nil
+	return decision.Principal(), decision, err
 }
-func scoped(db *gorm.DB, tenant string, p identity.Principal, scope string) *gorm.DB {
-	q := db.Where("tenant_id=? AND deleted_at IS NULL", tenant)
-	if scope == "own" {
-		q = q.Where("owner_id=?", p.Subject)
-	}
-	return q
+func scoped(db *gorm.DB, tenant string, p identity.Principal, decision authz.Decision) *gorm.DB {
+	return decision.Constrain(db).Where("deleted_at IS NULL")
 }
 func Audit(tx *gorm.DB, tenant, actor, action, id string) error {
-	return tx.Create(&projects.AuditEvent{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: id, CreatedAt: time.Now().UTC()}).Error
+	return tx.Create(&starteraudit.Event{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: id, CreatedAt: time.Now().UTC()}).Error
 }
 func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([]Record, error) {
-	p, scope, e := access(ctx, s.db, tenant, false)
+	p, scope, e := access(ctx, s.db, tenant, "read")
 	if e != nil {
 		return nil, e
 	}
@@ -133,7 +124,7 @@ func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([
 	return rows, e
 }
 func (s *Service) Get(ctx context.Context, tenant, id string) (Record, error) {
-	p, scope, e := access(ctx, s.db, tenant, false)
+	p, scope, e := access(ctx, s.db, tenant, "read")
 	if e != nil {
 		return Record{}, e
 	}
@@ -150,7 +141,7 @@ func (s *Service) Get(ctx context.Context, tenant, id string) (Record, error) {
 func (s *Service) Create(ctx context.Context, tenant, name, phone string) (Record, error) {
 	var row Record
 	e := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, _, e := access(ctx, tx, tenant, true)
+		p, _, e := access(ctx, tx, tenant, "create")
 		if e != nil {
 			return e
 		}
@@ -175,7 +166,11 @@ func (s *Service) Delete(ctx context.Context, tenant, id string, version int64) 
 func (s *Service) change(ctx context.Context, tenant, id, name, phone string, version int64, remove bool) (Record, error) {
 	var row Record
 	e := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, scope, e := access(ctx, tx, tenant, true)
+		actionKey := "update"
+		if remove {
+			actionKey = "delete"
+		}
+		p, scope, e := access(ctx, tx, tenant, actionKey)
 		if e != nil {
 			return e
 		}
@@ -205,7 +200,7 @@ func (s *Service) change(ctx context.Context, tenant, id, name, phone string, ve
 			row.Name = name
 			row.Phone = phone
 		}
-		result := tx.Model(&Record{}).Where("id=? AND tenant_id=? AND version=? AND deleted_at IS NULL", id, tenant, version).Updates(changes)
+		result := scope.Constrain(tx).Model(&Record{}).Where("id=? AND tenant_id=? AND version=? AND deleted_at IS NULL", id, tenant, version).Updates(changes)
 		if result.Error != nil {
 			return result.Error
 		}

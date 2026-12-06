@@ -1,39 +1,7 @@
-# 项目画像
+# Starter 工程索引
 
-## 项目定位
-
-`gin-vue-admin` 是一个前后端分离的全栈管理系统框架，强调后台管理能力、权限控制、代码生成、中间件扩展、插件化结构与 Swagger API 文档。
-
-## 前端技术栈
-
-- Vue 3
-- Vite
-- Pinia
-- Element Plus
-- UnoCSS
-- Vue Router
-- Axios
-- ECharts
-- VueUse
-
-## 后端技术栈
-
-- Go
-- Gin
-- GORM
-- Casbin
-- Viper
-- Zap
-- Redis
-- JWT
-- 多数据库支持
-- 多云存储支持
-
-## 项目核心特征
-
-- RBAC 权限控制
-- 前后端分离
-- 插件化能力
-- Swagger 文档
-- 统一响应结构
-- 代码生成与后台管理基础设施
+遵循 [AGENT.MD](../../AGENT.MD) 与 [AGENTS.md](../../AGENTS.md)。
+当前可执行入口与验证命令见 [README](../../README.md) 和 [操作手册](../../docs/starter/operations.md)。
+业务范例为 server/internal/starter/projects 与 web/src/view/starter；HTTP装配在 internal/starter/runtime，认证在 localauth/externalauth。
+服务通过context Principal与实时数据库授权，DTO显式字段，写入与审计同事务。前端使用Vue3/Element Plus和代码声明模块导航。
+历史平台教程已退役；不可从旧平台角色推断租户或manager权限。历史schema与显式导入证明仍保留。

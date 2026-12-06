@@ -1,101 +1,62 @@
-# 启动与操作
+# 操作手册
 
-工具链：Go 1.26.10、Node 24、pnpm 10.34.8。从仓库根目录执行文中的命令。
-先执行 `corepack enable`；在 web/ 下 `pnpm --version` 应与 package.json 一致。
-只维护 pnpm-lock.yaml；CI/部署安装使用 `pnpm install --frozen-lockfile`，不生成第二份 npm 锁。
-先选择 pgsql/sqlite 连接，使用 [legacy SQL 基线](legacy-schema.md) 创建或显式接管结构，再用 [离线账号计划](account-provision.md) 显式准备业务身份与独立授权。
-管理域和插件离线 seed 的切换步骤见 [管理域隔离](admin-boundary.md)。默认配置明确选择 development，
-legacy-admin/bootstrap/development-tools 均默认 false。上游初始化仅在隔离的 development 配置
-中显式开启 legacy-admin 与 bootstrap；初始化后离线迁移并授予选定的平台管理员。需要生成器时显式设为 true，
-重启后按 JWT + Casbin 授权使用。原先公开的生成初始化调用现在也需要权限策略。
+工具链 Go1.26.10+、Node24、corepack/pnpm10.34.8、Python3、Playwright Chromium。
+从根 README 的全新临时 SQLite 流程开始；生产是嵌入UI的starterd，见 [生产交付](production-delivery.md)。
 
-## 启用业务参考模块
+## 当前 schema 与明确授权
 
-1. 先准备同一个 PostgreSQL 或 SQLite 数据库；已有GVA用户直接使用，新用户用离线account-check/apply显式创建。
-2. 用 operator 凭据执行迁移和授权，不要使用生产应用的日常凭据。
-3. 设置 `starter.projects: true`，确认 `system.db-type` 是 pgsql 或 sqlite，重启应用。
-4. 登录后访问 `/#/starter/projects`；空 membership 不会自动授权。
+仅对本任务/本应用专用空库安装，operator凭据与HTTP app凭据分离：
 
 ```bash
-cd server
-go build -o /tmp/starterctl ./cmd/starterctl
-# 在终端或 secret manager 中设置 STARTER_DATABASE_DSN，勿提交实际凭据。
-# PostgreSQL: postgres://.../your_database?sslmode=require
-# SQLite: 必须使用与 GVA 配置相同的绝对数据库文件路径。
-/tmp/starterctl migrate -driver pgsql
+(cd server && go build -o /tmp/starterctl ./cmd/starterctl)
+# 显式设置 STARTER_DATABASE_DSN 指向专用空库；开发验证不提供生产连接。
+/tmp/starterctl install -driver pgsql
 /tmp/starterctl check -driver pgsql
-/tmp/starterctl grant -driver pgsql -tenant example \
-  -subject 'gva:REPLACE_WITH_EXISTING_USER_UUID' -read own -write own
 ```
 
-上例 UUID 是必须替换的占位符，CLI 会拒绝非法 UUID；不会创建默认管理员/默认业务授权。
-`-read tenant -write none` 是租户只读；`-read tenant -write tenant` 是租户管理员。
-修改同一成员的 scope 是 upsert；`-read none -write none` 撤销访问。授予、撤销都追加审计。
-项目数据没有隐式跨租户转移或 owner 更改入口。禁止把 operator CLI 暴露为 HTTP 工具。
+已有当前库后续用 migrate 追加，历史SQL/checksum不能改；启动只检查、不建表或seed。
+不支持旧产品schema接管、双lineage互通或授权回填，不自动drop。历史文件仅保留字节证明；一次性旧fixture明确重建。
+完整备份恢复到独立目标验证后才审阅切换，无自动down迁移。详见 [schema](schema-lineage.md)。
 
-## API
+1. account-check/apply 使用精确UUID/username/mode与原文件SHA；新密码只从显式环境变量读取。
+2. external-only 再用 issuer/sub 精确 bind；不按email绑定，不信任外部roles。
+3. 首位授权仅显式 access-check/apply bootstrap；根 README 中两个有限JSON示例列出全部member、role、profile、binding、Manager。
+4. 静态“角色与授权”入口在线管理业务role矩阵/用户分配，行政profile只读；[委派与双管理员流程](roles.md)。
+5. grant/seed 只变更已初始化租户的member上限，不授role。Manager另行离线授新→验证→撤旧。
 
-所有路径前可加 `system.router-prefix`，认证使用现有 x-token/cookie，或 [OIDC 业务会话](oidc.md)。
+同作用域多角色逐key并集再交membership/动作依赖；无默认超级管理员/active-role/deny。
+更新/删除必须同时read，scope交集同快照；授权/审计/version写同事务，最后管理员/自我提升保护在CLI与HTTP一致执行。
+客户/附件离线导入保留显式tenant/owner、哈希、幂等证明和审计，不重建旧管理后台。
 
-| 方法 | 路径 | 输入 |
-| --- | --- | --- |
-| GET | /starter/me | 返回 principal 和 memberships |
-| GET | /starter/tenants/:tenantID/projects | limit（默认20）、offset（默认0） |
-| POST | /starter/tenants/:tenantID/projects | JSON title |
-| GET | /starter/tenants/:tenantID/projects/:id | 无 |
-| PATCH | /starter/tenants/:tenantID/projects/:id | JSON title、version |
-| DELETE | /starter/tenants/:tenantID/projects/:id | JSON version |
-
-成功沿用 `{code:0,data:...,msg:...}`；业务错误使用真实 HTTP 400/401/403/404/409/500。
-版本冲突应刷新数据后重试，不能自动覆盖。服务端 500 不回传数据库细节。
-
-## 生产切换
-
-生产只使用 [专用 starterd 交付包](production-delivery.md)：Vue dist 嵌入 Go，
-固定生产边界、环境变量 secret、header-only 本地 JWT 和最小 PG 角色检查。
-从仓库根目录执行 `make build`；需要镜像时执行 `make image`。
-旧 server 配置文件启动和独立 UI 部署入口已退役，开发仍使用 Go API + Vite。
-开发态 MCP/生成器仅在显式 development/tools 配置下使用，不对公网提供服务。
-
-先用独立 owner 凭据创建或显式接管 legacy schema，再执行 Starter 迁移与必要授权，
-为运行账号配置最小权限；HTTP 容器仅注入运行凭据。TLS、可信代理、secret 引用及
-备份恢复步骤以生产交付手册为准。
-
-Starter schema 迁移不修改 legacy 数据；可选导入只新增已显式映射的业务数据，源表/文件不变。
-升级前备份；发布先迁移、检查，再启动新版本。回退须使用与当前 ledger 兼容的构建，
-或在独立目标恢复备份并验收后切换。没有自动 down migration；迁移 ledger 不得手动篡改。
-
-## 验证
+## 累计验证
 
 ```bash
-cd web
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
-cd ..
+(cd web && corepack pnpm install --frozen-lockfile && corepack pnpm exec playwright install chromium)
 bash scripts/verify.sh
 ```
 
-浏览器测试使用 build tag `starter_e2e` 的临时数据库服务，仅监听 127.0.0.1:18888，
-Vite 使用 18080。测试账号只存在于该显式测试构建，不包含于普通生产构建。
-测试走真实 GVA 密码登录、JWT、启用账号查询、membership 和 SQLite，无外部登录服务。
-可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium` 指定已安装浏览器。
+该脚本含backend全Go vet/race/build、state/lint/Vue build、Starter/应用/角色/五模块/退役API/开户浏览器、
+当前生成精确重放、固定28+独立14角色断言、有效receipt owner/漏read/漏role变异体。
+报告必须在仓库外，生成验收要求clean tracked源码；候选代码不是恶意代码沙箱。
 
-PostgreSQL 验证使用独立测试库，账号需要 CREATE SCHEMA 权限；每个用例创建并删除独立 schema：
+PostgreSQL专用一次性集群中，账号需CREATE SCHEMA，各例创建/删除独立schema：
 
 ```bash
-cd server
-# 设置 STARTER_TEST_POSTGRES_DSN 为专用测试库，绝不使用生产库。
-go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/starterctl ./utils
+(cd server && go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd ./cmd/starterdev)
+python3 scripts/verify-snapshot-mutant.py --out /absolute/new-external-report-directory
 ```
 
-生成新模块与启用工单见 [Git-first 生成与验收](generator.md)。
+执行前显式设置STARTER_TEST_POSTGRES_DSN；PG双连接barrier无sleep，验证单快照与split-key mutant，
+以及last-admin竞争。未设DSN不能用SQLite结果宣称PG通过。SQLite真入口还验证每连接FK、连接回收/事务孤儿拒绝。
 
-成员管理启用与独立权限委派见 [租户成员管理](members.md)。
+浏览器后端精确命令 `cd ../server && go run -tags=starter_e2e ./internal/starter/e2e`，127.0.0.1:18888/health；
+前端 `corepack pnpm exec vite --host 127.0.0.1 --port PORT --strictPort --mode test`，探测 http://127.0.0.1:PORT/。
+默认PORT18080，可设置STARTER_E2E_WEB_PORT选择空闲端口；不结束别的workspace服务、不复用未知fixture。
+`STARTER_E2E_APPLICATION=1` 验共享布局/响应式/unknown-auth；`STARTER_E2E_ROLES=1` 验角色真实UI。
+真实Keycloak按CI相同fixture启动，discovery200后设置STARTER_E2E_KEYCLOAK_ISSUER执行浏览器：同Principal本地role、撤权、Origin、live账号/introspection，不实现外部同步。
 
-业务附件启用、限制与显式归属导入见 [私有附件](attachments.md)。
-客户CRUD与旧数据映射见[客户模块](customers.md)，完整分类见[legacy数据清单](legacy-data-inventory.md)。
-legacy离线建表、已有库接管和只读启动检查见 [schema基线](legacy-schema.md)。
+README全新副本用verify-readme.py；当前下游用verify-fresh-application.py与verify-fresh-runtime.py；
+真实嵌入最小PG/整库备份恢复用verify-delivery.py；当前两应用业务/permission/追加schema迭代用verify-evolution.py。
+具体一次性资源/参数见脚本 --help 与维护文档。dependencies门禁保留完整扫描，不用skip/阈值放宽换绿。
 
-CI 必须同时通过 backend / postgres / frontend / keycloak / generated / admin-boundary / members / attachments / provisioning / customers / delivery / evolution / dependencies，汇总检查名称为 `starter-gate`。
-仓库管理员应把它设为 main 分支必需检查；工作流文件本身不等于已配置分支保护。
-前端 lint 目前覆盖新 Starter 与浏览器测试文件，尚未清理整个上游前端历史 lint 问题。
+最终同一HEAD完整CI/starter-gate必须通过全部jobs，仍需独立源码review；不自动合并或部署。

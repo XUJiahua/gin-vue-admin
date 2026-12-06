@@ -1,7 +1,7 @@
 {
   "contract": "starter-crud/v1",
   "module": "workorders",
-  "policy": "tenant-membership-v1",
+  "policy": "tenant-permissions-v1",
   "scope": "all-starter-modules",
   "autoGrant": false
 }

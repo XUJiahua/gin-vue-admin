@@ -47,8 +47,15 @@ jobs:
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
-      - run: go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/starterctl ./utils
+      - run: go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd ./cmd/starterdev
         working-directory: server
+      - name: Reject a split-snapshot Guard mutant with real PostgreSQL barriers
+        run: python3 scripts/verify-snapshot-mutant.py --out "$RUNNER_TEMP/starter-snapshot"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-snapshot-evidence
+          path: ${{ runner.temp }}/starter-snapshot
 
   frontend:
     runs-on: ubuntu-latest
@@ -74,6 +81,8 @@ jobs:
         working-directory: web
       - run: pnpm run build
         working-directory: web
+      - name: Replay README setup in a fresh copy
+        run: python3 scripts/verify-readme.py --out "$RUNNER_TEMP/starter-readme"
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: web
       - run: pnpm run test:e2e
@@ -82,6 +91,12 @@ jobs:
         working-directory: web
         env:
           STARTER_E2E_APPLICATION: '1'
+          STARTER_UI_EVIDENCE_DIR: ${{ runner.temp }}/starter-application-ui
+      - name: Real local role administration browser checks
+        run: pnpm run test:e2e
+        working-directory: web
+        env:
+          STARTER_E2E_ROLES: '1'
           STARTER_UI_EVIDENCE_DIR: ${{ runner.temp }}/starter-application-ui
       - uses: actions/upload-artifact@v4
         if: always()
@@ -371,13 +386,12 @@ jobs:
         env:
           STARTER_DELIVERY_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
-          git restore -- web/src/pathInfo.json
           python3 scripts/verify-fresh-application.py --out "$RUNNER_TEMP/starter-fresh"
           python3 scripts/verify-fresh-runtime.py --fixture "$RUNNER_TEMP/starter-fresh" --pg-container "$STARTER_DELIVERY_POSTGRES_CONTAINER" --pg-port 5432
           cd "$RUNNER_TEMP/starter-fresh/application"
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/verification-context.py
           STARTER_VERIFICATION_REPORT_DIR="$RUNNER_TEMP/starter-fresh-verification" STARTER_UI_EVIDENCE_DIR="$RUNNER_TEMP/starter-fresh-ui" bash scripts/verify.sh
-          (cd server && STARTER_TEST_POSTGRES_DSN='postgres://starter:starter-ci-only@127.0.0.1:5432/starter?sslmode=disable' go test -race -count=1 ./internal/starter/... ./middleware ./initialize ./cmd/starterctl ./utils)
+          (cd server && STARTER_TEST_POSTGRES_DSN='postgres://starter:starter-ci-only@127.0.0.1:5432/starter?sslmode=disable' go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd ./cmd/starterdev)
           python3 scripts/verify-dependencies.py --report-dir "$RUNNER_TEMP/starter-fresh-dependencies"
           python3 scripts/render-test-keycloak.py "$RUNNER_TEMP/starter-fresh-keycloak"
           docker run --rm -d --name starter-fresh-keycloak -p 127.0.0.1:18090:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=starter-ci-admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=starter-ci-admin-password -v "$RUNNER_TEMP/starter-fresh-keycloak:/opt/keycloak/data/import:ro" quay.io/keycloak/keycloak:26.8.2 start-dev --import-realm --hostname=http://127.0.0.1:18090
@@ -389,7 +403,6 @@ jobs:
           (cd web && STARTER_E2E_KEYCLOAK_ISSUER=http://127.0.0.1:18090/realms/starter-test pnpm run test:e2e)
       - name: Verify reviewed sources are unchanged by delivery verification
         run: |
-          git restore -- web/src/pathInfo.json
           git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()
@@ -431,7 +444,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
         working-directory: web
       - run: python3 -m unittest discover -s scripts/tests -v
-      - name: Upgrade two independent applications and preserve business code/data
+      - name: Generate two current applications and verify explicit business/permission/schema iteration
         env:
           STARTER_EVOLUTION_REPORT_DIR: ${{ runner.temp }}/starter-evolution
         run: python3 scripts/verify-evolution.py --target-commit "${{ github.event.pull_request.head.sha || github.sha }}"

@@ -20,11 +20,11 @@ Starter 当前不以 legacy Swagger 扫描结果作为业务接口目录，不�
 
 | 模块 | 接口/安全说明 | 自动化证据 |
 | --- | --- | --- |
-| projects 与 /me | docs/starter/operations.md、architecture.md | initialize/starter_test.go、middleware/starter_identity_test.go、projects/service_test.go、web/tests/starter.spec.js |
+| projects 与 /me | docs/starter/operations.md、architecture.md | internal/starter/runtime/starter_test.go、internal/starter/localauth/boundary_test.go、projects/service_test.go、web/tests/starter.spec.js |
 | 生成工单 | docs/starter/generator.md、contracts/modules/workorders.json | acceptance/workorders_test.go、verifier、web/tests/generated.spec.js |
-| 成员与 capabilities | docs/starter/members.md | initialize/starter_members_test.go、web/tests/members.spec.js |
-| 客户 | docs/starter/customers.md | initialize/starter_customers_test.go、web/tests/customers.spec.js |
-| 附件 | docs/starter/attachments.md | initialize/starter_attachments_test.go、web/tests/attachments.spec.js |
+| 成员与 capabilities | docs/starter/members.md | internal/starter/runtime/starter_members_test.go、web/tests/members.spec.js |
+| 客户 | docs/starter/customers.md | internal/starter/runtime/starter_customers_test.go、web/tests/customers.spec.js |
+| 附件 | docs/starter/attachments.md | internal/starter/runtime/starter_attachments_test.go、web/tests/attachments.spec.js |
 | 外部认证 | docs/starter/oidc.md | externalauth/auth_test.go、web/tests/oidc.spec.js |
 
 变更 API 的 PR 必须同步说明：功能、HTTP 方法/路径、路径/查询/body 参数及类型、响应与错误码、身份来源、
@@ -37,10 +37,15 @@ tenant/owner 或 manager 权限、Cookie 写操作 Origin、版本冲突、大�
 生产不开放 Swagger UI 不影响将来离线发布定义。
 
 
-## Starter application v2
+## 当前 Starter application v3
 
 `/starter/me` 与 `/starter/capabilities` 返回 `Cache-Control: no-store`。后者追加
 `enabledModules: string[]`（实际静态启用的模块 ID）；保留 memberManagement/managedTenants/
 attachments/customers 字段。两条请求均成功后才提交上下文；它们不是权限凭证或线性一致快照。
 Starter 客户端独立于 legacy Axios 副作用；sessionEpoch 裁决凭据/401，viewEpoch 裁决业务视图。
 静态 descriptor 和模块显式安装不改变服务实时 tenant/owner/manager 授权。
+
+capabilities format=starter-capabilities/v3，namespaces包含permissions、动作依赖交集actions、profile、membership与Manager资格。
+客户端按最终E与fingerprint投影，不从membership/旧authority推断role；静态导航不授权。
+role/binding使用版本、Namespace revision、预览hash/集合hash；unchanged项保持，旧代次启用须显式reauthorize。
+管理本地凭据只header，OIDC外Cookie遵循Origin/逐次introspection/live-account，不回退。

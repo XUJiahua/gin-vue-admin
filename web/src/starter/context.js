@@ -6,16 +6,17 @@ let pending = null
 let sequence = 0
 export function tenantRange(context = application.context) {
   if (!context) return []
-  return [...new Set([...context.memberships.filter((m) => [m.readScope, m.writeScope].some((s) => ['own', 'tenant'].includes(s))).map((m) => m.tenantId), ...context.capabilities.managedTenants])]
+  return context.capabilities.namespaces.filter((n) => n.namespace.kind === 'tenant' && n.membership?.enabled && Object.values(n.actions).some((actions) => Object.keys(actions).length)).map((n) => n.namespace.tenantId)
 }
 function validate(me, capabilities) {
   const subject = me?.principal?.subject
   const validTenant = (value) => typeof value === 'string' && value.length > 0 && value.length <= 100
   if (typeof subject !== 'string' || !subject.trim() || !Array.isArray(me.memberships) ||
-    !Array.isArray(capabilities?.enabledModules) || !capabilities.enabledModules.every((id) => typeof id === 'string' && /^[a-z][a-z0-9]*$/.test(id)) ||
+    capabilities?.format !== 'starter-capabilities/v3' || typeof capabilities.fingerprint !== 'string' || !Array.isArray(capabilities.namespaces) || !Array.isArray(capabilities.enabledModules) || !capabilities.enabledModules.every((id) => typeof id === 'string' && /^[a-z][a-z0-9]*$/.test(id)) ||
     !Array.isArray(capabilities.managedTenants) || !capabilities.managedTenants.every(validTenant) ||
     !['memberManagement', 'attachments', 'customers'].every((key) => typeof capabilities[key] === 'boolean')) throw Error('应用上下文版本不兼容')
   if (me.memberships.some((m) => !validTenant(m.tenantId) || !['none', 'own', 'tenant'].includes(m.readScope) || !['none', 'own', 'tenant'].includes(m.writeScope))) throw Error('应用上下文版本不兼容')
+  if (capabilities.namespaces.some((n) => !n?.namespace || !['platform', 'tenant'].includes(n.namespace.kind) || typeof n.actions !== 'object' || !n.actions || !Array.isArray(n.profiles) || typeof n.permissions !== 'object' || (n.namespace.kind === 'tenant' && (!validTenant(n.namespace.tenantId) || typeof n.membership?.enabled !== 'boolean')))) throw Error('应用上下文版本不兼容')
   return { ...me, capabilities }
 }
 export function clearContext() {
@@ -38,16 +39,7 @@ export function refreshContext() {
       session.invalidate(stamp); clearContext(); throw Error('账号已变化，请重新确认登录')
     }
     // Confirmed permission changes remove protected state; network errors do not.
-    const rank = { none: 0, own: 1, tenant: 2 }
-    const oldMember = previous?.memberships.find((m) => m.tenantId === application.tenant)
-    const newMember = context.memberships.find((m) => m.tenantId === application.tenant)
-    const activeModule = application.location.split('?')[0].split('/')[2]
-    const reduced = previous && (
-      rank[newMember?.readScope || 'none'] < rank[oldMember?.readScope || 'none'] ||
-      rank[newMember?.writeScope || 'none'] < rank[oldMember?.writeScope || 'none'] ||
-      (previous.capabilities.managedTenants.includes(application.tenant) && !context.capabilities.managedTenants.includes(application.tenant)) ||
-      (previous.capabilities.enabledModules.includes(activeModule) && !context.capabilities.enabledModules.includes(activeModule))
-    )
+    const reduced = previous && (previous.capabilities.fingerprint !== context.capabilities.fingerprint || previous.capabilities.enabledModules.join(',') !== context.capabilities.enabledModules.join(','))
     if (reduced) {
       session.changeView(); application.dirty = false
     }

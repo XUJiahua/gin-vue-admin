@@ -30,14 +30,6 @@ export const viteLogo = (env) => {
     )
     console.log(
       greenText(
-        `> 默认自动化文档地址:http://127.0.0.1:${env.VITE_SERVER_PORT}/swagger/index.html`
-      )
-    )
-    console.log(
-      greenText(`> 默认前端文件运行地址:http://127.0.0.1:${env.VITE_CLI_PORT}`)
-    )
-    console.log(
-      greenText(
         `--------------------------------------版权声明--------------------------------------`
       )
     )

@@ -1,7 +1,10 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,7 +12,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
-	"github.com/glebarez/sqlite"
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -25,10 +28,10 @@ func TestAttachmentImportCLIRequiresReviewedPlanAndNeverWritesOnCheck(t *testing
 		os.Args = append([]string{"starterctl", command, "-driver", "sqlite"}, args...)
 		return run()
 	}
-	if err := invoke("migrate"); err != nil {
+	if err := invoke("install"); err != nil {
 		t.Fatal(err)
 	}
-	db, err := gorm.Open(sqlite.Open(path), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	db, err := gorm.Open(starterdb.SQLite(path), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,11 +46,13 @@ func TestAttachmentImportCLIRequiresReviewedPlanAndNeverWritesOnCheck(t *testing
 			t.Fatal(err)
 		}
 	}
-	exec("CREATE TABLE sys_users(id INTEGER PRIMARY KEY,uuid TEXT,enable INTEGER,deleted_at TIMESTAMP)")
 	u := uuid.NewString()
-	exec("INSERT INTO sys_users(id,uuid,enable) VALUES(1,?,1)", u)
+	exec("INSERT INTO sys_users(id,uuid,enable,username,password,nick_name,created_at,updated_at) VALUES(1,?,1,'fixture','fixture','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", u)
 	exec("CREATE TABLE exa_file_upload_and_downloads(id INTEGER PRIMARY KEY,name TEXT,key TEXT,url TEXT,deleted_at TIMESTAMP)")
 	exec("INSERT INTO exa_file_upload_and_downloads(id,key) VALUES(1,'old.txt')")
+	if _, err = testfixture.Bootstrap(context.Background(), db, access.CoreCatalog(), "alpha", nil, nil); err != nil {
+		t.Fatal(err)
+	}
 	if err := invoke("grant", "-tenant", "alpha", "-subject", "gva:"+u, "-read", "own"); err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "commit": "4c011c643291b249116ae5877eedfc49c8cef745",
+  "checks": [
+    "exact committed fresh copy",
+    "README setup blocks and explicit SHA provision",
+    "documented starterdev and Vite listeners",
+    "password login and versioned project create/read/update/delete"
+  ],
+  "limits": [
+    "synthetic local SQLite fixture",
+    "browser interaction covered separately by cumulative Playwright and embedded delivery"
+  ]
+}

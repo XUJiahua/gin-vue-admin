@@ -1,0 +1,47 @@
+[
+  {
+    "path": "web/src/assets/banner.jpg",
+    "bytes": 40498,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/banner2.jpg",
+    "bytes": 45773,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/noBody.png",
+    "bytes": 4097,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/dashboard.png",
+    "bytes": 72153,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/background.svg",
+    "bytes": 4226,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/login_background.jpg",
+    "bytes": 41154,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/login_background.svg",
+    "bytes": 2231,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/login_left.svg",
+    "bytes": 45382,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  },
+  {
+    "path": "web/src/assets/notFound.png",
+    "bytes": 19669,
+    "reason": "No retained import, URL construction or build scanner consumes this file; SVG icon glob is restricted to assets/icons. Banner/customPic consumers are retired."
+  }
+]

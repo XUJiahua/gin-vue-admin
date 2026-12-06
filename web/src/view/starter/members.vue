@@ -1,13 +1,13 @@
 <template>
   <PageContainer :notice="notice" title="成员管理">
     <el-alert v-if="error && !dialog" :title="error" type="error" :closable="false" show-icon />
-    <el-alert title="成员授权适用于该租户所有 Starter 业务模块；不授予成员管理或平台管理权限。" type="warning" :closable="false" />
+    <el-alert title="成员身份限定租户与数据范围上限；业务操作还需分配角色。Manager 委派单独由离线计划管理。" type="warning" :closable="false" />
     <el-empty v-if="!loading && !enabled" description="成员管理尚未启用。" />
     <el-empty v-else-if="!loading && !tenants.length" description="你没有成员管理权限，请联系管理员。" />
     <section v-else>
       <div class="toolbar">
         <el-button :disabled="!available || (loading)" @click="refresh">重新检查权限</el-button>
-        <el-button type="primary" :disabled="!available || (loading || !tenant)" @click="open()">添加成员</el-button>
+        <el-button type="primary" :disabled="!available || (loading || !tenant || !canManage)" @click="open()">添加成员</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" empty-text="该租户还没有成员">
         <el-table-column prop="subject" label="账号标识" min-width="330" />
@@ -16,8 +16,8 @@
         <el-table-column label="状态" min-width="100"><template #default="{ row }">{{ revoked(row) ? '已撤销' : '有效' }}</template></el-table-column>
         <el-table-column label="操作" width="160">
           <template #default="{ row }">
-            <el-button link :disabled="!available || (loading)" @click="open(row)">编辑</el-button>
-            <el-button link type="danger" :disabled="!available || (loading || revoked(row))" @click="open(row, true)">撤销</el-button>
+            <el-button link :disabled="!available || (loading || !canManage)" @click="open(row)">编辑</el-button>
+            <el-button link type="danger" :disabled="!available || (loading || revoked(row) || !canManage)" @click="open(row, true)">撤销</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -34,6 +34,7 @@
         </el-form-item>
         <p v-if="!editing" class="hint">请输入已有账号的标识；可由本人或可信管理员提供。此处不会创建账号。</p>
         <template v-if="!revoking">
+          <el-form-item label="启用成员" :for="`${formPrefix}-enabled`"><input :id="`${formPrefix}-enabled`" v-model="memberEnabled" type="checkbox" role="switch" aria-label="启用成员" :disabled="!available || loading"></el-form-item>
           <el-form-item label="读取范围">
             <el-select v-model="readScope" aria-label="读取范围" :disabled="!available || (loading)"><el-option v-for="(label, value) in scopeLabels" :key="value" :value="value" :label="label" /></el-select>
           </el-form-item>
@@ -41,8 +42,8 @@
             <el-select v-model="writeScope" aria-label="写入范围" :disabled="!available || (loading)"><el-option v-for="(label, value) in scopeLabels" :key="value" :value="value" :label="label" /></el-select>
           </el-form-item>
         </template>
-        <p v-else>撤销后该账号无法访问此租户的业务数据。记录会保留，可通过编辑重新授权。</p>
-        <el-checkbox v-model="ack" :disabled="!available || (loading)" @keydown.enter.prevent>我确认本次变更影响该租户所有业务模块</el-checkbox>
+        <p v-else>停用后该账号无法访问此租户；重新启用不会复活旧角色绑定，需重新审批分配。</p>
+        <label :for="`${formPrefix}-ack`"><input :id="`${formPrefix}-ack`" v-model="ack" type="checkbox" :disabled="!available || loading">我确认本次变更影响该租户所有业务模块</label>
         <div class="toolbar">
           <el-button :disabled="!available || (loading)" @click="dialog = false">取消</el-button>
           <el-button :type="revoking ? 'danger' : 'primary'" native-type="submit" :disabled="!available || (loading || !ack || !subject.trim())">{{ revoking ? '确认撤销' : '保存' }}</el-button>
@@ -53,23 +54,27 @@
 </template>
 
 <script setup>
+import { actionScope } from '@/starter/permissions'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { tenant, capabilities, available } = usePageContext()
 const tenants = computed(() => capabilities.value.managedTenants || [])
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
+const formPrefix = useId()
 import { listMembers, createMember, updateMember, revokeMember } from '@/api/starter/members'
 
 const scopeLabels = { none: '无权', own: '本人数据', tenant: '本租户数据' }
 const notice = ref('')
 const rows = ref([]), offset = ref(0)
 const enabled = computed(() => capabilities.value.memberManagement), loading = ref(false), error = ref(''), dialog = ref(false)
+const memberEnabled = ref(true)
+const canManage = computed(() => actionScope('members', 'manage') !== 'none')
 const subject = ref(''), readScope = ref('own'), writeScope = ref('none'), ack = ref(false)
 const editing = ref(null), revoking = ref(false)
-useDirty(() => dialog.value && (subject.value !== (editing.value?.subject || '') || readScope.value !== (editing.value?.readScope || 'own') || writeScope.value !== (editing.value?.writeScope || 'none') || ack.value))
+useDirty(() => dialog.value && (subject.value !== (editing.value?.subject || '') || readScope.value !== (editing.value?.readScope || 'own') || writeScope.value !== (editing.value?.writeScope || 'none') || memberEnabled.value !== (editing.value?.enabled ?? true) || ack.value))
 let targetTenant = '', requestId = 0
-const revoked = (row) => row.readScope === 'none' && row.writeScope === 'none'
+const revoked = (row) => !row.enabled
 function handleError(err) {
   error.value = errorText(err)
 }
@@ -93,6 +98,7 @@ function open(row = null, revoke = false) {
   subject.value = row?.subject || ''
   readScope.value = row?.readScope || 'own'
   writeScope.value = row?.writeScope || 'none'
+  memberEnabled.value = row?.enabled ?? true
   ack.value = false
   error.value = ''
   dialog.value = true
@@ -101,7 +107,7 @@ async function save() {
   notice.value = ''
   if (!ack.value || loading.value) return
   const target = targetTenant, row = editing.value
-  const values = { readScope: readScope.value, writeScope: writeScope.value, ackSharedPolicy: ack.value }
+  const values = { enabled: memberEnabled.value, readScope: readScope.value, writeScope: writeScope.value, ackSharedPolicy: ack.value }
   loading.value = true
   error.value = ''
   try {

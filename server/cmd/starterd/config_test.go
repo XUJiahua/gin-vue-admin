@@ -16,7 +16,7 @@ func TestProductionConfigFailsClosed(t *testing.T) {
 		}
 		r, e := readConfig(env)
 		if e == nil {
-			if !r.Server.Starter.HeaderOnly || r.Server.Starter.LegacyAdmin || !r.Server.System.DisableAutoMigrate {
+			if !r.Server.Starter.HeaderOnly || !r.Server.System.DisableAutoMigrate {
 				t.Fatal("unsafe profile")
 			}
 		}

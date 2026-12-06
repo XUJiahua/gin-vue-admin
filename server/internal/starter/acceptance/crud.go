@@ -8,25 +8,23 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"net/http/httptest"
 	"reflect"
 	"testing"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/config"
-	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
-	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
-	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
-	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/songzhibin97/gkit/cache/local_cache"
-	"go.uber.org/zap"
 	"gorm.io/gorm"
 )
 
@@ -129,38 +127,33 @@ func setup(t *testing.T, spec modulecontract.Manifest, register Register) *fixtu
 	t.Helper()
 	must(t, spec.Validate())
 	gin.SetMode(gin.TestMode)
-	oldConfig, oldDB, oldLog, oldCache := global.GVA_CONFIG, global.GVA_DB, global.GVA_LOG, global.BlackCache
-	t.Cleanup(func() {
-		global.GVA_CONFIG = oldConfig
-		global.GVA_DB = oldDB
-		global.GVA_LOG = oldLog
-		global.BlackCache = oldCache
-	})
 	db := testutil.Open(t)
-	global.GVA_DB = db
-	global.GVA_LOG = zap.NewNop()
-	global.GVA_CONFIG.JWT = config.JWT{SigningKey: "independent-fixture-only-key-with-32-bytes", Issuer: "independent-verifier", ExpiresTime: "1h", BufferTime: "0s"}
-	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
-	must(t, migrate.Apply(context.Background(), db))
-	must(t, db.Exec("CREATE TABLE sys_users (id BIGINT PRIMARY KEY, uuid VARCHAR(36), enable INTEGER, deleted_at TIMESTAMP)").Error)
+	local := localauth.New(db, "independent-fixture-only-key-with-32-bytes", "independent-verifier")
+	must(t, migrate.Install(context.Background(), db))
 	f := &fixture{t: t, db: db, spec: spec, engine: gin.New()}
 	for i := 0; i < 4; i++ {
 		uid := uuid.New()
-		must(t, db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (?,?,1)", i+1, uid.String()).Error)
-		claims := utils.NewJWT().CreateClaims(request.BaseClaims{UUID: uid, ID: uint(i + 1), AuthorityId: 888})
-		jwtToken, e := utils.NewJWT().CreateToken(claims)
+		must(t, testfixture.Account(context.Background(), db, "gva:"+uid.String()))
+		jwtToken, e := jwt.NewWithClaims(jwt.SigningMethodHS256, localauth.Claims{UUID: uid, ID: uint(i + 1), AuthorityId: 888, RegisteredClaims: jwt.RegisteredClaims{Issuer: "independent-verifier", Audience: jwt.ClaimStrings{"GVA"}, ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))}}).SignedString([]byte("independent-fixture-only-key-with-32-bytes"))
 		must(t, e)
 		f.tokens = append(f.tokens, jwtToken)
 		f.subjects = append(f.subjects, "gva:"+uid.String())
 	}
-	f.grant(0, "own", "own")
-	f.grant(1, "own", "own")
-	f.grant(2, "tenant", "none")
-	must(t, projects.Grant(context.Background(), db, projects.Membership{TenantID: "beta", Subject: f.subjects[0], ReadScope: "own", WriteScope: "own"}))
+	catalog := access.CoreCatalog()
+	catalog.Modules = append(catalog.Modules, access.CRUDSpec(spec.Name))
+	members := []access.MemberInput{{Subject: f.subjects[0], Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: f.subjects[1], Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: f.subjects[2], Enabled: true, ReadScope: "tenant", WriteScope: "none"}}
+	_, err := testfixture.Bootstrap(context.Background(), db, catalog, "alpha", members, f.subjects[:3])
+	must(t, err)
+	_, err = testfixture.Bootstrap(context.Background(), db, catalog, "beta", []access.MemberInput{{Subject: f.subjects[0], Enabled: true, ReadScope: "own", WriteScope: "own"}}, f.subjects[:1])
+	must(t, err)
+
+	platform, e := testfixture.Bootstrap(context.Background(), db, catalog, "", nil, nil)
+	must(t, e)
+	must(t, testfixture.BindRole(context.Background(), db, catalog, "", f.subjects[3], platform.AdminRole, true))
 	auth, err := externalauth.New(context.Background(), externalauth.Options{DB: db})
 	must(t, err)
 	group := f.engine.Group("/starter")
-	group.Use(middleware.StarterAuthentication(auth)...)
+	group.Use(local.Authentication(auth))
 	register(group, db)
 	f.alice = f.create(0, "alpha")
 	f.bob = f.create(1, "alpha")
@@ -259,7 +252,7 @@ func Run(t *testing.T, spec modulecontract.Manifest, register Register) {
 				path := f.path("alpha", id)
 				f.call(0, "PATCH", path, f.update(1), 200)
 				f.call(0, "DELETE", path, `{"version":2}`, 200)
-				var events []projects.AuditEvent
+				var events []starteraudit.Event
 				must(t, f.db.Where("resource_id = ? AND action LIKE ?", id, spec.Name+".%").Order("action").Find(&events).Error)
 				if len(events) != 3 {
 					t.Fatalf("want 3 audits, got %d", len(events))
@@ -271,7 +264,7 @@ func Run(t *testing.T, spec modulecontract.Manifest, register Register) {
 					}
 				}
 			case 22:
-				must(t, f.db.Exec("DROP TABLE starter_audit_events").Error)
+				must(t, testfixture.FailAuditWrites(f.db))
 				f.call(0, "POST", f.path("alpha", ""), string(spec.Acceptance.Create), 500)
 				f.call(0, "PATCH", alpha, f.update(1), 500)
 				f.call(0, "DELETE", alpha, `{"version":1}`, 500)

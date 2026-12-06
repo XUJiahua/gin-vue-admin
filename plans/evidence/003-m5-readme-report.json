@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "commit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+  "readiness": {
+    "backendCommand": "(cd server && go run ./cmd/starterdev)",
+    "backendHost": "127.0.0.1",
+    "backendPort": 8888,
+    "backendProbe": "http://127.0.0.1:8888/health",
+    "backendStatus": 200,
+    "frontendCommand": "cd web\ncorepack pnpm exec vite --host 127.0.0.1 --port 28180 --strictPort --mode development",
+    "frontendHost": "127.0.0.1",
+    "frontendPort": 28180,
+    "frontendProbe": "http://127.0.0.1:28180/",
+    "frontendStatus": 200
+  },
+  "checks": [
+    "exact committed fresh copy",
+    "README setup blocks and explicit SHA provision",
+    "documented starterdev and Vite listeners",
+    "password login and versioned project create/read/update/delete"
+  ],
+  "limits": [
+    "synthetic local SQLite fixture",
+    "browser interaction covered separately by cumulative Playwright and embedded delivery"
+  ]
+}

@@ -1,0 +1,4 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance	15.529s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/policytest	4.772s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects	1.884s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen	1.048s

@@ -17,8 +17,6 @@ export default {
        授权版体验地址:https://vip.gin-vue-admin.com
        插件市场:https://plugin.gin-vue-admin.com
        GVA讨论社区:https://support.qq.com/products/371961
-       默认自动化文档地址:http://127.0.0.1:${import.meta.env.VITE_SERVER_PORT}/swagger/index.html
-       默认前端文件运行地址:http://127.0.0.1:${import.meta.env.VITE_CLI_PORT}
        如果项目让您获得了收益，希望您能请团队喝杯可乐:https://www.gin-vue-admin.com/coffee/index.html
        --------------------------------------版权声明--------------------------------------
        ** 版权所有方：flipped-aurora开源团队 **

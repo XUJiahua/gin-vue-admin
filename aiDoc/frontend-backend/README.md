@@ -1,19 +1,7 @@
-# Frontend Backend
+# Starter 工程索引
 
-这个目录用于存放前后端协作边界与前端开发规范。
-
-适合记录：
-
-- API 归属边界
-- 请求与响应结构
-- 字段名与类型约束
-- 联调注意事项
-- 前端代码与样式规则
-- 工具函数复用约束
-
-当前已拆分出的核心说明：
-
-- `boundary.md`
-- `starter-contract.md`: Starter 与 legacy 的分页和接口文档适用规则
-- `frontend-rules.md`
-- `frontend-utils.md`
+遵循 [AGENT.MD](../../AGENT.MD) 与 [AGENTS.md](../../AGENTS.md)。
+当前可执行入口与验证命令见 [README](../../README.md) 和 [操作手册](../../docs/starter/operations.md)。
+业务范例为 server/internal/starter/projects 与 web/src/view/starter；HTTP装配在 internal/starter/runtime，认证在 localauth/externalauth。
+服务通过context Principal与实时数据库授权，DTO显式字段，写入与审计同事务。前端使用Vue3/Element Plus和代码声明模块导航。
+历史平台教程已退役；不可从旧平台角色推断租户或manager权限。历史schema与显式导入证明仍保留。

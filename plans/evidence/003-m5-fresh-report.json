@@ -1,0 +1,37 @@
+{
+  "status": "runtime-passed",
+  "foundationCommit": "f75c1e3d4f69b8a80201d8ef3bb056508f2c6763",
+  "applicationCommit": "a9c666461abdff27df4fe971c5584aedbca6694a",
+  "installationPaths": [
+    "contracts/modules/stocktasks.json",
+    "contracts/seeds/stocktasks.json",
+    "deploy/starter/runtime-grants.sql",
+    "server/cmd/starterd/config.go",
+    "server/config/starter.go",
+    "server/internal/starter/migrate/sql/0011_stocktasks.sql",
+    "server/internal/starter/modules/registry.go",
+    "server/internal/starter/modules/stocktasks/http.go",
+    "server/internal/starter/modules/stocktasks/permissions.go",
+    "server/internal/starter/modules/stocktasks/service.go",
+    "starter.base.json",
+    "web/src/api/starter/generated/stocktasks.js",
+    "web/src/starter/modules/index.js",
+    "web/src/starter/modules/stocktasks/index.js",
+    "web/src/view/starter/generated/stocktasks.vue"
+  ],
+  "application": "/dev/shm/starter-cleanup-2fwrkf93/m5-fresh-current/application",
+  "release": "/dev/shm/starter-cleanup-2fwrkf93/m5-fresh-current/application/starter-release",
+  "runtime": {
+    "embeddedUI": true,
+    "databaseRole": "shell_v2_app_b416cdc4",
+    "ownsSchema": false,
+    "commands": [
+      "offline install/account-apply/access-check/apply/runtime-grants",
+      "starterd embedded release",
+      "new key default-deny then reviewed local role grant; read+activate one Decision, stale409, transactional audit and rollback",
+      "foreign tenant404; undeclared404; HEAD404",
+      "missing runtime grant500; missing config404/not advertised; missing registry startup rejection",
+      "embedded browser navigation/CRUD/tenant/read-only/write-only"
+    ]
+  }
+}

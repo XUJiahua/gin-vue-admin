@@ -1,8 +1,9 @@
 package projects
 
 import (
-	"encoding/json"
 	"errors"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
 	"io"
 	"net/http"
 	"strconv"
@@ -15,6 +16,10 @@ import (
 // Register expects an authenticated group. The service still requires a Principal,
 // so forgetting the authentication adapter denies requests instead of widening access.
 func Register(group *gin.RouterGroup, service *Service) {
+	RegisterMe(group, service)
+	RegisterBusiness(group, service)
+}
+func RegisterMe(group *gin.RouterGroup, service *Service) {
 	group.GET("/me", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		rows, err := service.Memberships(c.Request.Context())
@@ -25,6 +30,8 @@ func Register(group *gin.RouterGroup, service *Service) {
 		p, err := identity.FromContext(c.Request.Context())
 		send(c, gin.H{"principal": p, "memberships": rows}, err)
 	})
+}
+func RegisterBusiness(group *gin.RouterGroup, service *Service) {
 	projects := group.Group("/tenants/:tenantID/projects")
 	projects.GET("", func(c *gin.Context) {
 		limit, err := strconv.Atoi(c.DefaultQuery("limit", "20"))
@@ -94,15 +101,11 @@ func validID(id string) bool {
 }
 func decode(c *gin.Context, body interface{}) error {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4096)
-	decoder := json.NewDecoder(c.Request.Body)
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(body); err != nil {
+	raw, err := io.ReadAll(c.Request.Body)
+	if err != nil {
 		return err
 	}
-	if err := decoder.Decode(new(interface{})); err != io.EOF {
-		return ErrInvalid
-	}
-	return nil
+	return httpinput.Decode(raw, body)
 }
 func send(c *gin.Context, data interface{}, err error) {
 	if err == nil {
@@ -112,6 +115,9 @@ func send(c *gin.Context, data interface{}, err error) {
 	status := http.StatusInternalServerError
 	message := "internal server error"
 	switch {
+	case errors.Is(err, authz.ErrUnavailable):
+		status = http.StatusServiceUnavailable
+		message = "authorization unavailable"
 	case errors.Is(err, identity.ErrUnauthenticated):
 		status = http.StatusUnauthorized
 		message = err.Error()

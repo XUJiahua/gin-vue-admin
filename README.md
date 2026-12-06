@@ -1,265 +1,84 @@
-> **下游改造：Agent-native Enterprise Starter**
-> 保留 Go + Vue 3，加入身份/租户参考模块、显式迁移和 Agent 开发验证流程。
-> 从 [Starter 文档](docs/starter/README.md) 开始；本阶段边界与后续路线见文档。
-> 当前工具链：Node 24、pnpm 10.34.8、Go 1.26.10+。`make build` 将前端产物嵌入 Go；`make image` 构建单一 Starter 镜像。
-> 开发使用 Vite + Go API，不需要 Nginx。旧二合一/前后端分离部署模板已退役，见[部署入口](deploy/README.md)。
+# Agent-native Enterprise Starter
 
-<div align="center">
-  <img src="http://qmplusimg.henrongyi.top/gvalogo.jpg" width="300" height="300" />
-</div>
+基于 [gin-vue-admin](https://github.com/flipped-aurora/gin-vue-admin) 的独立企业应用 Starter，
+使用 Go/Gin/GORM 与 Vue 3/Element Plus。提供项目、工单、客户、私有附件、成员管理五个模块，
+统一工作台、代码声明导航、动态业务角色、实时租户边界和事务审计。
 
-<div align="center">
-  <img src="https://img.shields.io/badge/golang-1.26.10-blue" />
-  <img src="https://img.shields.io/badge/gin-1.9.1-lightBlue" />
-  <img src="https://img.shields.io/badge/vue-3.3.4-brightgreen" />
-  <img src="https://img.shields.io/badge/element--plus-2.3.8-green" />
-  <img src="https://img.shields.io/badge/gorm-1.25.2-red" />
-  <img src="https://gitcode.com/flipped-aurora/gin-vue-admin/star/badge.svg" />
-</div>
+开发定义 permission keys 与服务端检查；运行时配置业务角色矩阵和用户角色。membership 限定 tenant/owner 上限，成员管理另需独立 Manager 委派。登录不会自动授权。
+账号通过离线计划创建，模块通过 Git 和离线生成器交付。生产交付是嵌入 Vue 的 starterd；
+本地开发是 starterdev + Vite。静态“角色与授权”入口统一管理平台与租户作用域；没有在线菜单配置、插件安装或在线代码生成后台。
 
-<br>
+## 本地启动
 
-<div align="center">
-  <a href="https://trendshift.io/repositories/3250" target="_blank">
-    <img src="https://trendshift.io/api/badge/repositories/3250" alt="Trendshift" width="250" height="55" />
-  </a>
-</div>
-
-<p align="center">
-  <a href="./README-en.md">English</a> | 简体中文
-</p>
-
-## 一分钟生成前后端基础代码
-
-<table>
-  <tr>
-    <td width="250">
-      <p>⭐️ <a href="https://www.bilibili.com/video/BV1B3htzqEf1/?spm_id_from=333.1387.homepage.video_card.click" target="__blank"> 高度适配AI编辑器的MCP </a></p>
-      <p>📄 创建基础模板</p>
-      <p>🤖 AI生成结构</p>
-      <p>⏰ 生成代码</p>
-      <p>🏷️ 分配权限</p>
-      <p>🎉 基础CURD生成完成</p>   
-    </td>
-    <td>
-      <video src="https://private-user-images.githubusercontent.com/165128580/384700666-4d039215-af29-4f86-bb4f-60dbab38f58e.mp4?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MzEyNTIxNDYsIm5iZiI6MTczMTI1MTg0NiwicGF0aCI6Ii8xNjUxMjg1ODAvMzg0NzAwNjY2LTRkMDM5MjE1LWFmMjktNGY4Ni1iYjRmLTYwZGJhYjM4ZjU4ZS5tcDQ_WC1BbXotQWxnb3JpdGhtPUFXUzQtSE1BQy1TSEEyNTYmWC1BbXotQ3JlZGVudGlhbD1BS0lBVkNPRFlMU0E1M1BRSzRaQSUyRjIwMjQxMTEwJTJGdXMtZWFzdC0xJTJGczMlMkZhd3M0X3JlcXVlc3QmWC1BbXotRGF0ZT0yMDI0MTExMFQxNTE3MjZaJlgtQW16LUV4cGlyZXM9MzAwJlgtQW16LVNpZ25hdHVyZT00NjJkMDcwZjJkMjAyMmU1N2I2MzQxY2RhODFlNzgzNGRiMDFhMmY2NTYyM2ZmODdhNDVmMWE1NzlhMDdlOTI5JlgtQW16LVNpZ25lZEhlYWRlcnM9aG9zdCJ9.ZJbswpLzF2RHjemcGirKOP0L1fvpl3FUqIiQ_-yjeUo" controls="controls" muted="muted" class="d-block rounded-bottom-2 border-top width-fit" style="max-height:640px; min-height: 200px">
-      </video>
-    </td>
-  </tr>
-</table>
-
-## 项目文档
-
-- **在线文档**: [https://www.gin-vue-admin.com](https://www.gin-vue-admin.com)
-- **初始化指南**: [点击查看](https://www.gin-vue-admin.com/guide/start-quickly/initialization.html)
-- **从环境到部署教学视频**: [bilibili](https://www.bilibili.com/video/BV1Rg411u7xH)
-- **开发教学**: [开发教学说明](https://www.gin-vue-admin.com/guide/start-quickly/env.html) (贡献者: <a href="https://github.com/LLemonGreen">LLemonGreen</a> And <a href="https://github.com/fkk0509">Fann</a>)
-- **交流社区**: [点击进入](https://support.qq.com/products/371961)
-- **插件市场**: [点击进入](https://plugin.gin-vue-admin.com/)
-- **软件著作权证书**: [查看证书](https://www.gin-vue-admin.com/copyright.pdf)
-
-## 在线演示
-
-- **演示站**: [http://demo.gin-vue-admin.com](http://demo.gin-vue-admin.com)
-- **授权版演示站**: [https://vip.gin-vue-admin.com](https://vip.gin-vue-admin.com)
-- **演示站测试用户名**: `admin`
-- **演示站测试密码**: `123456`
-
-想了解授权版提供的完整体验，可先访问[授权版演示站](https://vip.gin-vue-admin.com)；如需授权版功能或官方商业支持，请[购买商业授权](https://plugin.gin-vue-admin.com/license)。
-
-## 重要提示
-
-1. 本项目从起步到开发到部署均有文档和详细视频教程。
-2. 本项目需要您有一定的 golang 和 vue 基础。
-3. 您完全可以通过我们的教程和文档完成一切操作，因此我们不再提供免费的技术服务，如需服务请进行[付费支持](https://www.gin-vue-admin.com/coffee/payment.html)。
-4. 本项目采用 Apache License 2.0 开源许可。使用、修改和分发本项目时，请遵循仓库中的 `LICENSE`，并保留许可证要求的适用声明；如需授权版功能或官方商业支持，请[购买授权](https://plugin.gin-vue-admin.com/license)。
-<br>
-
-<div align="center">
-  <img src="https://qmplusimg.henrongyi.top/openSource/login.jpg" width="49%" alt="登录界面" style="border-radius: 8px;" />
-  <img src="https://qmplusimg.henrongyi.top/openSource/dashboard.jpg" width="49%" alt="仪表盘" style="border-radius: 8px;" />
-</div>
-
-## 1. 基本介绍
-
-### 1.1 项目介绍
-
-> Gin-vue-admin是一个基于 [vue](https://vuejs.org) 和 [gin](https://gin-gonic.com) 开发的全栈前后端分离的开发基础平台，集成jwt鉴权，动态路由，动态菜单，casbin鉴权，表单生成器，代码生成器等功能，提供多种示例文件，让您把更多时间专注在业务开发上。
-
-### 1.2 贡献指南
-
-Hi! 首先感谢你使用 gin-vue-admin。
-
-Gin-vue-admin 是一套为快速研发准备的一整套前后端分离架构式的开源框架，旨在快速搭建中小型项目。
-
-Gin-vue-admin 的成长离不开大家的支持，如果你愿意为 gin-vue-admin 贡献代码或提供建议，请阅读以下内容。
-
-#### 1.2.1 Issue 规范
-- issue 仅用于提交 Bug 或 Feature 以及设计相关的内容，其它内容可能会被直接关闭。
-- 在提交 issue 之前，请搜索相关内容是否已被提出。
-
-#### 1.2.2 Pull Request 规范
-- 请先 fork 一份到自己的项目下，不要直接在仓库下建分支。
-- commit 信息要以 `[文件名]: 描述信息` 的形式填写，例如 `README.md: fix xxx bug`。
-- 如果是修复 bug，请在 PR 中给出描述信息。
-- 合并代码需要两名维护人员参与：一人进行 review 后 approve，另一人再次 review，通过后即可合并。
-
-## 2. 使用说明
-
-- node版本 > v18.16.0
-- golang版本 >= v1.26.10
-- IDE推荐：Goland
-
-### 2.1 server项目
-
-使用 `Goland` 等编辑工具，打开server目录，不可以打开 gin-vue-admin 根目录
+要求 Go 1.26.10+、Node 24、corepack/pnpm 10.34.8、Python 3。以下命令只操作新建的临时 SQLite 数据库。
+克隆本仓库后，从仓库根目录使用 bash 执行：
 
 ```bash
-# 克隆项目
-git clone https://github.com/flipped-aurora/gin-vue-admin.git
-# 进入server文件夹
-cd server
-
-# 使用 go mod 并安装go依赖包
-go generate
-
-# 运行
-go run . 
-```
-
-### 2.2 web项目
-
-```bash
-# 进入web文件夹
 cd web
-
-# 安装依赖
-corepack enable
-pnpm install --frozen-lockfile
-
-# 启动web项目
-pnpm run serve
+corepack pnpm install --frozen-lockfile
+cd ..
+export STARTER_DEV_ROOT="$(mktemp -d)"
+export STARTER_DATABASE_DSN="$STARTER_DEV_ROOT/starter.sqlite"
+export STARTER_JWT_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+(cd server && go build -o "$STARTER_DEV_ROOT/starterctl" ./cmd/starterctl)
+"$STARTER_DEV_ROOT/starterctl" install -driver sqlite
+cat > "$STARTER_DEV_ROOT/first-account.json" <<'JSON'
+{"format":"starter-account-provision/v1","uuid":"10000000-0000-4000-8000-000000000001","username":"firstuser","nickname":"First user","mode":"local-password"}
+JSON
+"$STARTER_DEV_ROOT/starterctl" account-check -driver sqlite -plan "$STARTER_DEV_ROOT/first-account.json"
 ```
 
-### 2.3 swagger自动化API文档
-
-#### 2.3.1 安装 swagger
+检查输出的 subject、username、mode 与 planSha256，并阅读 contracts/access 下两个示例计划的完整角色/委派范围。
+以下段落只用于此临时数据库的首日初始化，读取密码并按精确 SHA 显式应用三个计划：
 
 ```bash
-go install github.com/swaggo/swag/cmd/swag@latest
+read -r -s -p 'New account password (12..72 bytes): ' STARTER_ACCOUNT_PASSWORD
+export STARTER_ACCOUNT_PASSWORD
+plan_sha=$(sha256sum "$STARTER_DEV_ROOT/first-account.json" | cut -d ' ' -f 1)
+"$STARTER_DEV_ROOT/starterctl" account-apply -driver sqlite -plan "$STARTER_DEV_ROOT/first-account.json" \
+  -plan-sha256 "$plan_sha" -password-env STARTER_ACCOUNT_PASSWORD
+unset STARTER_ACCOUNT_PASSWORD
+# These finite example plans name the exact account, namespace, role keys and delegation ceilings.
+cp contracts/access/local-example.json "$STARTER_DEV_ROOT/tenant-access.json"
+cp contracts/access/platform-example.json "$STARTER_DEV_ROOT/platform-access.json"
+for access_plan in "$STARTER_DEV_ROOT/tenant-access.json" "$STARTER_DEV_ROOT/platform-access.json"; do
+  "$STARTER_DEV_ROOT/starterctl" access-check -driver sqlite -plan "$access_plan"
+  access_sha=$(sha256sum "$access_plan" | cut -d ' ' -f 1)
+  "$STARTER_DEV_ROOT/starterctl" access-apply -driver sqlite -plan "$access_plan" -plan-sha256 "$access_sha"
+done
+(cd server && go run ./cmd/starterdev)
 ```
 
-#### 2.3.2 生成API文档
+保持该终端运行。在另一个终端从同一仓库启动前端：
 
 ```bash
-cd server
-swag init
+cd web
+corepack pnpm exec vite --host 127.0.0.1 --port 28180 --strictPort --mode development
 ```
 
-> 执行上面的命令后，server目录下会出现docs文件夹里的 `docs.go`, `swagger.json`, `swagger.yaml` 三个文件更新，启动go服务之后, 在浏览器输入 [http://localhost:8888/swagger/index.html](http://localhost:8888/swagger/index.html) 即可查看swagger文档
+打开 http://127.0.0.1:28180/#/starter，使用 firstuser 和刚设置的密码登录。选择 example 租户，
+打开项目管理，新建、修改与删除；客户、工单和私有附件同样限本人数据。
+角色与授权页可创建业务角色、编辑矩阵、预览持有人影响、分配给其他有效成员；成员管理可创建和停用成员。
+此例由显式离线计划同时审批首位行政角色、Manager 与本人业务角色，不存在默认超级管理员。
+管理员不能在线给自己新增业务权限；先向另一位有效账号明确分配行政角色，再由第二管理员审批。
+平台角色不绕过 tenant membership，重新启用成员不会复活旧角色绑定；需显式重新审批。
+不要将此临时开发配置用于生产。
 
-### 2.4 VSCode工作区
+## 开发与交付
 
-#### 2.4.1 开发
-使用 `VSCode` 打开根目录下的工作区文件 `gin-vue-admin.code-workspace`，在边栏可以看到三个虚拟目录：`backend`、`frontend`、`root`。
+- [操作手册](docs/starter/operations.md)：迁移、开户、授权及测试。
+- [架构](docs/starter/architecture.md)与[OIDC](docs/starter/oidc.md)：认证与租户边界。
+- [离线生成](docs/starter/generator.md)：manifest、精确重放和固定28项验收。
+- [生产交付](docs/starter/production-delivery.md)：`make build`、最小 PostgreSQL 权限、备份恢复。
+- [底座演进](docs/starter/evolution.md)：独立下游应用和升级验证。
+- [贡献规则](CONTRIBUTING.md)与[Agent 规则](AGENTS.md)。
 
-#### 2.4.2 运行/调试
-在运行和调试中也可以看到三个 task：`Backend`、`Frontend`、`Both (Backend & Frontend)`。运行 `Both (Backend & Frontend)` 可以同时启动前后端项目。
+验证：`bash scripts/verify.sh`。PostgreSQL、Keycloak、下游安装、delivery 与 evolution 需要手册所列的一次性环境。
 
-#### 2.4.3 settings
-在工作区配置文件中有 `go.toolsEnvVars` 字段，是用于 `VSCode` 自身的 go 工具环境变量。此外在多 go 版本的系统中，可以通过 `gopath`、`go.goroot` 指定运行版本。
+## 许可与上游
 
-```json
-    "go.gopath": null,
-    "go.goroot": null,
-```
-
-## 3. 技术选型
-
-- 前端：用基于 [Vue](https://vuejs.org) 的 [Element](https://github.com/ElemeFE/element) 构建基础页面。
-- 后端：用 [Gin](https://gin-gonic.com/) 快速搭建基础restful风格API，[Gin](https://gin-gonic.com/) 是一个go语言编写的Web框架。
-- 数据库：采用 `MySQL` 或 `MariaDB`（5.7+），数据库引擎 InnoDB，使用 [gorm](http://gorm.cn) 实现对数据库的基本操作。
-- 缓存：使用 `Redis` 实现记录当前活跃用户的 jwt 令牌并实现多点登录限制。
-- API文档：使用 `Swagger` 构建自动化文档。
-- 配置文件：使用 [fsnotify](https://github.com/fsnotify/fsnotify) 和 [viper](https://github.com/spf13/viper) 实现 yaml 格式的配置文件。
-- 日志：使用 [zap](https://github.com/uber-go/zap) 实现日志记录。
-
-## 4. 项目架构
-
-### 4.1 系统架构图
-
-![系统架构图](http://qmplusimg.henrongyi.top/gva/gin-vue-admin.png)
-
-### 4.2 详细设计图 （提供者:<a href="https://github.com/baobeisuper">baobeisuper</a>）
-
-![详细设计图](http://qmplusimg.henrongyi.top/naotu.png)
-
-### 4.3 目录结构
-
-*(详细目录结构请见源码...)*
-
-## 5. 主要功能
-
-- 权限管理：基于 `jwt` 和 `casbin` 实现的权限管理。
-- 文件上传下载：实现基于 `七牛云`, `阿里云`, `腾讯云` 的文件上传操作。
-- 分页封装：前端使用 `mixins` 封装分页，分页方法调用即可。
-- 用户管理：系统管理员分配用户角色和角色权限。
-- 角色管理：创建权限控制的主要对象，可以给角色分配不同 api 权限和菜单权限。
-- 菜单管理：实现用户动态菜单配置，实现不同角色不同菜单。
-- api管理：不同用户可调用的 api 接口的权限不同。
-- 配置管理：配置文件可前台修改(在线体验站点不开放此功能)。
-- 条件搜索：增加条件搜索示例。
-- restful示例：可以参考用户管理模块中的示例 API。
-- 多点登录限制：借助 Redis 配合对应配置限制多端登录状态。
-- 分片上传：提供文件分片上传和大文件分片上传功能示例。
-- 表单生成器：表单生成器借助 [@Variant Form](https://github.com/vform666/variant-form)。
-- 代码生成器：后台基础逻辑以及简单 curd 的代码生成器。
-
-## 6. 知识库 
-
-### 6.1 团队博客
-
-> [https://www.yuque.com/flipped-aurora](https://www.yuque.com/flipped-aurora)
-> 内有前端框架教学视频。如果觉得项目对您有所帮助可以添加我的个人微信: shouzi_1994。
-
-### 6.2 教学视频
-
-1. **手把手教学视频**: [https://www.bilibili.com/video/BV1Rg411u7xH/](https://www.bilibili.com/video/BV1Rg411u7xH/)
-2. **后端目录结构调整介绍以及使用方法**: [https://www.bilibili.com/video/BV1x44y117TT/](https://www.bilibili.com/video/BV1x44y117TT/)
-3. **golang基础教学视频**: [bilibili](https://space.bilibili.com/322210472/channel/detail?cid=108884)
-4. **gin框架基础教学**: [bilibili](https://space.bilibili.com/322210472/channel/detail?cid=126418&ctype=0)
-5. **gin-vue-admin 版本更新介绍视频**: [bilibili](https://www.bilibili.com/video/BV1kv4y1g7nT)
-
-## 7. 联系方式
-
-- **QQ交流群**: `971857775`
-- **[关于我们](https://www.gin-vue-admin.com/about/join.html)**
-
-### 微信交流群
-
-<img width="150" src="http://qmplusimg.henrongyi.top/qrjjz.png"> 
-
-防止广告进群，添加微信，输入以下代码执行结果（请勿转码为string）：
-
-```go
-str := "5Yqg5YWlR1ZB5Lqk5rWB576k"
-decodeBytes, err := base64.StdEncoding.DecodeString(str)
-fmt.Println(decodeBytes, err)
-```
-
-## 8. 贡献者
-
-感谢您对gin-vue-admin的贡献!
-
-<a href="https://openomy.app/github/flipped-aurora/gin-vue-admin" target="_blank" style="display: block; width: 100%;" align="center">
-  <img src="https://openomy.app/svg?repo=flipped-aurora/gin-vue-admin&chart=bubble&latestMonth=3" target="_blank" alt="Contribution Leaderboard" style="display: block; width: 100%;" />
-</a>
-
-## 9. 捐赠
-
-如果你觉得这个项目对你有帮助，你可以请作者喝饮料 :tropical_drink: [点我](https://www.gin-vue-admin.com/coffee/index.html)
-
-## 10. 注意事项
-
-请遵守 Apache License 2.0，并按许可证要求保留适用的版权、专利、商标和归属声明。
-授权版功能与官方商业支持请通过[商业授权页面](https://plugin.gin-vue-admin.com/license)获取。
+版权所有方：flipped-aurora 开源团队；版权持有公司：北京翻转极光科技有限责任公司。
+本项目遵循 [Apache License 2.0](LICENSE)，使用、修改和分发时保留适用的版权、专利、商标与归属声明。
+保留 gin-vue-admin 品牌；[软件著作权证书](https://www.gin-vue-admin.com/copyright.pdf)。
+授权版功能或官方商业支持请通过[商业授权页面](https://plugin.gin-vue-admin.com/license)获取；
+剔除授权标识需购买商用授权。本 Starter 的文档与离线工作流不构成上游授权版功能承诺。

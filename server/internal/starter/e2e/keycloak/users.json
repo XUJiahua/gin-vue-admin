@@ -7,7 +7,13 @@
     "emailVerified": true,
     "firstName": "OIDC",
     "lastName": "Alice",
-    "credentials": [{ "type": "password", "value": "starter-oidc-password", "temporary": false }]
+    "credentials": [
+      {
+        "type": "password",
+        "value": "starter-oidc-password",
+        "temporary": false
+      }
+    ]
   },
   {
     "id": "00000000-0000-0000-0000-000000000002",
@@ -17,7 +23,44 @@
     "emailVerified": true,
     "firstName": "Unbound",
     "lastName": "Admin",
-    "realmRoles": ["starter-admin"],
-    "credentials": [{ "type": "password", "value": "starter-oidc-password", "temporary": false }]
+    "realmRoles": [
+      "starter-admin"
+    ],
+    "credentials": [
+      {
+        "type": "password",
+        "value": "starter-oidc-password",
+        "temporary": false
+      }
+    ],
+    "clientRoles": {
+      "realm-management": [
+        "realm-admin"
+      ]
+    }
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "username": "oidc-bob",
+    "enabled": true,
+    "email": "bob@example.com",
+    "emailVerified": true,
+    "firstName": "OIDC",
+    "lastName": "Bob",
+    "realmRoles": [
+      "starter-admin"
+    ],
+    "credentials": [
+      {
+        "type": "password",
+        "value": "starter-oidc-password",
+        "temporary": false
+      }
+    ],
+    "clientRoles": {
+      "realm-management": [
+        "realm-admin"
+      ]
+    }
   }
 ]

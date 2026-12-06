@@ -3,7 +3,7 @@
   "name": "inventory",
   "version": 1,
   "label": "库存",
-  "policy": "tenant-membership-v1",
+  "policy": "tenant-permissions-v1",
   "migration": "0010_inventory",
   "fields": [
     { "name": "stock", "label": "库存量", "type": "integer", "minimum": 0, "maximum": 100 },

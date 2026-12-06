@@ -1,0 +1,127 @@
+{
+  "format": "starter-evolution-verification/v1",
+  "status": "passed",
+  "historicalToolCommit": "46d219f4349c415b15021d0967a6658d2133f881",
+  "applications": [
+    {
+      "application": "warehouse-app",
+      "module": "stockitems",
+      "baseCommit": "646fc236ccec4e4c6ccbbf766e0d045b4ec6eccb",
+      "targetCommit": "4c011c643291b249116ae5877eedfc49c8cef745",
+      "beforeCommit": "1d1192bf186192267c076b697979cb4a75b55f4f",
+      "afterMergeCommit": "f2cfad94086d6d4265d677aa776b0357c4cd5faf",
+      "lockCommit": "f78aa7a06dc0ea4aa1d0679a20f98fa2110263f7",
+      "before": {
+        "baselineCommit": "1d1192bf186192267c076b697979cb4a75b55f4f",
+        "status": "passed",
+        "passed": 28,
+        "expected": 28,
+        "candidateSha256": "6cf17c9283eee72d3ae9c24bf12e80ba33877bc2530490c8e5315623bf13ef36"
+      },
+      "after": {
+        "baselineCommit": "f2cfad94086d6d4265d677aa776b0357c4cd5faf",
+        "status": "passed",
+        "passed": 28,
+        "expected": 28,
+        "candidateSha256": "6cf17c9283eee72d3ae9c24bf12e80ba33877bc2530490c8e5315623bf13ef36"
+      },
+      "dependencyLocks": {
+        "before": {
+          "manager": "npm",
+          "file": "package-lock.json",
+          "sha256": "12b25bf93930bb4690f513eee3848f59695ce01f5f22a65599bd79ed305d05f5"
+        },
+        "after": {
+          "manager": "pnpm",
+          "file": "pnpm-lock.yaml",
+          "sha256": "3dc5a26dfaabff201c7a524d27ecbbe2c3d0684313bb315fbd0402379b1f4de2"
+        },
+        "independentInstall": true
+      },
+      "historicalWebVerifierSHA256": "667389f64f4299714c7f8e4dd801bce15dd58c9eec29d1b34dd2a9b6d13f4c83",
+      "businessFileHashes": {
+        "contracts/modules/stockitems.json": "7f7135257214fd49455c2609b3047d6ea64acd618522f5d7df4dcecd5cc546a3",
+        "contracts/seeds/stockitems.json": "2a32547ba234c0673bc558fba9ed209c2793ceb93179e368fa8db5fdbbd70023",
+        "server/internal/starter/migrate/sql/0100_stockitems.sql": "dddc2d87d8a9bc2cd4ffdc2b20fa03c02f340e1b28a3d718cd5a4aec532b1ea1",
+        "server/internal/starter/modules/stockitems/http.go": "7398337afc46b9b1d9d9dfa5caa47c28ca86fac5504ed847d8a559cc8d8750e5",
+        "server/internal/starter/modules/stockitems/service.go": "c8b489a2f40d4e6cc8b880814accaefa64c1b07f7ad5243490c27c3f64d7be6d",
+        "web/src/api/starter/generated/stockitems.js": "06ac4651315aeb313906f5efe20cc0141e39b5a47e43852280431ea5e6f1ab61",
+        "web/src/view/starter/generated/stockitems.vue": "19aed6351a2b40bbcf16d93856913903706ab6f91ca2bec00341c0ce334d04c4"
+      },
+      "businessFilesChanged": 0,
+      "database": "independent SQLite; old row/audits/ledger preserved; new correlated audit verified",
+      "checks": [
+        "full Go vet/race/test/build",
+        "Vue production build",
+        "starterd compile",
+        "explicit static registry/config/router integration retained"
+      ],
+      "productionModuleActivation": "requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled"
+    },
+    {
+      "application": "service-app",
+      "module": "servicetickets",
+      "baseCommit": "646fc236ccec4e4c6ccbbf766e0d045b4ec6eccb",
+      "targetCommit": "4c011c643291b249116ae5877eedfc49c8cef745",
+      "beforeCommit": "d82c69bb7d6feecbd814f4e2e75d999520bdd0ad",
+      "afterMergeCommit": "9e57c308b3e54754f850f0f19d0f8ba713b6593b",
+      "lockCommit": "5a16a8a0af8d685918fb35e84d3d6cfd052fe2a3",
+      "before": {
+        "baselineCommit": "d82c69bb7d6feecbd814f4e2e75d999520bdd0ad",
+        "status": "passed",
+        "passed": 28,
+        "expected": 28,
+        "candidateSha256": "da6e59ea11fb21b115e7390d87116977010481c4019b32c16d6fde3278ca0b03"
+      },
+      "after": {
+        "baselineCommit": "9e57c308b3e54754f850f0f19d0f8ba713b6593b",
+        "status": "passed",
+        "passed": 28,
+        "expected": 28,
+        "candidateSha256": "da6e59ea11fb21b115e7390d87116977010481c4019b32c16d6fde3278ca0b03"
+      },
+      "dependencyLocks": {
+        "before": {
+          "manager": "npm",
+          "file": "package-lock.json",
+          "sha256": "12b25bf93930bb4690f513eee3848f59695ce01f5f22a65599bd79ed305d05f5"
+        },
+        "after": {
+          "manager": "pnpm",
+          "file": "pnpm-lock.yaml",
+          "sha256": "3dc5a26dfaabff201c7a524d27ecbbe2c3d0684313bb315fbd0402379b1f4de2"
+        },
+        "independentInstall": true
+      },
+      "historicalWebVerifierSHA256": "667389f64f4299714c7f8e4dd801bce15dd58c9eec29d1b34dd2a9b6d13f4c83",
+      "businessFileHashes": {
+        "contracts/modules/servicetickets.json": "01e9bcad44ac941ffffd9171a892e670ccd9a984eb5cff8666f9024aa7208436",
+        "contracts/seeds/servicetickets.json": "5bdaef0eb9e7c8a841e21fbf3cb48fb5726a527329e6b6927405927248957cf9",
+        "server/internal/starter/migrate/sql/0101_servicetickets.sql": "d897403a21cc4f416c6ecf61b792b95d6d29d31af4d4d2eff5d416c2c939ae58",
+        "server/internal/starter/modules/servicetickets/http.go": "47771b98d1695cdf657bb655473f3822703cfd14e785abc539af476528bd8b32",
+        "server/internal/starter/modules/servicetickets/service.go": "5dfb38cfed17f5b8ff30be5285de3da93fa6479aa7fee736c71c931d7896bc78",
+        "web/src/api/starter/generated/servicetickets.js": "6be29359bff3eb747a061fb3c57b56aae63e877bd31a84a959185f226240f221",
+        "web/src/view/starter/generated/servicetickets.vue": "dad257dcaec724968f0ce09a78b38c59a89c50cc733d4361c768ba545ae68232"
+      },
+      "businessFilesChanged": 0,
+      "database": "independent SQLite; old row/audits/ledger preserved; new correlated audit verified",
+      "checks": [
+        "full Go vet/race/test/build",
+        "Vue production build",
+        "starterd compile",
+        "explicit static registry/config/router integration retained"
+      ],
+      "productionModuleActivation": "requires explicit starterd module list and PostgreSQL ACL review; not automatically enabled"
+    }
+  ],
+  "acceptanceChecks": {
+    "passed": 112,
+    "expected": 112
+  },
+  "limits": [
+    "two synthetic independent local apps",
+    "no arbitrary upstream compatibility guarantee",
+    "no production deploy or automatic merge",
+    "module activation/role ACL explicit per app"
+  ]
+}

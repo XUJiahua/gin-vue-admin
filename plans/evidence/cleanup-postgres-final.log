@@ -1,0 +1,28 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance	3.999s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision	21.288s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport	3.653s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread	1.113s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport	2.969s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	5.819s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator	1.125s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema	14.123s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth	1.187s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members	1.138s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate	1.352s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract	1.065s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects	1.324s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract	1.017s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime	21.806s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtimehttp	1.024s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verifier	1.265s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui	1.036s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	8.019s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd	1.033s

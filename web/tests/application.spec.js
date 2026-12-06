@@ -1,7 +1,9 @@
 import { mkdir } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 const me = { principal: { subject: 'gva:alice' }, memberships: ['alpha', 'beta'].map((tenantId) => ({ tenantId, readScope: 'own', writeScope: 'own' })) }
-const caps = { memberManagement: true, attachments: true, customers: true, managedTenants: ['alpha'], enabledModules: ['projects', 'customers', 'attachments', 'members', 'workorders'] }
+const effective = (tenantId, actions) => ({ namespace: { id: `tenant:${tenantId}`, kind: 'tenant', tenantId }, membership: { enabled: true, readScope: 'own', writeScope: 'own' }, permissions: {}, profiles: [], actions })
+const dataActions = Object.fromEntries(['projects', 'customers', 'attachments', 'workorders'].map((id) => [id, { read: 'own', create: 'own', update: 'own', delete: 'own' }]))
+const caps = { format: 'starter-capabilities/v3', fingerprint: 'fixture-effective-actions', namespaces: [effective('alpha', { ...dataActions, members: { read: 'tenant', manage: 'tenant' } }), effective('beta', dataActions)], memberManagement: true, attachments: true, customers: true, managedTenants: ['alpha'], enabledModules: ['projects', 'customers', 'attachments', 'members', 'workorders'] }
 async function context(page) {
   await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: me } }))
   await page.route('**/api/starter/capabilities', (route) => route.fulfill({ json: { code: 0, data: caps } }))
@@ -48,6 +50,7 @@ test('focus refresh retains dirty form and 503 preserves draft while locking sub
 test('write-only projects create without issuing a list GET', async ({ page }) => {
   await context(page)
   await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: { ...me, memberships: [{ tenantId: 'alpha', readScope: 'none', writeScope: 'own' }] } } }))
+  await page.route('**/api/starter/capabilities', (route) => route.fulfill({ json: { code: 0, data: { ...caps, fingerprint: 'create-only', namespaces: [effective('alpha', { projects: { create: 'own' } })] } } }))
   let lists = 0
   await page.route('**/api/starter/tenants/**', (route) => { if (route.request().method() === 'GET') lists++; return route.fulfill({ json: { code: 0, data: { id: 'created' } } }) })
   await page.goto('/#/starter/projects'); await page.getByRole('button', { name: '新建项目' }).click()
@@ -163,9 +166,9 @@ test('browser Back and closing current tab keep dirty navigation atomic', async 
   await expect(page.getByRole('navigation', { name: '已打开页面' }).getByRole('link', { name: '客户管理' })).toHaveCount(0)
 })
 
-test('confirmed permission reduction removes draft; manager-only entry grants no projects', async ({ page }) => {
+test('confirmed role reduction removes draft with unchanged membership; management grants no projects', async ({ page }) => {
   await customerDraft(page)
-  await page.route('**/api/starter/me', (route) => route.fulfill({ json: { code: 0, data: { ...me, memberships: [] } } }))
+  await page.route('**/api/starter/capabilities', (route) => route.fulfill({ json: { code: 0, data: { ...caps, fingerprint: 'roles-revoked-membership-unchanged', namespaces: [effective('alpha', { members: { read: 'tenant', manage: 'tenant' } })] } } }))
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await expect(page.getByRole('dialog', { name: '新建客户' })).toBeHidden()
   await expect(page.getByText('403：没有此租户的页面访问权限')).toBeVisible()

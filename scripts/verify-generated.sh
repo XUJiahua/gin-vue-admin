@@ -20,7 +20,7 @@ for path in candidate.rglob('*'):
         target = repo / path.relative_to(candidate)
         if not target.is_file() or path.read_bytes() != target.read_bytes():
             raise SystemExit(f'generated file differs from committed source: {target}')
-print('all 8 generated files replay exactly; manual edits: 0')
+print('complete generated manifest replays exactly; manual edits: 0')
 PY
 "$task_tmp/starterverify" -repo "$repo" -candidate "$task_tmp/workorders" -report "$report_dir/workorders.json"
 # Second uninstalled shape proves overlay/append behavior and zero/false DTO values.
@@ -35,29 +35,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps(m))
 PYALLOC
 "$task_tmp/startergen" -manifest "$task_tmp/inventory.json" -out "$task_tmp/inventory"
 "$task_tmp/starterverify" -repo "$repo" -candidate "$task_tmp/inventory" -report "$report_dir/inventory.json"
-# A self-consistent receipt with a broken owner policy must fail the independent suite.
-python3 - "$task_tmp/inventory" <<'PY'
-import hashlib, json, pathlib, sys
-root = pathlib.Path(sys.argv[1])
-path = 'server/internal/starter/modules/inventory/service.go'
-file = root / 'files' / path
-source = file.read_text()
-old = 'q = q.Where("owner_id = ?", p.Subject)'
-assert source.count(old) == 1
-file.write_text(source.replace(old, '_ = p.Subject // deliberately broken owner scope'))
-receipt = json.loads((root / 'bundle.json').read_text())
-receipt['files'][path] = hashlib.sha256(file.read_bytes()).hexdigest()
-(root / 'bundle.json').write_text(json.dumps(receipt))
-PY
-if "$task_tmp/starterverify" -repo "$repo" -candidate "$task_tmp/inventory" -report "$report_dir/rejected-owner-mutant.json" > "$task_tmp/mutant.log" 2>&1; then
-  echo 'ERROR: broken owner policy accepted'
-  exit 1
-fi
-python3 - "$report_dir/rejected-owner-mutant.json" <<'PY'
-import json, sys
-r = json.load(open(sys.argv[1]))
-assert r['status'] == 'failed' and r['expected'] == 28 and 0 < r['passed'] < 28, r
-assert any(c['name'] == '05_owner_list' and c['status'] == 'fail' for c in r['checks']), r
-print(f"independent verifier rejected owner mutant: {r['passed']}/28; receipt hashes were valid")
-PY
+# Valid transport hashes never certify policy. Keep 28 fixed hard-floor checks
+# and independently reject missing role/read-dependency/owner safeguards.
+python3 scripts/verify-policy-mutants.py --candidate "$task_tmp/inventory" --verifier "$task_tmp/starterverify" --repo "$repo" --out "$report_dir/mutants"
 git diff --exit-code

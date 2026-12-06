@@ -3,6 +3,9 @@ package projects
 import (
 	"context"
 	"errors"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"testing"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
@@ -15,16 +18,20 @@ import (
 func setup(t *testing.T) (*Service, *gorm.DB, context.Context, context.Context) {
 	t.Helper()
 	db := testutil.Open(t)
-	if err := migrate.Apply(context.Background(), db); err != nil {
+	if err := migrate.Install(context.Background(), db); err != nil {
 		t.Fatal(err)
 	}
 	alice := identity.GVA(uuid.NewString())
 	bob := identity.GVA(uuid.NewString())
+	for _, p := range []identity.Principal{alice, bob} {
+		if err := testfixture.Account(context.Background(), db, p.Subject); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for _, tenant := range []string{"alpha", "beta"} {
-		for _, p := range []identity.Principal{alice, bob} {
-			if err := Grant(context.Background(), db, Membership{TenantID: tenant, Subject: p.Subject, ReadScope: "own", WriteScope: "own"}); err != nil {
-				t.Fatal(err)
-			}
+		_, err := testfixture.Bootstrap(context.Background(), db, authz.CoreCatalog(), tenant, []authz.MemberInput{{Subject: alice.Subject, Enabled: true, ReadScope: "own", WriteScope: "own"}, {Subject: bob.Subject, Enabled: true, ReadScope: "own", WriteScope: "own"}}, []string{alice.Subject, bob.Subject})
+		if err != nil {
+			t.Fatal(err)
 		}
 	}
 	return New(db), db, identity.WithPrincipal(context.Background(), alice), identity.WithPrincipal(context.Background(), bob)
@@ -103,13 +110,13 @@ func TestCRUDVersionAndAtomicAudit(t *testing.T) {
 	_, err = s.Get(alice, "alpha", p.ID)
 	wantError(t, err, ErrNotFound)
 	var count int64
-	db.Model(&AuditEvent{}).Where("action LIKE ?", "project.%").Count(&count)
+	db.Model(&starteraudit.Event{}).Where("action LIKE ?", "project.%").Count(&count)
 	if count != 3 {
 		t.Fatalf("audit count %d", count)
 	}
 	// A failed audit write must roll back the corresponding business operation.
 	p = mustProject(t, s, alice, "alpha")
-	if err = db.Migrator().DropTable(&AuditEvent{}); err != nil {
+	if err = db.Migrator().DropTable(&starteraudit.Event{}); err != nil {
 		t.Fatal(err)
 	}
 	_, err = s.Update(alice, "alpha", p.ID, "must rollback", 1)

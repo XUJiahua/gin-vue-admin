@@ -1,35 +1,7 @@
-# 前端约束
+# Starter 工程索引
 
-## 基础约束
-
-- HTTP 请求统一走 `@/utils/request.js`
-- 全局状态统一使用 Pinia
-- 路由要带完整的元信息并考虑权限
-- 需要动态路由时，沿用项目现有异步路由处理方式
-
-## 命名规范
-
-- 文件名使用 `kebab-case`
-- 组件名使用 `PascalCase`
-- 变量名使用 `camelCase`
-- 常量名使用 `UPPER_SNAKE_CASE`
-
-## 注释规范
-
-- API 封装尽量补全 JSDoc
-- 复杂组件要写清功能说明
-- 关键业务逻辑可以补充必要的行内注释
-
-## 样式规范
-
-- 优先使用 UnoCSS
-- 遵循 Element Plus 现有设计风格
-- 避免内联样式
-- 主题相关能力优先通过 CSS 变量控制
-
-## 性能规范
-
-- 路由优先懒加载
-- 大列表考虑虚拟滚动或等价优化
-- 合理复用缓存
-- 图片上传与展示考虑压缩与加载成本
+遵循 [AGENT.MD](../../AGENT.MD) 与 [AGENTS.md](../../AGENTS.md)。
+当前可执行入口与验证命令见 [README](../../README.md) 和 [操作手册](../../docs/starter/operations.md)。
+业务范例为 server/internal/starter/projects 与 web/src/view/starter；HTTP装配在 internal/starter/runtime，认证在 localauth/externalauth。
+服务通过context Principal与实时数据库授权，DTO显式字段，写入与审计同事务。前端使用Vue3/Element Plus和代码声明模块导航。
+历史平台教程已退役；不可从旧平台角色推断租户或manager权限。历史schema与显式导入证明仍保留。

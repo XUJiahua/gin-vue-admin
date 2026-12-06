@@ -7,9 +7,11 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import socket
 import urllib.error
 import urllib.request
 import uuid
+from starter_fixture import CORE_MODULES, bootstrap_plan, role_id
 
 def run(args, *, env=None, data=None, cwd=None, check=True):
     r=subprocess.run(args,input=data,env=env,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -17,6 +19,9 @@ def run(args, *, env=None, data=None, cwd=None, check=True):
     return r.stdout.decode().strip()
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--fixture',required=True);parser.add_argument('--pg-container',required=True);parser.add_argument('--pg-port',type=int,required=True);parser.add_argument('--web-port',type=int,default=18189);args=parser.parse_args()
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        if probe.connect_ex(('127.0.0.1',args.web_port))==0:raise RuntimeError('fresh runtime port occupied; no existing process was stopped')
     out=Path(args.fixture).absolute();report=json.loads((out/'report.json').read_text());repo=Path(report['application']);release=Path(report['release'])
     labelled=run(['docker','inspect','-f','{{index .Config.Labels "starter.disposable"}}',args.pg_container])=='frontend-application-v2'
     ci_fixture=os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('STARTER_DELIVERY_CI')=='1' and args.pg_container==os.environ.get('STARTER_DELIVERY_POSTGRES_CONTAINER')
@@ -29,13 +34,22 @@ def main():
     run(['docker','exec',args.pg_container,'createdb','-U','starter','-O',owner,db])
     operator={**os.environ,'STARTER_DATABASE_DSN':f'postgres://{owner}:shell-owner-fixture@127.0.0.1:{args.pg_port}/{db}?sslmode=disable','SHELL_FIXTURE_PASSWORD':'shell-fixture-password'}
     def ctl(*flags):return run([str(release/'starterctl'),*flags],env=operator)
-    ctl('legacy-schema-apply');ctl('migrate')
+    ctl('install')
     subjects={}
-    for username,read,write in [('alice','own','own'),('reader','tenant','none'),('writer','none','own')]:
+    accounts=[('alice','own','own'),('reader','tenant','none'),('writer','none','own'),('operator','none','none')]
+    for username,read,write in accounts:
         uid=str(uuid.uuid4());subjects[username]='gva:'+uid
         plan=out/f'{username}-account.json';plan.write_text(json.dumps({'format':'starter-account-provision/v1','uuid':uid,'username':'shell.'+username,'nickname':username,'mode':'local-password'}))
         ctl('account-apply','-plan',str(plan),'-plan-sha256',hashlib.sha256(plan.read_bytes()).hexdigest(),'-password-env','SHELL_FIXTURE_PASSWORD')
-        for tenant in ['alpha','beta']:ctl('grant','-tenant',tenant,'-subject',subjects[username],'-read',read,'-write',write)
+    access_plans={}
+    def apply_plan(name,plan):
+        path=out/(name+'-access.json');path.write_text(json.dumps(plan))
+        ctl('access-check','-plan',str(path))
+        return json.loads(ctl('access-apply','-plan',str(path),'-plan-sha256',hashlib.sha256(path.read_bytes()).hexdigest()))
+    for tenant in ['alpha','beta']:
+        members=[{'subject':subjects[name],'readScope':read,'writeScope':write} for name,read,write in accounts if name!='operator']
+        plan=bootstrap_plan(tenant,subjects['operator'],members,CORE_MODULES+['stocktasks'])
+        access_plans[tenant]=(plan,apply_plan(tenant,plan))
     run(['docker','exec','-i',args.pg_container,'psql','-U',owner,'-d',db,'-v',f'app_role={app}','-v','ON_ERROR_STOP=1'],data=(repo/'deploy/starter/runtime-grants.sql').read_bytes())
     base=f'http://127.0.0.1:{args.web_port}'
     env={**os.environ,'STARTER_DATABASE_DSN':f'postgres://{app}:shell-app-fixture@127.0.0.1:{args.pg_port}/{db}?sslmode=disable','STARTER_LISTEN':f'127.0.0.1:{args.web_port}','STARTER_PUBLIC_URL':base,'STARTER_LOOPBACK_TEST':'1','STARTER_JWT_KEY':'local-shell-v2-jwt-967bf853b23e497a8172dfb0','STARTER_OBSERVE_TOKEN':'local-shell-v2-observe-d2a76bce4e474867bbea06e1'}
@@ -58,6 +72,14 @@ def main():
         capabilities=http('/api/starter/capabilities',token=token)['data'];assert 'stocktasks' in capabilities['enabledModules']
         path='/api/starter/tenants/alpha/stocktasks'
         row=http(path,'POST',{'stock':0,'enabled':False},token)['data']
+        # A newly compiled permission key grants nothing until an explicit reviewed role edit.
+        http(path+'/'+row['id']+'/activate','POST',{'version':row['version']},token,403)
+        assert http(path+'/'+row['id'],token=token)['data']['version']==row['version']
+        plan,review=access_plans['alpha']
+        role=next(r for r in plan['roles'] if r['id']==role_id('alpha',subjects['alice']))
+        role={**role,'version':1,'permissions':{**role['permissions'],'stocktasks.activate':'own'}}
+        apply_plan('activate-alpha',{'format':'starter-access-plan/v1','tenant':'alpha','expectedRevision':review['namespace']['revision'],'roles':[role]})
+        # Reader sees the command but its write ceiling still denies it; writer has no read dependency.
         active=http(path+'/'+row['id']+'/activate','POST',{'version':row['version']},token)['data'];assert active['enabled'] is True
         http(path+'/'+row['id']+'/activate','POST',{'version':row['version']},token,409)
         assert sql("SELECT count(*) FROM starter_audit_events WHERE resource_id='"+row['id']+"' AND tenant_id='alpha'",role=owner,database=db)=='2'
@@ -97,7 +119,7 @@ def main():
         registry=repo/'server/internal/starter/modules/registry.go';original=registry.read_text()
         try:
             missing=original.replace('routes = append(routes, stocktasks.Routes(stocktasks.New(db))...)','')
-            missing=missing.replace('"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/stocktasks"','')
+            # Catalog registration remains; remove only route installation to reach the real startup check.
             assert missing!=original
             registry.write_text(missing)
             run(['go','build','-buildvcs=false','-o',str(out/'starterd-missing-registry'),'./cmd/starterd'],cwd=repo/'server')
@@ -105,7 +127,7 @@ def main():
         process=subprocess.Popen([str(out/'starterd-missing-registry')],env=env,stdout=log,stderr=subprocess.STDOUT)
         assert process.wait(timeout=15)!=0, 'missing registry was not rejected at startup'
         report.pop('runtimeChecks',None)
-        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
+        report.update(status='runtime-passed',runtime={'readiness':{'command':str(release/'starterd'),'host':'127.0.0.1','port':args.web_port,'probeURL':base+'/readyz','status':200},'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline install/account-apply/access-check/apply/runtime-grants','starterd embedded release','new key default-deny then reviewed local role grant; read+activate one Decision, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(out/'report.json')
     finally:process.terminate();process.wait(timeout=15);log.close()
 if __name__=='__main__':main()

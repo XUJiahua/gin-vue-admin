@@ -1,17 +1,18 @@
 # OIDC / Keycloak
 
-本阶段把企业登录接入 Starter 业务域，复用 GVA 本地账号和已存在的租户授权。
-legacy 管理域默认关闭，显式开启后要求 GVA header JWT、独立平台授权与实时角色/Casbin；
-不会把外部角色、ID token 或 access token 直接当作管理接口凭据。见 [管理域隔离](admin-boundary.md)。密码登录保留作渐进迁移/恢复入口，部署方需要限制谁拥有本地密码。
+企业登录支持Starter业务与当前access/members管理域，精确绑定本地账号与独立本地角色/租户授权。旧管理产品退役；
+不会信任外部角色或将外部token直接作为业务凭据。密码登录保留作恢复入口，external-only账号禁止密码回退。
 
 ## 身份与权限
 
-`provider → 验证 ID token → 精确 issuer/sub 绑定 → 启用的本地 UUID → gva:<uuid> → membership`。
+`provider → 验证 ID token → 精确 issuer/sub 绑定 → 启用的本地 UUID → gva:<uuid> → 本地角色 + membership 上限`。
 issuer 必须来自配置列表，邮箱、姓名与外部 admin 角色不参与绑定。多个 provider/issuer
 可配置，同一个 sub 在不同 issuer 下是不同身份。无绑定不会自动开户或自动授予任何权限。
 本地账号重复 UUID、禁用或软删除都会拒绝登录/会话。
-新业务身份可通过[离线账号计划](account-provision.md)创建external-only账号，再单独bind与grant；无本地密码回退。
-成员管理同样基于绑定后的 GVA Principal，必须单独逐租户授予 manager，不能从外部角色提升。
+新业务身份可通过[离线账号计划](account-provision.md)创建external-only账号，再单独bind、membership与本地角色分配；无本地密码回退。
+业务与角色管理使用同一个绑定后的本地 Principal 和数据库角色；成员管理还需独立逐租户 Manager。
+外部 Cookie 可进入当前 access 管理组，所有凭据均实时检查启用账号与本地角色；外部 Cookie 写操作检查精确 Origin。
+本地登录进入该管理组必须显式 x-token，环境 GVA Cookie 连 GET 也不接受；无效外部 Cookie 不回退到有效本地 token。
 
 使用成熟的 go-oidc + oauth2 完成 discovery、签名验证和授权码交换。应用额外检查 nonce、
 精确 issuer、azp（存在时必须是本 client，多 audience 时必需）、iat、可选 at_hash。
@@ -43,8 +44,6 @@ OIDC 会话在 Starter 业务请求中优先于 GVA JWT。所有 Cookie 鉴权�
 starter:
   environment: production
   projects: true
-  development-tools: false
-  bootstrap: false
   oidc:
     public-base-url: https://app.example.com/api
     session-key-env: STARTER_SESSION_KEY
@@ -142,3 +141,13 @@ fixtures 分为 realm/clients/users JSON，由脚本合成为 realm import。这
 
 参考：[Keycloak OIDC endpoints](https://www.keycloak.org/securing-apps/oidc-layers)、
 [go-oidc](https://github.com/coreos/go-oidc)、[OAuth2 PKCE](https://pkg.go.dev/golang.org/x/oauth2#S256ChallengeOption)。
+
+## 本地角色权威与外部角色边界
+
+OIDC 认证不等于应用 RBAC。本轮只实现 OIDC/密码精确绑定到同一个本地 UUID 后同权，
+行政 role/profile、业务角色、成员绑定和 Manager 的权威来源均为本地数据库。
+本地撤销在下一请求的角色查询生效；每次管理请求仍逐次 introspection 与 live-account 检查。
+不按 email/username 自动绑定、不信任 realm-admin/starter-admin、不从外部 roles 推导 member/Manager。
+外部 client-role 同步未实现；introspection active 只证明 token/session 仍有效，不证明 IdP 角色变化已刷新。
+若以后明确需要外部 role 映射，必须先设计 client/issuer 白名单、精确映射、来源冲突/撤销时效，
+修订契约与真实 Keycloak 测试后实施；本轮无外部自动 grant 或完整 IAM 同步。

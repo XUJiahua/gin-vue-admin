@@ -2,8 +2,8 @@ package auditread
 
 import (
 	"context"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/google/uuid"
@@ -14,12 +14,12 @@ import (
 func TestExplicitScopeCursorAndRequestContext(t *testing.T) {
 	db := testutil.Open(t)
 	ctx := context.Background()
-	if e := migrate.Apply(ctx, db); e != nil {
+	if e := migrate.Install(ctx, db); e != nil {
 		t.Fatal(e)
 	}
 	ids := requestmeta.IDs{RequestID: uuid.NewString(), TraceID: "12345678901234567890123456789012", SpanID: "1234567890123456"}
 	for i, tenant := range []string{"alpha", "beta", "alpha"} {
-		a := projects.AuditEvent{ID: uuid.NewString(), TenantID: tenant, Actor: "operator", Action: "test", CreatedAt: time.Unix(int64(i), 0)}
+		a := starteraudit.Event{ID: uuid.NewString(), TenantID: tenant, Actor: "operator", Action: "test", CreatedAt: time.Unix(int64(i), 0)}
 		if e := db.WithContext(requestmeta.With(ctx, ids)).Create(&a).Error; e != nil {
 			t.Fatal(e)
 		}

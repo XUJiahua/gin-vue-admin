@@ -1,0 +1,5 @@
+# github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl [github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl.test]
+cmd/starterctl/admin_test.go:4:2: "context" imported and not used
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema	7.179s
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl [build failed]
+FAIL

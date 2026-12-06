@@ -27,7 +27,7 @@ func TestOfflineAccountCommandsRequirePlanAndSeparateCredential(t *testing.T) {
 		os.Args = append([]string{"starterctl", command, "-driver", "sqlite"}, args...)
 		return run()
 	}
-	if err = invoke("legacy-schema-apply"); err != nil {
+	if err = invoke("install"); err != nil {
 		t.Fatal(err)
 	}
 	if err = invoke("migrate"); err != nil {

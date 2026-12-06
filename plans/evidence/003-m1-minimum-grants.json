@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "database": "cleanup_access_1a75016ba0",
+  "runtimeRole": "cleanup_access_1a75016ba0_app",
+  "container": "cleanup-pg-11my3o3u",
+  "checks": [
+    {
+      "check": "namespace insert denied",
+      "status": "passed"
+    },
+    {
+      "check": "bootstrap update denied",
+      "status": "passed"
+    },
+    {
+      "check": "namespace version update denied",
+      "status": "passed"
+    },
+    {
+      "check": "profile grant denied",
+      "status": "passed"
+    },
+    {
+      "check": "profile update denied",
+      "status": "passed"
+    },
+    {
+      "check": "role hard delete denied",
+      "status": "passed"
+    },
+    {
+      "check": "ledger write denied",
+      "status": "passed"
+    },
+    {
+      "check": "DDL denied",
+      "status": "passed"
+    },
+    {
+      "check": "TEMP denied",
+      "status": "passed"
+    },
+    {
+      "check": "authorization catalog read",
+      "status": "passed"
+    },
+    {
+      "check": "revision conditional write",
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "disposable task database",
+    "SQL ACL proof; full embedded role/API/restore proof required in milestone 5"
+  ]
+}

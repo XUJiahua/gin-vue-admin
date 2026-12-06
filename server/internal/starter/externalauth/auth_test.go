@@ -20,6 +20,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -132,14 +133,11 @@ func setupAuth(t *testing.T) (*Service, *fakeIDP, *gorm.DB, string) {
 	t.Helper()
 	db := testutil.Open(t)
 	ctx := context.Background()
-	if err := migrate.Apply(ctx, db); err != nil {
-		t.Fatal(err)
-	}
-	if err := db.Exec("CREATE TABLE sys_users (id BIGINT PRIMARY KEY, uuid VARCHAR(36), enable INTEGER, deleted_at TIMESTAMP)").Error; err != nil {
+	if err := migrate.Install(ctx, db); err != nil {
 		t.Fatal(err)
 	}
 	userUUID := uuid.NewString()
-	if err := db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (1,?,1)", userUUID).Error; err != nil {
+	if err := db.Exec("INSERT INTO sys_users (id,uuid,enable,username,password,nick_name,created_at,updated_at) VALUES (1,?,1,'fixture-' || CAST(1 AS TEXT),'fixture-password','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", userUUID).Error; err != nil {
 		t.Fatal(err)
 	}
 	f := newIDP(t)
@@ -279,7 +277,7 @@ func TestBindingReplacementAndAuditRollback(t *testing.T) {
 	ctx := context.Background()
 	cookie := login(t, s, f)
 	other := uuid.NewString()
-	db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (2,?,1)", other)
+	db.Exec("INSERT INTO sys_users (id,uuid,enable,username,password,nick_name,created_at,updated_at) VALUES (2,?,1,'fixture-' || CAST(2 AS TEXT),'fixture-password','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", other)
 	if err := Bind(ctx, db, f.host.URL, "external-alice", "gva:"+other, false); !errors.Is(err, ErrBindingConflict) {
 		t.Fatalf("silent rebind: %v", err)
 	}
@@ -294,7 +292,7 @@ func TestBindingReplacementAndAuditRollback(t *testing.T) {
 	if err != nil || p != identity.GVA(other) {
 		t.Fatalf("new binding: %+v %v", p, err)
 	}
-	if err := db.Migrator().DropTable("starter_audit_events"); err != nil {
+	if err := testfixture.FailAuditWrites(db); err != nil {
 		t.Fatal(err)
 	}
 	if err := Unbind(ctx, db, f.host.URL, "external-alice"); err == nil {

@@ -10,12 +10,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/global"
-	"github.com/flipped-aurora/gin-vue-admin/server/initialize"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime"
 	"github.com/gin-gonic/gin"
-	"github.com/songzhibin97/gkit/cache/local_cache"
+
 	"go.uber.org/zap"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -55,21 +53,17 @@ func run() (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	err = runtimeRole(ctx, db)
 	if err == nil {
-		err = legacyschema.Check(ctx, db)
-	}
-	if err == nil {
 		err = migrate.Check(ctx, db)
 	}
 	cancel()
 	if err != nil {
 		return fmt.Errorf("offline schema check failed; run starterctl with operator credentials")
 	}
-	global.GVA_CONFIG = cfg.Server
-	global.GVA_DB = db
-	global.GVA_LOG = log
-	global.BlackCache = local_cache.NewCache(local_cache.SetDefaultExpire(time.Hour))
 	gin.SetMode(gin.ReleaseMode)
-	router := initialize.Routers()
+	router, err := runtime.New(db, cfg.Server, log)
+	if err != nil {
+		return fmt.Errorf("runtime initialization failed")
+	}
 	server := &http.Server{Addr: cfg.Listen, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
 	stop, cancelStop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancelStop()

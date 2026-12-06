@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "mutant": "owner",
+      "validReceipt": true,
+      "rejected": true,
+      "passed": 22,
+      "expected": 28,
+      "rolePassed": 9,
+      "roleExpected": 12
+    },
+    {
+      "mutant": "read-dependency",
+      "validReceipt": true,
+      "rejected": true,
+      "passed": 28,
+      "expected": 28,
+      "rolePassed": 8,
+      "roleExpected": 12
+    },
+    {
+      "mutant": "role",
+      "validReceipt": true,
+      "rejected": true,
+      "passed": 28,
+      "expected": 28,
+      "rolePassed": 0,
+      "roleExpected": 12
+    }
+  ]
+}

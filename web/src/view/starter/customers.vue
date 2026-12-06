@@ -16,7 +16,7 @@
         <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180"><template #default="{ row }">
           <el-button link :disabled="!available || (loading || !canWrite(row))" @click="edit(row)">编辑</el-button>
-          <el-button link type="danger" :disabled="!available || (loading || !canWrite(row))" @click="remove(row)">删除</el-button>
+          <el-button link type="danger" :disabled="!available || (loading || !canDelete(row))" @click="remove(row)">删除</el-button>
         </template></el-table-column>
       </el-table>
       <div v-if="canRead" class="toolbar"><el-button :disabled="!available || (loading || offset === 0)" @click="page(-20)">上一页</el-button><el-button :disabled="!available || (loading || rows.length < 20 || offset >= 100000)" @click="page(20)">下一页</el-button></div>
@@ -32,11 +32,11 @@
   </PageContainer>
 </template>
 <script setup>
+import { actionScope, canAct } from '@/starter/permissions'
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
-const { memberships, principal, tenant, capabilities, available } = usePageContext()
-const subject = principal
+const { memberships, tenant, capabilities, available } = usePageContext()
 
 import { computed, onMounted, ref } from 'vue'
 import { listCustomers, createCustomer, updateCustomer, deleteCustomer } from '@/api/starter/customers'
@@ -45,10 +45,10 @@ const rows = ref([]), enabled = computed(() => capabilities.value.customers)
 const loading = ref(false), error = ref(''), offset = ref(0), dialog = ref(false), name = ref(''), phone = ref(''), editing = ref(null)
 useDirty(() => dialog.value && (name.value !== (editing.value?.name || '') || phone.value !== (editing.value?.phone || '')))
 let targetTenant = '', requestId = 0
-const member = computed(() => memberships.value.find((m) => m.tenantId === tenant.value))
-const canRead = computed(() => ['own', 'tenant'].includes(member.value?.readScope))
-const canCreate = computed(() => ['own', 'tenant'].includes(member.value?.writeScope))
-const canWrite = (row) => member.value?.writeScope === 'tenant' || (member.value?.writeScope === 'own' && row.ownerId === subject.value)
+const canRead = computed(() => actionScope('customers', 'read') !== 'none')
+const canCreate = computed(() => canAct('customers', 'create'))
+const canWrite = (row) => canAct('customers', 'update', row)
+const canDelete = (row) => canAct('customers', 'delete', row)
 async function load() {
   const current = ++requestId
   if (!available.value || !tenant.value || !canRead.value) return

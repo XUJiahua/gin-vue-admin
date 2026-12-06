@@ -10,7 +10,7 @@ import (
 	"strconv"
 )
 
-// Register requires the standard authenticated Starter group; services still
+// Register requires the dedicated immutable management credential group; services still
 // require a context Principal and live manager capability independently.
 func Register(group *gin.RouterGroup, s *Service, enabled bool) {
 	if !enabled {

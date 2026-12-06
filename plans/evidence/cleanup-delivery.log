@@ -1,0 +1,33 @@
+
+Running 3 tests using 1 worker
+
+(node:2377081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/delivery.spec.js:12:1 › release frontend at root uses real API and private customer CRUD (3.0s)
+  ✓  2 tests/delivery.spec.js:39:1 › runtime grants preserve read-only membership and no implicit access (1.1s)
+  ✓  3 tests/delivery.spec.js:46:1 › ungranted account stays empty and local logout revokes the old token (1.1s)
+
+  3 passed (6.4s)
+
+Running 3 tests using 1 worker
+
+(node:2379458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/delivery.spec.js:12:1 › release frontend at root uses real API and private customer CRUD (2.9s)
+  ✓  2 tests/delivery.spec.js:39:1 › runtime grants preserve read-only membership and no implicit access (1.2s)
+  ✓  3 tests/delivery.spec.js:46:1 › ungranted account stays empty and local logout revokes the old token (1.0s)
+
+  3 passed (5.9s)
+{
+  "status": "passed",
+  "checks": [
+    "11 least-privilege SQL denials; no DDL/account/delegation/proof/global audit access",
+    "production HTTP surface and ambient cookie rejection",
+    "low-privilege real CRUD projects/workorders/customers/blob + request/trace audit",
+    "audit permission fault rollback; physical store failure readiness503/liveness200",
+    "built frontend browser: source (3 tests)",
+    "built frontend browser: restored (3 tests)",
+    "pg_dump/restore full-row digests for 13 stores, offline checks, original credentials and exact blob download",
+    "database logout revocation visible to fresh replica"
+  ]
+}

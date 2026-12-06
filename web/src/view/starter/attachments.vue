@@ -21,7 +21,7 @@
           <template #default="{ row }">
             <el-button link :disabled="!available || (loading)" @click="download(row)">下载</el-button>
             <el-button link :disabled="!available || (loading || !canWrite(row))" @click="edit(row)">重命名</el-button>
-            <el-button link type="danger" :disabled="!available || (loading || !canWrite(row))" @click="remove(row)">撤销</el-button>
+            <el-button link type="danger" :disabled="!available || (loading || !canDelete(row))" @click="remove(row)">撤销</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -41,11 +41,11 @@
   </PageContainer>
 </template>
 <script setup>
+import { actionScope, canAct } from '@/starter/permissions'
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
-const { memberships, principal, tenant, capabilities, available } = usePageContext()
-const subject = principal
+const { memberships, tenant, capabilities, available } = usePageContext()
 
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -56,10 +56,10 @@ const rows = ref([]), enabled = computed(() => capabilities.value.attachments)
 const loading = ref(false), error = ref(''), offset = ref(0), dialog = ref(false), name = ref(''), file = ref(null), fileInput = ref(null)
 useDirty(() => !!file.value || (dialog.value && name.value !== (editing?.name || '')))
 let editing = null, targetTenant = '', requestId = 0
-const member = computed(() => memberships.value.find((m) => m.tenantId === tenant.value))
-const canRead = computed(() => ['own', 'tenant'].includes(member.value?.readScope))
-const canUpload = computed(() => ['own', 'tenant'].includes(member.value?.writeScope))
-const canWrite = (row) => member.value?.writeScope === 'tenant' || (member.value?.writeScope === 'own' && row.ownerId === subject.value)
+const canRead = computed(() => actionScope('attachments', 'read') !== 'none')
+const canUpload = computed(() => canAct('attachments', 'create'))
+const canWrite = (row) => canAct('attachments', 'update', row)
+const canDelete = (row) => canAct('attachments', 'delete', row)
 function clearFile() { file.value = null; if (fileInput.value) fileInput.value.value = '' }
 function pickFile(event) {
   error.value = ''

@@ -1,0 +1,62 @@
+{
+  "format": "starter-lossless-historical-logs/v1",
+  "sourceCommit": "35fcf366f457170b16bc4017d354ae7c729461ca",
+  "reason": "Preserve historical terminal bytes including whitespace while keeping the cumulative patch whitespace-clean. Old filenames in historical commands/reports identify the decompressed content; use this mapping. This changes no recorded outcome.",
+  "encoding": "gzip; exact original bytes on decompression",
+  "files": [
+    {
+      "originalPath": "plans/evidence/cleanup-ci-provisioning-failure.log",
+      "path": "plans/evidence/cleanup-ci-provisioning-failure.log.gz",
+      "rawSHA256": "910ad032599a7d5c79fccaf769bafd5a2f23caa760575bf478e59b9572d2dce7",
+      "rawBytes": 61804
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-evolution-enospc.log",
+      "path": "plans/evidence/cleanup-evolution-enospc.log.gz",
+      "rawSHA256": "99195cec5b9e1e6a4e6a441991b64a4b83382dd1491c3cf5b918e59412290539",
+      "rawBytes": 4762
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-fresh-enospc.log",
+      "path": "plans/evidence/cleanup-fresh-enospc.log.gz",
+      "rawSHA256": "9cac6e9400f0055cd2df030026f3a704e9cc8907740b8b5d6339b813004347b9",
+      "rawBytes": 6784
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-frontend-lint.log",
+      "path": "plans/evidence/cleanup-frontend-lint.log.gz",
+      "rawSHA256": "00ec6005c73dc60046510aebaf63f0483d1da48aff93e722df109c0a53951b90",
+      "rawBytes": 474
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-full-first.log",
+      "path": "plans/evidence/cleanup-full-first.log.gz",
+      "rawSHA256": "b6b3949ede5bf595f120ca1afba897d4008c4e418491b7da6f7388e965d28464",
+      "rawBytes": 20585
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-generated.log",
+      "path": "plans/evidence/cleanup-generated.log.gz",
+      "rawSHA256": "89f5f3a4f0cd672ed82a2b7eaf18aa580a55d8e7283375101e9fc5156e4f6e65",
+      "rawBytes": 390
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-orphan-application.log",
+      "path": "plans/evidence/cleanup-orphan-application.log.gz",
+      "rawSHA256": "6e4d8da0df819df499f75cf0ef994768a162bfd2e74b5ebae1e788d342b6984d",
+      "rawBytes": 5739
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-orphan-build.log",
+      "path": "plans/evidence/cleanup-orphan-build.log.gz",
+      "rawSHA256": "a8da54a12accbba6e4a940f35d67648158f9c95974cd61e48f406c020c3dc969",
+      "rawBytes": 5871
+    },
+    {
+      "originalPath": "plans/evidence/cleanup-orphan-lint.log",
+      "path": "plans/evidence/cleanup-orphan-lint.log.gz",
+      "rawSHA256": "00ec6005c73dc60046510aebaf63f0483d1da48aff93e722df109c0a53951b90",
+      "rawBytes": 474
+    }
+  ]
+}

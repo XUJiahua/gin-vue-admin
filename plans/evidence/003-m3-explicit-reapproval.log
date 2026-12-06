@@ -1,0 +1,4 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access	3.085s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accesshttp	8.068s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	4.804s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	7.606s

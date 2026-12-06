@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-06T11:39:40.612124+00:00",
+  "sourceCommit": "841bb87549b932f0cb26ede6b4ef31d92fc39a7a",
+  "workingTree": "M4 client in progress; not a clean head result",
+  "launch": "source /tmp/cleanup-env.sh; cd web; CI=true STARTER_E2E_ROLES=1 STARTER_E2E_WEB_PORT=28081 DEBUG=pw:webserver corepack pnpm run test:e2e",
+  "commands": [
+    "cd ../server && go run -tags=starter_e2e ./internal/starter/e2e",
+    "corepack pnpm exec vite --host 127.0.0.1 --port 28081 --strictPort --mode test"
+  ],
+  "listeners": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          \nLISTEN 0      4096       127.0.0.1:18888      0.0.0.0:*    users:((\"e2e\",pid=3624843,fd=6))\nLISTEN 0      511        127.0.0.1:28081      0.0.0.0:*    users:((\"MainThread\",pid=3624964,fd=21))\n",
+  "probes": [
+    {
+      "url": "http://127.0.0.1:18888/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:28081/",
+      "status": 200
+    }
+  ]
+}

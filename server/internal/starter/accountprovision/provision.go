@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"io"
 	"os"
 	"regexp"
@@ -17,9 +18,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -103,7 +102,7 @@ func parse(raw []byte) (Plan, error) {
 		}
 	}
 	id, err := uuid.Parse(p.UUID)
-	if err != nil || id == uuid.Nil || p.UUID != id.String() || p.Format != Format || !regexp.MustCompile(`^[a-z][a-z0-9._-]{2,63}$`).MatchString(p.Username) || !validText(p.Nickname, 100) || (p.Mode != LocalPassword && p.Mode != ExternalOnly) {
+	if err != nil || id == uuid.Nil || p.UUID != id.String() || p.Format != Format || !regexp.MustCompile(`^[a-z][a-z0-9._-]{4,63}$`).MatchString(p.Username) || !validText(p.Nickname, 100) || (p.Mode != LocalPassword && p.Mode != ExternalOnly) {
 		return p, fmt.Errorf("invalid account plan")
 	}
 	return p, nil
@@ -147,18 +146,16 @@ func unusedIdentity(ctx context.Context, db *gorm.DB, p Plan) error {
 		table, where string
 		value        any
 	}{
-		{"sys_authorities", "authority_id = ?", 0},
-		{"casbin_rule", "v0 = ?", "0"},
 		{"starter_memberships", "subject = ?", "gva:" + p.UUID},
 		{"starter_membership_managers", "subject = ?", "gva:" + p.UUID},
-		{"starter_platform_admins", "subject = ?", "gva:" + p.UUID},
+		{"starter_access_bindings", "subject = ?", "gva:" + p.UUID},
 		{"starter_identity_bindings", "LOWER(user_uuid) = ?", p.UUID},
 	} {
 		if err := db.WithContext(ctx).Table(q.table).Where(q.where, q.value).Count(&count).Error; err != nil {
 			return fmt.Errorf("account eligibility unavailable")
 		}
 		if count != 0 {
-			return fmt.Errorf("account identity or neutral role has existing grants; review explicitly")
+			return fmt.Errorf("account identity has existing grants; review explicitly")
 		}
 	}
 	return nil
@@ -212,13 +209,8 @@ func lock(tx *gorm.DB) error {
 	if err := tx.Exec("SELECT pg_advisory_xact_lock(71463022007)").Error; err != nil {
 		return err
 	}
-	// Stop legacy account/role writers during the final identity check and insert.
-	for _, statement := range []string{"LOCK TABLE sys_users IN SHARE ROW EXCLUSIVE MODE", "LOCK TABLE sys_authorities IN SHARE MODE", "LOCK TABLE casbin_rule IN SHARE MODE"} {
-		if err := tx.Exec(statement).Error; err != nil {
-			return err
-		}
-	}
-	return nil
+	// Serialize current account writers during final eligibility and insert.
+	return tx.Exec("LOCK TABLE sys_users IN SHARE ROW EXCLUSIVE MODE").Error
 }
 
 // Run checks without writes or secrets when apply=false. New local credentials
@@ -239,9 +231,7 @@ func Run(ctx context.Context, db *gorm.DB, planPath, expectedSHA string, secret 
 	if err = migrate.Check(ctx, db); err != nil {
 		return Report{}, fmt.Errorf("account provisioning requires offline Starter migration")
 	}
-	if err = legacyschema.Check(ctx, db); err != nil {
-		return Report{}, fmt.Errorf("account provisioning requires a ready legacy schema")
-	}
+
 	report := Report{Format: "starter-account-provision-report/v1", PlanSHA256: planSHA, Subject: "gva:" + p.UUID, Username: p.Username, Mode: p.Mode}
 	if !apply {
 		var user account
@@ -292,14 +282,10 @@ func Run(ctx context.Context, db *gorm.DB, planPath, expectedSHA string, secret 
 		if err = tx.Create(&user).Error; err != nil {
 			return fmt.Errorf("account insert failed")
 		}
-		var count int64
-		if err = tx.Table("sys_user_authority").Where("sys_user_id = ?", user.ID).Count(&count).Error; err != nil || count != 0 {
-			return fmt.Errorf("new local account ID has legacy role bindings; review explicitly")
-		}
 		if err = tx.Create(&proof{UserUUID: p.UUID, Username: p.Username, UserID: user.ID, EntrySHA256: entrySHA(p), PlanSHA256: planSHA, Mode: p.Mode, CreatedAt: now}).Error; err != nil {
 			return fmt.Errorf("account provision ledger write failed")
 		}
-		if err = tx.Create(&projects.AuditEvent{ID: uuid.NewString(), TenantID: "", Actor: "operator:starterctl", Action: "account.provision", ResourceID: "gva:" + p.UUID, CreatedAt: now}).Error; err != nil {
+		if err = tx.Create(&starteraudit.Event{ID: uuid.NewString(), TenantID: "", Actor: "operator:starterctl", Action: "account.provision", ResourceID: "gva:" + p.UUID, CreatedAt: now}).Error; err != nil {
 			return fmt.Errorf("account provision audit unavailable")
 		}
 		report.Status = "provisioned"

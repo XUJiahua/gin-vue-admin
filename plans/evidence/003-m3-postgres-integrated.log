@@ -1,0 +1,114 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access	2.320s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accesshttp	4.515s
+--- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused (2.06s)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/braced-uuid (0.11s)
+        provision_test.go:258: ERROR: value too long for type character varying(36) (SQLSTATE 22001)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/urn-uuid (0.12s)
+        provision_test.go:258: ERROR: value too long for type character varying(36) (SQLSTATE 22001)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision	9.835s
+--- FAIL: TestCheckIsReadOnly (0.09s)
+    import_test.go:91: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestApplyReplayRenameAndDeletion (0.15s)
+    import_test.go:120: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestReviewedMappingCannotBeReassigned (0.71s)
+    --- FAIL: TestReviewedMappingCannotBeReassigned/hash (0.11s)
+        import_test.go:171: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestReviewedMappingCannotBeReassigned/owner (0.11s)
+        import_test.go:171: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestReviewedMappingCannotBeReassigned/tenant (0.13s)
+        import_test.go:171: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestReviewedMappingCannotBeReassigned/source (0.11s)
+        import_test.go:171: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestReviewedMappingCannotBeReassigned/name (0.10s)
+        import_test.go:171: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestReviewedMappingCannotBeReassigned/target-content (0.14s)
+        import_test.go:171: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestImportRejectsUntrustedSourcesAndOwners (1.93s)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/hash (0.10s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/size (0.17s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/symlink (0.10s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/directory (0.10s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/missing-file (0.11s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/changed-key (0.11s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/deleted-source (0.10s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/disabled-owner (0.10s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/ambiguous-owner (0.17s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/no-membership (0.11s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/revoked-read (0.15s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/outside-root (0.15s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/unknown-json (0.16s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/duplicate-json (0.17s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/symlink-plan (0.13s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestWholeBatchRollsBackIncludingAudit (0.28s)
+    --- FAIL: TestWholeBatchRollsBackIncludingAudit/second-ledger (0.15s)
+        import_test.go:277: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestWholeBatchRollsBackIncludingAudit/audit (0.12s)
+        import_test.go:277: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestPlanBounds (0.13s)
+    import_test.go:308: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport	3.320s
+--- FAIL: TestReadOnlyScanCheckAndPrivacy (0.10s)
+    import_test.go:80: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestApplyExplicitScopesReplayAndDeletion (0.11s)
+    import_test.go:115: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestSourceDriftAndOwnerChecks (1.33s)
+    --- FAIL: TestSourceDriftAndOwnerChecks/name (0.11s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/phone (0.12s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/owner-hint (0.11s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/role-hint (0.10s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/updated-at (0.11s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/deleted (0.17s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/no-membership (0.11s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/no-read (0.10s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/disabled-owner (0.10s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/duplicate-owner (0.09s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/mapping (0.10s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestSourceDriftAndOwnerChecks/source-id (0.10s)
+        import_test.go:161: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch (0.22s)
+    --- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch/audit (0.11s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+    --- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch/second-ledger (0.11s)
+        import_test.go:206: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestInvalidRowsAreBoundedNotSilentlyTruncated (0.11s)
+    import_test.go:229: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+--- FAIL: TestPlanStrictnessDigestAndMissingTarget (0.15s)
+    import_test.go:249: failed to encode args[2]: unable to encode 1 into text format for text (OID 25): cannot find encode plan
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport	2.045s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	6.333s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth	1.348s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members	1.262s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate	1.460s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread	1.147s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	4.919s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterdev	1.594s
+FAIL

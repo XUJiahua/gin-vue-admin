@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
-	"github.com/glebarez/sqlite"
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -29,12 +32,12 @@ func TestCustomerImportCommandsUseReviewedHashes(t *testing.T) {
 		os.Args = append([]string{"starterctl", command, "-driver", "sqlite"}, args...)
 		return run()
 	}
-	for _, cmd := range []string{"legacy-schema-apply", "migrate"} {
+	for _, cmd := range []string{"install", "migrate"} {
 		if err = invoke(cmd); err != nil {
 			t.Fatal(err)
 		}
 	}
-	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(starterdb.SQLite(dsn), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +47,13 @@ func TestCustomerImportCommandsUseReviewedHashes(t *testing.T) {
 	}
 	defer conn.Close()
 	id := uuid.NewString()
-	if err = db.Exec("INSERT INTO sys_users(uuid,username,enable,authority_id) VALUES(?,'fixture',1,0)", id).Error; err != nil {
+	if err = db.Exec("INSERT INTO sys_users(uuid,username,enable,password,nick_name,created_at,updated_at) VALUES(?,'fixture',1,'fixture','Fixture',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)", id).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err = testfixture.Bootstrap(context.Background(), db, access.CoreCatalog(), "alpha", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Exec("CREATE TABLE exa_customers(id BIGINT PRIMARY KEY,customer_name TEXT,customer_phone_data TEXT,sys_user_id BIGINT,sys_user_authority_id BIGINT,created_at TIMESTAMP,updated_at TIMESTAMP,deleted_at TIMESTAMP)").Error; err != nil {
 		t.Fatal(err)
 	}
 	if err = invoke("grant", "-tenant", "alpha", "-subject", "gva:"+id, "-read", "own", "-write", "own"); err != nil {

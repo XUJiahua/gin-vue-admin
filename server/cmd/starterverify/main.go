@@ -63,7 +63,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "cannot write report")
 		os.Exit(1)
 	}
-	fmt.Printf("%s: %d/%d; report %s\n", result.Status, result.Passed, result.Expected, report)
+	fmt.Printf("%s: %d/%d; roles %d/%d; report %s\n", result.Status, result.Passed, result.Expected, result.RolePassed, result.RoleExpected, report)
 	if result.Status != "passed" {
 		fmt.Fprintln(os.Stderr, result.Error)
 		os.Exit(1)

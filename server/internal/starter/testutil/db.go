@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/glebarez/sqlite"
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/google/uuid"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -16,7 +16,7 @@ import (
 func Open(t *testing.T) *gorm.DB {
 	t.Helper()
 	dsn := os.Getenv("STARTER_TEST_POSTGRES_DSN")
-	var dialect gorm.Dialector = sqlite.Open(filepath.Join(t.TempDir(), "starter.sqlite"))
+	var dialect gorm.Dialector = starterdb.SQLite(filepath.Join(t.TempDir(), "starter.sqlite"))
 	if dsn != "" {
 		dialect = postgres.Open(dsn)
 	}

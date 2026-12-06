@@ -1,34 +1,7 @@
-# 模块说明索引
+# Starter 工程索引
 
-## 推荐写法
-
-每个重要模块或插件，尽量用一份文档回答下面几个问题：
-
-1. 这个模块是做什么的
-2. 它的后端入口在哪里
-3. 它的前端入口在哪里
-4. 它依赖哪些数据或其他模块
-5. 它对外暴露什么契约
-6. 它有哪些必须记住的限制
-
-## 当前建议的模块分组
-
-- `system-core`: 项目核心能力，主要分布在 `server/` 与 `web/src/`
-- `plugins`: 插件化能力，分布在 `server/plugin/` 与 `web/src/plugin/`
-- `deploy`: 运行与发布相关能力，位于 `deploy/`
-
-## 已存在的约束文档
-
-- `backend-layer-rules.md`: 后端分层、模型、Service、API、Router、初始化入口
-- `starter-boundary.md`: Starter 显式依赖注入、认证/授权、离线迁移与 legacy 适用边界
-- `plugin-development.md`: 前后端插件结构、插件入口与开发流程
-
-## 命名建议
-
-新增模块文档时，优先使用这类文件名：
-
-- `system-core.md`
-- `plugin-<name>.md`
-- `deploy-runtime.md`
-
-模块说明要聚焦职责和边界，不要堆砌实现细节。
+遵循 [AGENT.MD](../../AGENT.MD) 与 [AGENTS.md](../../AGENTS.md)。
+当前可执行入口与验证命令见 [README](../../README.md) 和 [操作手册](../../docs/starter/operations.md)。
+业务范例为 server/internal/starter/projects 与 web/src/view/starter；HTTP装配在 internal/starter/runtime，认证在 localauth/externalauth。
+服务通过context Principal与实时数据库授权，DTO显式字段，写入与审计同事务。前端使用Vue3/Element Plus和代码声明模块导航。
+历史平台教程已退役；不可从旧平台角色推断租户或manager权限。历史schema与显式导入证明仍保留。
