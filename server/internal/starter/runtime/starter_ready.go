@@ -27,9 +27,13 @@ func (r *Runtime) starterReady(ctx context.Context) error {
 		"SELECT tenant_id,subject,read_scope,write_scope,version FROM starter_memberships WHERE 1=0",
 		"SELECT id,tenant_id,owner_id,title,version,created_at,updated_at FROM starter_projects WHERE 1=0",
 		"SELECT request_id,trace_id,span_id FROM starter_audit_events WHERE 1=0",
-		"SELECT version,checksum FROM starter_legacy_schema_migrations WHERE 1=0",
 	}
-	writes := []string{"starter_projects", "starter_audit_events", "sys_login_logs", "jwt_blacklists"}
+	ledger := "starter_legacy_schema_migrations"
+	if migrate.IsV2(db) {
+		ledger = "starter_v2_schema_migrations"
+	}
+	probes = append(probes, "SELECT version,checksum FROM "+ledger+" WHERE 1=0")
+	writes := []string{"starter_projects", "starter_audit_events", "jwt_blacklists"}
 	if r.Config.Starter.Customers {
 		probes = append(probes, "SELECT id,tenant_id,owner_id,name,phone,version,created_at,updated_at,deleted_at FROM starter_customers WHERE 1=0")
 		writes = append(writes, "starter_customers")

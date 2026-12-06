@@ -36,7 +36,7 @@ out=Path(os.environ['OUT'])
 manifest={'format':'starter-release/v1','revision':os.environ['REVISION'],'sourceDateEpoch':int(os.environ['SOURCE_DATE_EPOCH']),'target':'linux/amd64','files':{},'migrations':{}}
 for p in sorted(out.iterdir()):
     if p.is_file() and p.name not in ('manifest.json','SHA256SUMS'):manifest['files'][p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
-for p in sorted(Path('server/internal/starter/migrate/sql').glob('*.sql')):manifest['migrations'][p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+for p in sorted(Path('server/internal/starter/migrate/sql').rglob('*.sql')):manifest['migrations'][str(p.relative_to('server/internal/starter/migrate/sql'))]=hashlib.sha256(p.read_bytes()).hexdigest()
 (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 files=[p for p in sorted(out.iterdir()) if p.is_file() and p.name!='SHA256SUMS']
 (out/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files))

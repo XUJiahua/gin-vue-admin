@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"gorm.io/gorm"
 )
 
@@ -19,7 +20,14 @@ func runtimeRole(ctx context.Context, db *gorm.DB) error {
 	if err != nil || unsafe {
 		return fmt.Errorf("runtime database role is unsafe")
 	}
-	for _, table := range []string{"sys_users", "starter_schema_migrations", "starter_legacy_schema_migrations", "starter_account_provisions", "starter_membership_managers", "starter_platform_admins", "starter_identity_bindings", "starter_legacy_seeds", "starter_attachment_imports", "starter_customer_imports"} {
+	tables := []string{"sys_users", "starter_schema_migrations", "starter_legacy_schema_migrations", "starter_account_provisions", "starter_membership_managers", "starter_platform_admins", "starter_identity_bindings", "starter_legacy_seeds", "starter_attachment_imports", "starter_customer_imports"}
+	if migrate.IsV2(db) {
+		tables = append(tables, "starter_v2_schema_migrations")
+	}
+	for _, table := range tables {
+		if migrate.IsV2(db) && (table == "starter_schema_migrations" || table == "starter_legacy_schema_migrations" || table == "starter_platform_admins" || table == "starter_legacy_seeds") {
+			continue
+		}
 		var write bool
 		if err := db.WithContext(ctx).Raw("SELECT has_table_privilege(current_user, ?, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')", table).Scan(&write).Error; err != nil || write {
 			return fmt.Errorf("runtime operator privilege is unsafe")

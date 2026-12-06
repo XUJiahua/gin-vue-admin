@@ -12,9 +12,8 @@
 cd server
 go build -o /tmp/starterctl ./cmd/starterctl
 # 安全设置 STARTER_DATABASE_DSN，确认目标库；先在隔离环境演练。
-/tmp/starterctl legacy-schema-apply -driver pgsql
-# 已有库改走 legacy-schema-check/adopt，不自动接管或修复。
-/tmp/starterctl migrate -driver pgsql
+/tmp/starterctl install -driver pgsql
+# 已有库改走 legacy-schema-check/adopt 后 migrate，不自动接管或修复。
 ```
 
 单账号计划最多16 KiB，必须是普通文件；严格JSON、精确字段名，拒绝未知/重复字段。
@@ -60,8 +59,8 @@ CLI只输出单个JSON report；失败非零退出。report、proof和audit不�
 操作员仍须保护进程环境、终端/CI secret与数据库备份；没有自动密码恢复或重置命令。
 
 默认只创建启用账号：`authority_id=0`、不关联legacy role，不生成menu/Casbin/tenant/manager/platform授权，
-也不使用上游默认外部头像URL。角色0是中性占位，创建前若该角色或相应策略已被占用会拒绝。
-目标UUID已有孤儿membership/manager/platform/binding也拒绝，避免开户意外激活预授权；新自增ID已有旧角色关联时回滚。
+也不使用上游默认外部头像URL。独立v2库强制authority_id为0，不创建角色表；旧库开户继续检查角色0和相关旧策略是否已被占用。
+目标UUID已有孤儿membership/manager/binding也拒绝（旧库同时检查platform），避免开户意外激活预授权；新自增ID已有旧角色关联时回滚。
 这些检查不替代清理任意旧表数据或数据库全局唯一性约束。
 
 ## 独立授予业务访问
@@ -75,7 +74,7 @@ CLI只输出单个JSON report；失败非零退出。report、proof和audit不�
 ```
 
 随后刷新业务页面。read/write范围由同一份共享membership影响项目、工单、附件等Starter模块，必须独立审阅。
-需要成员管理能力时另行显式执行member-manager-grant；需要平台管理时另行审阅独立platform grant与legacy角色/策略。
+需要成员管理能力时另行显式执行member-manager-grant；平台管理与平台授权CLI已退役。
 开户本身不授予这些能力，0占位不能代替配置legacy管理角色。
 
 ## 仅外部身份账号
@@ -92,7 +91,7 @@ CLI只输出单个JSON report；失败非零退出。report、proof和audit不�
 issuer/sub与本地UUID必须单独明确，不按邮箱自动绑定；绑定也不授予租户数据权限。
 之后按OIDC文档配置provider及必要的业务membership。真实Keycloak验收现在使用由此工具创建的external-only Alice，
 验证其本地密码失败、显式绑定后的OIDC登录与业务流程成功。
-启用Starter业务或legacy管理域的部署中，密码认证也读取proof模式；即使旧管理入口意外重置了密码，
+Starter部署中，密码认证也读取proof模式；即使旧管理入口意外重置了密码，
 external-only仍拒绝本地登录。策略存储故障也拒绝，不回退。若该账号后来出现本地密码，重放会报告credential mode漂移，
 不覆盖/清除它来掩盖变化。
 

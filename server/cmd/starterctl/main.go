@@ -14,10 +14,9 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyseed"
+
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
@@ -29,7 +28,7 @@ import (
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: starterctl audit-read|migrate|check|grant|seed|bind|unbind|admin-grant|admin-revoke|legacy-plugins|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|legacy-schema-check|legacy-schema-apply|legacy-schema-adopt|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
+		return fmt.Errorf("usage: starterctl audit-read|install|migrate|check|grant|seed|bind|unbind|member-manager-grant|member-manager-revoke|attachment-import-check|attachment-import-apply|legacy-schema-check|legacy-schema-apply|legacy-schema-adopt|account-check|account-apply|customer-import-scan|customer-import-check|customer-import-apply -driver pgsql|sqlite (DSN from STARTER_DATABASE_DSN)")
 	}
 	flags := flag.NewFlagSet("starterctl", flag.ContinueOnError)
 	globalAudit := flags.Bool("global-audit", false, "explicit operator selection of all tenant and global audit records")
@@ -43,7 +42,6 @@ func run() error {
 	externalSubject := flags.String("external-subject", "", "OIDC sub, never email (bind/unbind)")
 	plan := flags.String("plan", "", "reviewed JSON seed, attachment import or account provision plan")
 	ack := flags.Bool("ack-shared-policy", false, "acknowledge membership affects all Starter modules")
-	ackLegacy := flags.Bool("ack-legacy-metadata", false, "apply reviewed plugin metadata to an already initialized legacy schema, without role grants")
 	sourceRoot := flags.String("source-root", "", "immutable local legacy snapshot root for attachment import")
 	afterID := flags.Int64("after-id", 0, "exclusive legacy customer ID cursor for customer-import-scan")
 	scanLimit := flags.Int("limit", 100, "customer-import-scan page size 1..100")
@@ -55,15 +53,13 @@ func run() error {
 		return err
 	}
 	command := os.Args[1]
-	if command != "audit-read" && command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "admin-grant" && command != "admin-revoke" && command != "legacy-plugins" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "legacy-schema-check" && command != "legacy-schema-apply" && command != "legacy-schema-adopt" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
+	if command != "install" && command != "audit-read" && command != "migrate" && command != "check" && command != "grant" && command != "seed" && command != "bind" && command != "unbind" && command != "member-manager-grant" && command != "member-manager-revoke" && command != "attachment-import-check" && command != "attachment-import-apply" && command != "legacy-schema-check" && command != "legacy-schema-apply" && command != "legacy-schema-adopt" && command != "account-check" && command != "account-apply" && command != "customer-import-scan" && command != "customer-import-check" && command != "customer-import-apply" {
 		return fmt.Errorf("unknown command")
 	}
 	if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected arguments")
 	}
-	if command == "legacy-plugins" && !*ackLegacy {
-		return fmt.Errorf("legacy-plugins requires -ack-legacy-metadata")
-	}
+
 	dsn := os.Getenv("STARTER_DATABASE_DSN")
 	if dsn == "" {
 		return fmt.Errorf("STARTER_DATABASE_DSN is required")
@@ -150,6 +146,8 @@ func run() error {
 			return fmt.Errorf("legacy schema is %s; review the JSON report", report.Status)
 		}
 		return nil
+	case "install":
+		return migrate.Install(ctx, db)
 	case "migrate":
 		return migrate.Apply(ctx, db)
 	case "check":
@@ -167,19 +165,7 @@ func run() error {
 			return err
 		}
 		return seed(ctx, db, *plan, *ack, projects.Membership{TenantID: *tenant, Subject: *subject, ReadScope: *read, WriteScope: *write})
-	case "admin-grant", "admin-revoke", "legacy-plugins":
-		if err := migrate.Check(ctx, db); err != nil {
-			return err
-		}
-		if command == "legacy-plugins" {
-			result, err := legacyseed.Apply(ctx, db)
-			if err != nil {
-				return err
-			}
-			fmt.Printf("plugin metadata: APIs=%d menus=%d already-applied=%t\n", result.APIs, result.Menus, result.AlreadyApplied)
-			return nil
-		}
-		return adminaccess.Set(ctx, db, *subject, command == "admin-grant")
+
 	case "member-manager-grant", "member-manager-revoke":
 		if err := migrate.Check(ctx, db); err != nil {
 			return err

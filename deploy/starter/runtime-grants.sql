@@ -10,11 +10,16 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public FROM :"app_role";
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM :"app_role";
 GRANT USAGE ON SCHEMA public TO :"app_role";
 SELECT format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), :'app_role') \gexec
-GRANT SELECT ON sys_users,sys_authorities,sys_user_authority,sys_authority_menus,sys_base_menus,jwt_blacklists TO :"app_role";
-GRANT INSERT ON jwt_blacklists,sys_login_logs TO :"app_role";
-GRANT SELECT (id) ON sys_login_logs TO :"app_role";
-GRANT USAGE ON SEQUENCE jwt_blacklists_id_seq,sys_login_logs_id_seq TO :"app_role";
-GRANT SELECT ON starter_schema_migrations,starter_legacy_schema_migrations,starter_account_provisions,starter_membership_managers,starter_identity_bindings TO :"app_role";
+GRANT SELECT ON sys_users,jwt_blacklists TO :"app_role";
+GRANT INSERT ON jwt_blacklists TO :"app_role";
+GRANT USAGE ON SEQUENCE jwt_blacklists_id_seq TO :"app_role";
+SELECT to_regclass('starter_v2_schema_migrations') IS NOT NULL AS independent_lineage \gset
+\if :independent_lineage
+GRANT SELECT ON starter_v2_schema_migrations TO :"app_role";
+\else
+GRANT SELECT ON starter_schema_migrations,starter_legacy_schema_migrations TO :"app_role";
+\endif
+GRANT SELECT ON starter_account_provisions,starter_membership_managers,starter_identity_bindings TO :"app_role";
 GRANT SELECT,INSERT,UPDATE,DELETE ON starter_projects,starter_workorders,starter_customers,starter_attachments,starter_attachment_blobs,starter_memberships,starter_oidc_flows,starter_oidc_sessions TO :"app_role";
 GRANT INSERT ON starter_audit_events TO :"app_role";
 GRANT SELECT (request_id,trace_id,span_id) ON starter_audit_events TO :"app_role";

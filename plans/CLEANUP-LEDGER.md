@@ -53,3 +53,16 @@
 根README/English入口、贡献与AGENT规则改为单一Starter工作流，保留许可、品牌及商业授权提示。
 新增需求记忆。README已写可执行本地命令，fresh副本逐行验证仍待完成；schema批次后将更新安装命令。
 其余旧教学/阶段任务文档在新入口最终验证后继续清理，当前不宣称批1全部完成。
+
+### 批3闭包退役与批4独立lineage实现
+
+- 已将原账号/成员/附件/客户/审计回滚/启动只读和漂移安全矩阵迁到runtime；JWT/伪造输入/外部cookie不回退断言迁到localauth，新增不泄露凭据recovery断言。
+- 旧core/initialize/router/api/service/model/plugin/MCP/global/utils/source/task/middleware/在线资源与入口退役，精确源文件清单见evidence/cleanup-backend-removed.txt；operator旧admin-grant/admin-revoke/legacy-plugins也拒绝调用。manager命令保留。
+- 历史model schema生成测试改为固定独立hash保护，实际33表catalog、adopt、漂移和JSON roundtrip证明保留，fixture仅定义历史数据读写形状。历史SQL和contracts字节未改。
+- 批4：新install显式空库检查，starter_v2_schema_migrations使用独立账本和新增accounts SQL；业务历史SQL在新lineage中复用原字节，排除0004平台表。原lineage完整保留，已有数据不drop。开户v2不依赖不存在的旧role/Casbin表，旧库仍检查旧孤儿授权。新旧最小PG grants按lineage分派。
+- config裁剪旧存储/邮件/在线工具类型、旧yaml，go mod tidy移除无消费者闭包；web移除无消费者生产依赖。未替换Go module或Vue栈。
+- 文档根入口、架构、操作与索引改为独立Starter，旧教学/完成阶段任务退役；详细操作手册继续同步最终实际命令。
+- `go test ./...` 与全仓SQLite `go test -race ./...` 通过；新旧lineage/开户测试通过。临时PG全套race仅runtime logout fixture失败（测试表id缺PG sequence）；修正fixture为BIGSERIAL后runtime race重跑通过，其他PG包首轮均通过。
+- Keycloak首轮因服务尚未ready发现失败，discovery HTTP200后重跑4/4浏览器用例通过。环境启动错误与源码fixture问题分开留证。
+- Docker拉取postgres:16未完成，停止本Worker的pull客户端后使用本机已缓存postgres:17；新建专用label集群cleanup-pg-11my3o3u，127.0.0.1:25432。Keycloak专用cleanup-keycloak-11my3o3u，28090。未接触已有数据库或其他workspace进程。
+- 完整累计verify、fresh README/下游、最小权限/恢复delivery、evolution、CI仍待下一步，不宣称AC全部完成。

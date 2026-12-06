@@ -20,11 +20,11 @@ Starter 当前不以 legacy Swagger 扫描结果作为业务接口目录，不�
 
 | 模块 | 接口/安全说明 | 自动化证据 |
 | --- | --- | --- |
-| projects 与 /me | docs/starter/operations.md、architecture.md | initialize/starter_test.go、middleware/starter_identity_test.go、projects/service_test.go、web/tests/starter.spec.js |
+| projects 与 /me | docs/starter/operations.md、architecture.md | internal/starter/runtime/starter_test.go、internal/starter/localauth/boundary_test.go、projects/service_test.go、web/tests/starter.spec.js |
 | 生成工单 | docs/starter/generator.md、contracts/modules/workorders.json | acceptance/workorders_test.go、verifier、web/tests/generated.spec.js |
-| 成员与 capabilities | docs/starter/members.md | initialize/starter_members_test.go、web/tests/members.spec.js |
-| 客户 | docs/starter/customers.md | initialize/starter_customers_test.go、web/tests/customers.spec.js |
-| 附件 | docs/starter/attachments.md | initialize/starter_attachments_test.go、web/tests/attachments.spec.js |
+| 成员与 capabilities | docs/starter/members.md | internal/starter/runtime/starter_members_test.go、web/tests/members.spec.js |
+| 客户 | docs/starter/customers.md | internal/starter/runtime/starter_customers_test.go、web/tests/customers.spec.js |
+| 附件 | docs/starter/attachments.md | internal/starter/runtime/starter_attachments_test.go、web/tests/attachments.spec.js |
 | 外部认证 | docs/starter/oidc.md | externalauth/auth_test.go、web/tests/oidc.spec.js |
 
 变更 API 的 PR 必须同步说明：功能、HTTP 方法/路径、路径/查询/body 参数及类型、响应与错误码、身份来源、

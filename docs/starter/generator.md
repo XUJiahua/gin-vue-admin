@@ -1,8 +1,7 @@
 # Git-first 模块生成与独立验收
 
-P2 在原有项目模块之外新增离线 `startergen`、`starterverify` 和已生成的工单模块。
-生产应用编译普通 Go/Vue 代码，不读取 manifest，不运行生成器。旧上游生成器继续保留，
-它不会自动获得 Starter 权限保证。
+Starter 提供离线 `startergen`、`starterverify` 和已生成的工单模块。
+生产应用编译普通 Go/Vue 代码，不读取 manifest，不运行生成器。旧在线生成器已退役。
 
 ## 模块输入与边界
 

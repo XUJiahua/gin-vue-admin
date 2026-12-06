@@ -41,7 +41,7 @@ mutation 不自动重放；响应丢失提示结果未知。
 | `view/layout/index.vue`、旧 header/aside/tabs | 未注册为 Starter 主入口；共享 frame/header chrome 已被提取复用。未承诺旧管理产品兼容 |
 | `utils/request.js`、legacy API/view/plugin 目录 | 未迁移旧页面的请求；Starter 不导入其 singleton。迟到401/token不再修改公共凭据；删除前逐项查引用 |
 | user store 的 GetUserInfo/legacy display fields | 旧页面引用暂留；Starter 显示本人上下文，不给业务账号伪造 authority |
-| 旧后端路由/表/平台授权/Casbin/audit | 本轮不退役；未来迁移或删除需独立权限、数据与引用验收 |
+| 旧后端路由/表/平台授权/Casbin/audit | 旧API/平台授权/Casbin已退役；历史表和审计保留，按独立lineage升级 |
 
 没有永久 LegacyLayoutAdapter。本轮不删除旧业务数据或改写历史迁移、冻结实验与验收 Oracle。
-实现与验证台账见 [frontend-application-task.md](frontend-application-task.md)。
+实现与验证台账见 执行证据保留在 Git 历史。

@@ -1,11 +1,7 @@
-# Relations
+# Starter 工程索引
 
-这个目录用于存放跨模块、跨层级、跨目录的结构关系说明。
-
-适合放在这里的内容包括：
-
-- 仓库总览
-- 目录与职责映射
-- 分层关系
-- 依赖方向
-- 后续该去哪一层文档继续读
+遵循 [AGENT.MD](../../AGENT.MD) 与 [AGENTS.md](../../AGENTS.md)。
+当前可执行入口与验证命令见 [README](../../README.md) 和 [操作手册](../../docs/starter/operations.md)。
+业务范例为 server/internal/starter/projects 与 web/src/view/starter；HTTP装配在 internal/starter/runtime，认证在 localauth/externalauth。
+服务通过context Principal与实时数据库授权，DTO显式字段，写入与审计同事务。前端使用Vue3/Element Plus和代码声明模块导航。
+历史平台教程已退役；不可从旧平台角色推断租户或manager权限。历史schema与显式导入证明仍保留。

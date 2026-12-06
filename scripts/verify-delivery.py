@@ -108,7 +108,7 @@ def browser(base, suffix):
     checks.append('built frontend browser: ' + suffix + ' (3 tests)')
 
 def snapshot(db):
-    tables = ['starter_schema_migrations', 'starter_legacy_schema_migrations', 'starter_account_provisions', 'sys_users', 'starter_identity_bindings', 'starter_memberships', 'starter_membership_managers', 'starter_projects', 'starter_workorders', 'starter_customers', 'starter_attachments', 'starter_attachment_blobs', 'starter_audit_events']
+    tables = ['starter_v2_schema_migrations', 'starter_account_provisions', 'sys_users', 'starter_identity_bindings', 'starter_memberships', 'starter_membership_managers', 'starter_projects', 'starter_workorders', 'starter_customers', 'starter_attachments', 'starter_attachment_blobs', 'starter_audit_events']
     result = {}
     for table in tables:
         # Digest all rows (not just counts), deterministic row order, never publish payloads.
@@ -127,8 +127,7 @@ def main():
     else:
         raise RuntimeError('CI role collision')
     run(['docker', 'exec', PG, 'createdb', '-U', 'starter', '-O', OWNER, 'starter_delivery'])
-    ctl('legacy-schema-apply')
-    ctl('migrate')
+    ctl('install')
     subjects = {}
     for name in ['alice', 'reader', 'ungranted']:
         user_uuid = str(uuid.uuid4())
@@ -142,7 +141,7 @@ def main():
     ctl('member-manager-grant', '-tenant', 'alpha', '-subject', subjects['alice'])
     ctl('bind', '-issuer', 'https://identity.example/ci', '-external-subject', 'fixed-ci-subject', '-subject', subjects['alice'])
     grants()
-    denied = ["CREATE TABLE should_deny (id int)", "CREATE TEMP TABLE should_deny (id int)", "UPDATE sys_users SET enable=1 WHERE false", "UPDATE starter_schema_migrations SET checksum='x' WHERE false", "UPDATE starter_account_provisions SET mode='local-password' WHERE false", "UPDATE starter_membership_managers SET enabled=true WHERE false", "UPDATE starter_platform_admins SET enabled=true WHERE false", "UPDATE starter_identity_bindings SET enabled=true WHERE false", "DELETE FROM starter_customer_imports WHERE false", "DELETE FROM starter_attachment_imports WHERE false", "SELECT actor FROM starter_audit_events"]
+    denied = ["CREATE TABLE should_deny (id int)", "CREATE TEMP TABLE should_deny (id int)", "UPDATE sys_users SET enable=1 WHERE false", "UPDATE starter_v2_schema_migrations SET checksum='x' WHERE false", "UPDATE starter_account_provisions SET mode='local-password' WHERE false", "UPDATE starter_membership_managers SET enabled=true WHERE false", "TRUNCATE starter_projects", "UPDATE starter_identity_bindings SET enabled=true WHERE false", "DELETE FROM starter_customer_imports WHERE false", "DELETE FROM starter_attachment_imports WHERE false", "SELECT actor FROM starter_audit_events"]
     for query in denied:
         result = sql(query, role=APP, password='app-ci-only', check=False)
         assert result.returncode != 0 and b'permission denied' in result.stderr, (query, result.stderr)
@@ -197,7 +196,6 @@ def main():
     after = snapshot('starter_restored')
     assert before == after, 'restored data digests differ'
     ctl('check', db='starter_restored')
-    ctl('legacy-schema-check', db='starter_restored')
     restored = start(NAME_PREFIX+'-restored', BASE_PORT+1, 'starter_restored')
     restored_token = login(base=restored)
     assert http('/api/starter/tenants/alpha/attachments/' + attachment['id'] + '/content', token=restored_token, base=restored)[0] == payload

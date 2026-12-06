@@ -1,0 +1,77 @@
+
+> gin-vue-admin@2.9.2 build /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> node scripts/validate-starter-modules.mjs && vite build --mode production
+
+3:44:18 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+Validated 5 static application pages
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
+  - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:9:27). Import the index file directly
+  - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[32m> 欢迎使用Gin-Vue-Admin，开源地址：https://github.com/flipped-aurora/gin-vue-admin[0m
+[32m> 当前版本:v2.9.2[0m
+[32m> 加群方式:微信：shouzi_1994 QQ群：470239250[0m
+[32m> 项目地址：https://github.com/flipped-aurora/gin-vue-admin[0m
+[32m> 插件市场:https://plugin.gin-vue-admin.com[0m
+[32m> GVA讨论社区:https://support.qq.com/products/371961[0m
+[32m> 默认自动化文档地址:http://127.0.0.1:undefined/swagger/index.html[0m
+[32m> 默认前端文件运行地址:http://127.0.0.1:undefined[0m
+[32m--------------------------------------版权声明--------------------------------------[0m
+[32m** 版权所有方：flipped-aurora开源团队 **[0m
+[32m** 版权持有公司：北京翻转极光科技有限责任公司 **[0m
+[32m** 剔除授权标识需购买商用授权：https://plugin.gin-vue-admin.com/license **[0m
+
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 1762 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/087AC4D233B64EB0docs.DHdLpnBP.png                          4.70 kB
+dist/assets/087AC4D233B64EB0video.CGOnQqiM.png                         5.16 kB
+dist/assets/087AC4D233B64EB0kefu.DNqTOiJW.png                          6.77 kB
+dist/index.html                                                        7.63 kB │ gzip:   3.31 kB
+dist/assets/087AC4D233B64EB0github.4gfhYJGc.png                        7.79 kB
+dist/assets/087AC4D233B64EB0404.Bk63Q-R4.png                          43.98 kB
+dist/assets/087AC4D233B64EB0login_right_banner.Dgs3yKiB.jpg          719.02 kB
+dist/assets/087AC4D233B64EB0EntityId.CpBSH5SD.css                      0.14 kB │ gzip:   0.13 kB
+dist/assets/087AC4D233B64EB0home.BpGxVYwP.css                          0.16 kB │ gzip:   0.15 kB
+dist/assets/087AC4D233B64EB0attachments.CasMtBPC.css                   0.16 kB │ gzip:   0.13 kB
+dist/assets/087AC4D233B64EB0customers.D0tvaqvs.css                     0.16 kB │ gzip:   0.13 kB
+dist/assets/087AC4D233B64EB0workorders.GOQ08D_o.css                    0.18 kB │ gzip:   0.14 kB
+dist/assets/087AC4D233B64EB0projects.BIms11SX.css                      0.21 kB │ gzip:   0.15 kB
+dist/assets/087AC4D233B64EB0members.D9sCr3pi.css                       0.22 kB │ gzip:   0.15 kB
+dist/assets/087AC4D233B64EB0PageContainer.CLaLDPjG.css                 0.55 kB │ gzip:   0.28 kB
+dist/assets/087AC4D233B64EB0application.DefC61ow.css                   5.54 kB │ gzip:   0.95 kB
+dist/assets/087AC4D233B64EB0index.hocPoVxG.css                       403.89 kB │ gzip:  57.33 kB
+dist/assets/087AC4D233B64EB0_plugin-vue_export-helper.BDNMzG2s.js      0.08 kB │ gzip:   0.09 kB
+dist/assets/087AC4D233B64EB0workorders.C-p3sJYT.js                     0.29 kB │ gzip:   0.26 kB
+dist/assets/087AC4D233B64EB0lock.CPfKi5di.js                           0.49 kB │ gzip:   0.27 kB
+dist/assets/087AC4D233B64EB0close.I2gbXQk9.js                          0.51 kB │ gzip:   0.27 kB
+dist/assets/087AC4D233B64EB0warn.BYc6zT3H.js                           0.53 kB │ gzip:   0.34 kB
+dist/assets/087AC4D233B64EB0PageContainer.Bex97vpu.js                  0.59 kB │ gzip:   0.36 kB
+dist/assets/087AC4D233B64EB0server.BBUkjkQC.js                         0.72 kB │ gzip:   0.32 kB
+dist/assets/087AC4D233B64EB0idea.Dif1VSir.js                           0.76 kB │ gzip:   0.45 kB
+dist/assets/087AC4D233B64EB0EntityId.DC-C60Eb.js                       0.85 kB │ gzip:   0.59 kB
+dist/assets/087AC4D233B64EB0home.Dj5lOphJ.js                           0.92 kB │ gzip:   0.64 kB
+dist/assets/087AC4D233B64EB0error.DRKCpR8p.js                          0.97 kB │ gzip:   0.66 kB
+dist/assets/087AC4D233B64EB0page.onBgcfdG.js                           1.22 kB │ gzip:   0.74 kB
+dist/assets/087AC4D233B64EB0customer-gva.kyyneBnn.js                   1.32 kB │ gzip:   0.54 kB
+dist/assets/087AC4D233B64EB0ai-gva.B4pDcBLQ.js                         2.29 kB │ gzip:   1.08 kB
+dist/assets/087AC4D233B64EB0auth.9AddbbHW.js                           2.62 kB │ gzip:   1.45 kB
+dist/assets/087AC4D233B64EB0projects.pWE9vCb9.js                       5.56 kB │ gzip:   2.36 kB
+dist/assets/087AC4D233B64EB0customers.Db9gzJyD.js                      6.39 kB │ gzip:   2.55 kB
+dist/assets/087AC4D233B64EB0members.CBt52Kl9.js                        7.30 kB │ gzip:   2.94 kB
+dist/assets/087AC4D233B64EB0login.Ckcbj9R1.js                          7.31 kB │ gzip:   3.23 kB
+dist/assets/087AC4D233B64EB0attachments.Cn7yluJX.js                    7.49 kB │ gzip:   3.09 kB
+dist/assets/087AC4D233B64EB0workorders.BcDge8x1.js                     7.84 kB │ gzip:   3.10 kB
+dist/assets/087AC4D233B64EB0application.BZ3AqUjX.js                    8.35 kB │ gzip:   3.52 kB
+dist/assets/087AC4D233B64EB0index.BoBg4WxN.js                      1,341.17 kB │ gzip: 428.61 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.67s

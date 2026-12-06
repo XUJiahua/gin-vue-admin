@@ -53,7 +53,7 @@ func run() (err error) {
 	sqlDB.SetConnMaxLifetime(15 * time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	err = runtimeRole(ctx, db)
-	if err == nil {
+	if err == nil && !migrate.IsV2(db) {
 		err = legacyschema.Check(ctx, db)
 	}
 	if err == nil {

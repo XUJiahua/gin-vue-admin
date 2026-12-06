@@ -29,7 +29,7 @@ def main():
     run(['docker','exec',args.pg_container,'createdb','-U','starter','-O',owner,db])
     operator={**os.environ,'STARTER_DATABASE_DSN':f'postgres://{owner}:shell-owner-fixture@127.0.0.1:{args.pg_port}/{db}?sslmode=disable','SHELL_FIXTURE_PASSWORD':'shell-fixture-password'}
     def ctl(*flags):return run([str(release/'starterctl'),*flags],env=operator)
-    ctl('legacy-schema-apply');ctl('migrate')
+    ctl('install')
     subjects={}
     for username,read,write in [('alice','own','own'),('reader','tenant','none'),('writer','none','own')]:
         uid=str(uuid.uuid4());subjects[username]='gva:'+uid

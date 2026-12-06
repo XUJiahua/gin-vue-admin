@@ -1,0 +1,17 @@
+
+> gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> playwright test
+
+[WebServer] panic: starter OIDC initialization failed: OIDC discovery failed for provider keycloak
+[WebServer]
+[WebServer] goroutine 1 [running]:
+[WebServer] github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime.(*Runtime).registerStarter(0x263a5a8ef040[WebServer] , 0x263a5a8ef1e0, {0x263a5a472a90, 0x5, 0x5})
+[WebServer] 	/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/server/internal/starter/runtime/starter.go:22 +0x7e5
+[WebServer] github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime.New(_, {{0x0, {0x0, 0x0}, 0x0, 0x0, {0x0, 0x0, 0x0}, 0x1, ...}, ...}, ...)
+[WebServer] 	/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/server/internal/starter/runtime/runtime.go:63 +0x7c5
+[WebServer] main.main()
+[WebServer] 	/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/server/internal/starter/e2e/main.go:179 +0x3035
+[WebServer] exit status 2
+Error: Process from config.webServer was not able to start. Exit code: 1
+
+ ELIFECYCLE  Command failed with exit code 1.

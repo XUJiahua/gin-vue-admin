@@ -1,8 +1,6 @@
 package main
 
 import (
-	"context"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/adminaccess"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
@@ -45,18 +43,10 @@ func TestAdminCommandsAgainstDisposableDatabase(t *testing.T) {
 	if err := db.Exec("INSERT INTO sys_users (id,uuid,enable) VALUES (1,?,1)", uid).Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := invoke("admin-grant", "-subject", subject); err != nil {
-		t.Fatal(err)
-	}
-	var row adminaccess.Admin
-	if err := db.WithContext(context.Background()).First(&row).Error; err != nil || !row.Enabled {
-		t.Fatal("CLI grant not persisted", err)
-	}
-	if err := invoke("admin-revoke", "-subject", subject); err != nil {
-		t.Fatal(err)
-	}
-	if err := db.First(&row).Error; err != nil || row.Enabled {
-		t.Fatal("CLI revoke not persisted", err)
+	for _, command := range []string{"admin-grant", "admin-revoke", "legacy-plugins"} {
+		if invoke(command) == nil {
+			t.Fatal("retired command accepted", command)
+		}
 	}
 	if err := invoke("member-manager-grant", "-tenant", "alpha", "-subject", subject); err != nil {
 		t.Fatal(err)

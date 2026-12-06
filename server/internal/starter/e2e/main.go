@@ -77,9 +77,6 @@ func main() {
 	cfg.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
 	cfg.System.DbType = "sqlite"
 	cfg.System.DisableAutoMigrate = true
-	cfg.Local.StorePath = filepath.Join(root, "files")
-	must(os.Mkdir(cfg.Local.StorePath, 0700))
-	must(os.WriteFile(filepath.Join(cfg.Local.StorePath, "private.html"), []byte("fixture-private"), 0600))
 	must(migrate.Apply(context.Background(), db))
 	service := projects.New(db)
 	orders := workorders.New(db)

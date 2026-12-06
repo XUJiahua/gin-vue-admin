@@ -7,9 +7,7 @@ import (
 	"testing"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
-	"github.com/flipped-aurora/gin-vue-admin/server/model/common"
-	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
-	auto "github.com/flipped-aurora/gin-vue-admin/server/plugin/auto/model"
+
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
@@ -116,7 +114,7 @@ func TestExistingSchemaRequiresReviewedAdoptionAndPreservesData(t *testing.T) {
 	if _, err = Adopt(context.Background(), db, before.SnapshotSHA256); err != nil {
 		t.Fatal("adopt replay failed", err)
 	}
-	var user system.SysUser
+	var user legacyUser
 	if err = db.Where("uuid=?", id.String()).Take(&user).Error; err != nil || user.Username != "kept-user" || user.AuthorityId != 888 {
 		t.Fatal("user changed", err)
 	}
@@ -352,19 +350,19 @@ func TestBaselineSupportsActualModelsAndJSON(t *testing.T) {
 	if _, err := Apply(context.Background(), db); err != nil {
 		t.Fatal(err)
 	}
-	user := system.SysUser{UUID: uuid.New(), Username: "roundtrip", Password: "test-only", Enable: 1, OriginSetting: common.JSONMap{"theme": "dark"}}
+	user := legacyUser{UUID: uuid.New(), Username: "roundtrip", Password: "test-only", Enable: 1, OriginSetting: map[string]any{"theme": "dark"}}
 	if err := db.Create(&user).Error; err != nil {
 		t.Fatal(err)
 	}
-	var got system.SysUser
+	var got legacyUser
 	if err := db.First(&got, user.ID).Error; err != nil || got.OriginSetting["theme"] != "dark" {
 		t.Fatal("JSON user roundtrip", err)
 	}
-	session := auto.SysAIWorkflowSession{UserID: user.ID, Title: "fixture", Settings: common.JSONMap{"enabled": true}, Messages: auto.AIWorkflowMessages{{ID: "one", Role: "user", Content: "fixture"}}}
+	session := legacySession{UserID: user.ID, Title: "fixture", Settings: map[string]any{"enabled": true}, Messages: []legacyMessage{{ID: "one", Role: "user", Content: "fixture"}}}
 	if err := db.Create(&session).Error; err != nil {
 		t.Fatal(err)
 	}
-	var read auto.SysAIWorkflowSession
+	var read legacySession
 	if err := db.First(&read, session.ID).Error; err != nil || len(read.Messages) != 1 || read.Settings["enabled"] != true {
 		t.Fatal("plugin JSON roundtrip", err)
 	}
@@ -431,3 +429,26 @@ func TestAdoptionRechecksAfterLedgerWriteAndRollsBackUnexpectedDDL(t *testing.T)
 		t.Fatal("failed adoption did not roll back")
 	}
 }
+
+// Test-only representations preserve real historical data/JSON round trips after retiring platform models.
+type legacyUser struct {
+	ID                 uint `gorm:"primaryKey"`
+	UUID               uuid.UUID
+	Username, Password string
+	Enable             int
+	AuthorityId        uint
+	OriginSetting      map[string]any `gorm:"serializer:json"`
+}
+
+func (legacyUser) TableName() string { return "sys_users" }
+
+type legacyMessage struct{ ID, Role, Content string }
+type legacySession struct {
+	ID       uint `gorm:"primaryKey"`
+	UserID   uint
+	Title    string
+	Settings map[string]any  `gorm:"serializer:json"`
+	Messages []legacyMessage `gorm:"serializer:json"`
+}
+
+func (legacySession) TableName() string { return "sys_ai_workflow_sessions" }

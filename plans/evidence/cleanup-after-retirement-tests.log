@@ -1,0 +1,32 @@
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd	0.010s
+?   	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterdev	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/cmd/startergen	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterverify	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/config	0.003s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime	11.334s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtimehttp	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verifier	(cached)
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui	(cached)

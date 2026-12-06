@@ -112,7 +112,7 @@ metadata/blob/import ledger/audit 整批同一事务；PG用事务 advisory lock
 
 ## 验收证据
 
-`initialize/starter_attachments_test.go` 的32项真实路由矩阵覆盖认证、tenant/owner、只读、
+`internal/starter/runtime/starter_attachments_test.go` 的32项真实路由矩阵覆盖认证、tenant/owner、只读、
 实时撤权/禁用/重复账号、字段注入、5 MiB边界、下载头/Range、版本、审计回滚、内容损坏和特性开关。
 `attachmentimport/import_test.go` 验证只读DB、快照输入、显式归属、重复执行/撤销、防漂移与整批回滚；
 两套测试均由 postgres job 在PG16重跑。CLI另有真实命令/临时SQLite库测试。

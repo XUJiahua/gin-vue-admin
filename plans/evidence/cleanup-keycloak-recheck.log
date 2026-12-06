@@ -1,0 +1,24 @@
+
+> gin-vue-admin@2.9.2 test:e2e /home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/web
+> playwright test
+
+[WebServer] (node:2348353) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2348365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./src/core/config" without a file extension (vite.config.js:1:26). Add the file extension
+[WebServer]   - import "./vitePlugin/secret" resolves to a directory index (vite.config.js:9:27). Import the index file directly
+[WebServer]   - JSON import "../../package.json" without import attributes (src/core/config.js:4:25). Add `with { type: 'json' }`
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 4 tests using 1 worker
+
+(node:2348558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/oidc.spec.js:17:1 › external-only Keycloak browser login, scoped CRUD, CSRF rejection and logout (10.4s)
+  ✓  2 tests/oidc.spec.js:79:1 › external admin with matching email is not automatically bound (2.1s)
+  ✓  3 tests/oidc.spec.js:87:1 › disabling the Keycloak account rejects its next business request (3.5s)
+  ✓  4 tests/oidc.spec.js:106:1 › Keycloak cookie session uploads and downloads private attachments with Origin enforcement (3.7s)
+
+  4 passed (23.9s)

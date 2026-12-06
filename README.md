@@ -21,8 +21,7 @@ cd ..
 export STARTER_DATABASE_DSN="$(mktemp -d)/starter.sqlite"
 export STARTER_JWT_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 (cd server && go build -o /tmp/starterctl ./cmd/starterctl)
-/tmp/starterctl legacy-schema-apply -driver sqlite
-/tmp/starterctl migrate -driver sqlite
+/tmp/starterctl install -driver sqlite
 cat > /tmp/starter-first-account.json <<'JSON'
 {"format":"starter-account-provision/v1","uuid":"10000000-0000-4000-8000-000000000001","username":"firstuser","nickname":"First user","mode":"local-password"}
 JSON

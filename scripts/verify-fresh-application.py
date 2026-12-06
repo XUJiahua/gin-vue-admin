@@ -80,7 +80,7 @@ def main():
     install_sha=run(['git','rev-parse','HEAD'],cwd=repo)
     run(['corepack','pnpm','install','--frozen-lockfile'],cwd=repo/'web')
     run(['corepack','pnpm','run','lint:starter'],cwd=repo/'web')
-    run(['go','test','./initialize','./middleware','./internal/starter/modules/...','./cmd/starterd','./config'],cwd=repo/'server')
+    run(['go','test','./internal/starter/runtime','./internal/starter/localauth','./internal/starter/modules/...','./cmd/starterd','./config'],cwd=repo/'server')
     run(['make','build'],cwd=repo)
     changed=run(['git','diff','--name-only'],cwd=repo).splitlines()
     assert changed == [], changed

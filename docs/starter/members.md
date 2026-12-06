@@ -50,7 +50,7 @@ go build -o /tmp/starterctl ./cmd/starterctl
 | --- | --- | --- | --- |
 | 普通/只读/tenant scope 成员 | 按 membership | 无独立 grant 时拒绝 | 无独立 grant 时拒绝 |
 | 指定租户成员管理员 | 仍按独立 membership | 仅明确委派的租户 | 不自动授予 |
-| 平台管理员 | 不自动授予 | 不自动授予 | 沿用 P3-A 实时平台/角色/Casbin 门禁 |
+| 平台管理员 | 不自动授予 | 不自动授予 | 平台管理链已退役，不转换租户权限 |
 | OIDC 会话 | 同一 GVA Principal 的 membership | 同一独立 manager grant；写操作检查 Origin | Cookie 不能作为 legacy 管理凭据 |
 
 成员管理页不能在线授予/撤销 manager 或 platform 身份，也不接受 role/owner/tenant 等额外字段。

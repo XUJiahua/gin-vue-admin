@@ -20,7 +20,17 @@ func (s *Service) Authentication(external *externalauth.Service) gin.HandlerFunc
 				return
 			}
 		} else {
-			p, err = s.Authenticate(c.Request.Context(), c.GetHeader("x-token"))
+			raw := c.GetHeader("x-token")
+			ambient := false
+			if raw == "" && s.ReadCookies {
+				raw, _ = c.Cookie("x-token")
+				ambient = raw != ""
+			}
+			p, err = s.Authenticate(c.Request.Context(), raw)
+			if err == nil && ambient && c.Request.Method != http.MethodGet && c.Request.Method != http.MethodHead && c.Request.Method != http.MethodOptions {
+				c.AbortWithStatusJSON(403, gin.H{"code": 403, "msg": "business writes require explicit credentials"})
+				return
+			}
 		}
 		if err != nil {
 			status := 503

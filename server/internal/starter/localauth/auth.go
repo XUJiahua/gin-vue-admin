@@ -26,13 +26,14 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 type Service struct {
-	db     *gorm.DB
-	key    []byte
-	issuer string
+	ReadCookies bool
+	db          *gorm.DB
+	key         []byte
+	issuer      string
 }
 
 func New(db *gorm.DB, key, issuer string) *Service {
-	return &Service{db.Session(&gorm.Session{Logger: logger.Discard}), []byte(key), issuer}
+	return &Service{db: db.Session(&gorm.Session{Logger: logger.Discard}), key: []byte(key), issuer: issuer}
 }
 func (s *Service) Issue(id uint, uid uuid.UUID, username, nickname string) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{UUID: uid, ID: id, Username: username, NickName: nickname, RegisteredClaims: jwt.RegisteredClaims{ID: uuid.NewString(), Issuer: s.issuer, Audience: jwt.ClaimStrings{"GVA"}, NotBefore: jwt.NewNumericDate(time.Now().Add(-time.Second)), ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))}}).SignedString(s.key)

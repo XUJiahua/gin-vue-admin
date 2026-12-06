@@ -10,7 +10,7 @@ pnpm 的 advisory/路径计数与历史 npm 的包漏洞计数口径不同，不
 生产仅支持专用 starterd 发布脚本：真实前端 dist 嵌入 Go 二进制。独立 Nginx 前端、旧二合一镜像和旧 Compose/Kubernetes 模板已退役。
 
 选择背景：上游原本固定 pnpm，Starter 先前建立 npm 锁和 CI 后未统一 legacy Docker，
-接手审查发现后，用户明确要求回归上游 pnpm。迁移范围与验收见 [pnpm-task.md](pnpm-task.md)。
+接手审查发现后，用户明确要求回归上游 pnpm。迁移范围与验收见 执行证据保留在 Git 历史。
 采用官方 [import](https://pnpm.io/10.x/cli/import) 与 [frozen install](https://pnpm.io/10.x/cli/install)；
 审计格式依据 [pnpm 10 audit](https://pnpm.io/10.x/cli/audit)。
 导入检查确认全部 466 个唯一包版本及 integrity 保持一致；@popperjs/core 原本就是 @sxzz/popperjs-es 的 alias，
