@@ -13,7 +13,8 @@ import uuid
 from starter_fixture import CORE_MODULES, bootstrap_plan, role_id
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'starter-release'
+OUT = Path(os.environ.get('STARTER_RELEASE_DIR', str(ROOT / 'starter-release')))
+if not OUT.is_absolute(): OUT = ROOT / OUT
 REPORT = OUT / 'verification'
 PG = os.environ.get('STARTER_DELIVERY_POSTGRES_CONTAINER', '')
 PASSWORD = 'starter-delivery-ci-password'
