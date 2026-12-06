@@ -174,3 +174,5 @@
 - 新审计detail FK使原DROP audit table夹具成为非法DDL；替换为实际Create callback存储错误注入，保留create/update/delete领域回滚独立断言，未skip或放宽结果。
 - 客户端前置modern-web-guidance search已实际执行并retrieve forms/accessibility/responsive-table，原文保存在任务scratch；当前生成JS仅当前版本说明更新，静态授权UI/有效动作投影留里程碑4。
 这是便于clean tracked源码运行独立verifier的检查点；有效receipt owner/缺role/漏read mutants与PG混合快照mutant仍须实际运行。旧runtime/e2e/其他历史fixtures和完整CI尚待切换，未宣称里程碑2或10AC全部完成。
+
+- 独立verifier首次启动被starter-app元数据的旧固定tenant-membership/v1拦住，未执行候选，不能记作安全suite失败或通过。已将foundation/base-lock收敛为唯一当前v3/tenant-permissions-v1、删除v1/v2仓库/格式选择支路；无兼容reader。当前元数据与固定contract一并提交后按clean HEAD重跑。

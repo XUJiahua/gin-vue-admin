@@ -1,6 +1,6 @@
 {
-  "format": "starter-foundation/v1",
-  "compatibilityMajor": 2,
+  "format": "starter-foundation/v3",
+  "compatibilityMajor": 3,
   "moduleContract": "starter-crud/v1",
   "authorizationPolicy": "tenant-permissions-v1",
   "repository": "https://github.com/XUJiahua/gin-vue-admin-v2.git",
@@ -8,8 +8,5 @@
   "upstreamCommit": "dcac232afb56d17c167840f69864d2765c2ca512",
   "upgradeMethod": "reviewed-git-merge",
   "automaticGrant": false,
-  "schemaLineages": [
-    "historical-v1-preserved",
-    "starter-independent-v2"
-  ]
+  "schemaManifest": "starter-current"
 }

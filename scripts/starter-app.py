@@ -9,11 +9,10 @@ import re
 import subprocess
 import sys
 
-FORMAT = 'starter-base-lock/v1'
+FORMAT = 'starter-base-lock/v3'
 MODULE = 'starter-crud/v1'
-POLICY = 'tenant-membership-v1'
+POLICY = 'tenant-permissions-v1'
 REPOSITORY = 'https://github.com/XUJiahua/gin-vue-admin-v2.git'
-LEGACY_REPOSITORY = 'https://github.com/XUJiahua/gin-vue-admin.git'
 UPSTREAM = 'dcac232afb56d17c167840f69864d2765c2ca512'
 LOCK = 'starter.base.json'
 MIGRATIONS = 'server/internal/starter/migrate/sql/'
@@ -70,9 +69,10 @@ def compatibility(repo, sha):
     if f'const Version = "{MODULE}"' not in source or f'const Policy = "{POLICY}"' not in source:
         raise Invalid('unsupported module or authorization policy contract')
     contract = git(repo, 'show', sha + ':contracts/starter.json', check=False)
+    if contract.returncode != 0: raise Invalid('current foundation contract is required')
     if contract.returncode == 0:
         value = decode(contract.stdout)
-        if not isinstance(value,dict) or value.get('format') != 'starter-foundation/v1' or type(value.get('compatibilityMajor')) is not int or value.get('compatibilityMajor') not in (1,2) or value.get('moduleContract') != MODULE or value.get('authorizationPolicy') != POLICY or value.get('automaticGrant') is not False:
+        if not isinstance(value,dict) or value.get('format') != 'starter-foundation/v3' or type(value.get('compatibilityMajor')) is not int or value.get('compatibilityMajor') != 3 or value.get('moduleContract') != MODULE or value.get('authorizationPolicy') != POLICY or value.get('automaticGrant') is not False:
             raise Invalid('unsupported foundation compatibility contract')
 
 def decode(data):
@@ -93,8 +93,7 @@ def decode(data):
 def lock(repo, sha, name):
     compatibility(repo, sha)
     migrations=tree(repo,sha)
-    independent=any('/v2/' in path for path in migrations)
-    return {'format': 'starter-base-lock/v2' if independent else FORMAT, 'application': name, 'repository': REPOSITORY if independent else LEGACY_REPOSITORY, 'upstreamCommit': UPSTREAM, 'baseCommit': sha, 'compatibilityMajor': 2 if independent else 1, 'moduleContract': MODULE, 'authorizationPolicy': POLICY, 'coreMigrations': migrations}
+    return {'format': FORMAT, 'application': name, 'repository': REPOSITORY, 'upstreamCommit': UPSTREAM, 'baseCommit': sha, 'compatibilityMajor': 3, 'moduleContract': MODULE, 'authorizationPolicy': POLICY, 'coreMigrations': migrations}
 
 
 def read_lock(repo):
