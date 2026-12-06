@@ -199,3 +199,20 @@ test('delayed logout completes before replacement password or SSO authentication
   await expect(page).toHaveURL(/#\/starter/)
   expect(calls).toEqual(['logout-start', 'password-login'])
 })
+
+test('failed logout locks business requests until explicit successful retry', async ({ page }) => {
+  await context(page); await page.goto('/#/starter/projects')
+  let attempts = 0
+  await page.route('**/api/starter/auth/logout', (route) => ++attempts === 1 ? route.abort('failed') : route.fulfill({ json: { code: 0 } }))
+  await page.getByRole('button', { name: '退出登录' }).click()
+  await expect(page.getByText('退出结果未知，已锁定操作，请重试退出。')).toBeVisible()
+  let business = 0
+  await page.route('**/api/should-not-run', (route) => { business++; return route.fulfill({ json: { code: 0 } }) })
+  const result = await page.evaluate(async () => {
+    const { default: request } = await import('/src/api/starter/client.js')
+    try { await request({ url: '/should-not-run', method: 'post' }); return 'accepted' } catch { return 'locked' }
+  })
+  expect(result).toBe('locked'); expect(business).toBe(0)
+  await page.getByRole('button', { name: '退出登录' }).click()
+  await expect(page).toHaveURL(/#\/login/)
+})
