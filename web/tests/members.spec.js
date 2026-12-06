@@ -29,7 +29,7 @@ test('manager creates, edits, revokes and restores shared business access', asyn
   await signIn(page)
   await page.getByRole('link', { name: '成员管理', exact: true }).click()
   await expect(page.getByRole('heading', { name: '成员管理' })).toBeVisible()
-  await expect(page.getByRole('combobox', { name: '管理租户' })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: '当前租户' })).toBeVisible()
   const headers = { 'x-token': await token(page) }
   expect((await page.request.get('/api/starter/tenants/beta/members', { headers })).status()).toBe(403)
   await page.getByRole('button', { name: '添加成员' }).click()

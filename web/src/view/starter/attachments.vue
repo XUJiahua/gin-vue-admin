@@ -5,7 +5,7 @@
     <el-empty v-else-if="!loading && !memberships.length" description="你还没有附件访问权限，请联系管理员。" />
     <section v-else>
       <div class="toolbar">
-        <el-button :disabled="loading" @click="refresh">刷新权限</el-button>
+        <el-button :disabled="loading" @click="refresh">刷新数据</el-button>
       </div>
       <div class="toolbar">
         <input ref="fileInput" type="file" aria-label="选择附件" :disabled="loading || !canUpload" @change="pickFile">

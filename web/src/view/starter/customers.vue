@@ -5,7 +5,7 @@
     <el-empty v-else-if="!loading && !memberships.length" description="你还没有客户访问权限，请联系管理员。" />
     <section v-else>
       <div class="toolbar">
-        <el-button :disabled="loading" @click="refresh">刷新权限</el-button>
+        <el-button :disabled="loading" @click="refresh">刷新数据</el-button>
         <el-button type="primary" :disabled="loading || !canCreate" @click="create">新建客户</el-button>
       </div>
       <el-alert v-if="!canRead" title="当前授权不允许读取客户列表。" type="info" :closable="false" />

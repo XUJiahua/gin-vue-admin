@@ -6,7 +6,7 @@ async function login(page, username = 'delivery.alice') {
   await page.getByPlaceholder('请输入用户名').fill(username)
   await page.getByPlaceholder('请输入密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: /登\s*录/ }).click()
-  await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '工作台' })).toBeVisible()
 }
 const headers = async (page) => ({ 'x-token': await page.evaluate(() => localStorage.getItem('token')) })
 test('release frontend at root uses real API and private customer CRUD', async ({ page }) => {

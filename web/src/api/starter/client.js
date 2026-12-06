@@ -15,6 +15,7 @@ export default async function request(config) {
     if (response.data.code !== 0) throw Object.assign(new Error(response.data.msg || '请求失败'), { response })
     return response.data
   } catch (err) {
+    if (!session.sameSession(stamp)) throw new StaleResponse()
     // A 401 belongs to the session even when its tenant/view was left.
     if (err.response?.status === 401 && !config.publicRequest) session.invalidate(stamp)
     else if (!session.sameSession(stamp) || (!config.sessionOnly && !session.current(stamp))) throw new StaleResponse()

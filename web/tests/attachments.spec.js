@@ -44,7 +44,7 @@ test('mapped legacy bytes stay private; owner uploads, downloads, renames, revok
   await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/i }).click()
   await expect(row(page, 'Renamed browser.txt')).toHaveCount(0)
   expect((await page.request.get(`/api/starter/tenants/alpha/attachments/${created.id}/content`, { headers: await headers(page) })).status()).toBe(404)
-  const select = page.getByRole('combobox', { name: '附件租户' })
+  const select = page.getByRole('combobox', { name: '当前租户' })
   await select.press('Enter')
   await page.getByRole('option', { name: 'beta', exact: true }).click()
   await expect(row(page, 'Beta attachment.txt')).toBeVisible()
@@ -65,7 +65,7 @@ test('tenant reader downloads but cannot upload, rename or revoke', async ({ pag
 
 test('platform operator receives no implicit business attachment access', async ({ page }) => {
   await signIn(page, 'operator')
-  await expect(page.getByText('你还没有附件访问权限，请联系管理员。')).toBeVisible()
+  await expect(page.getByText('403：没有此租户的页面访问权限')).toBeVisible()
   await expect(page.getByRole('button', { name: '上传附件', exact: true })).toHaveCount(0)
   expect((await page.request.get('/api/starter/tenants/alpha/attachments', { headers: await headers(page) })).status()).toBe(403)
 })
@@ -76,14 +76,16 @@ test('stale attachment editor refreshes without overwriting the newer version', 
   const prepared = await page.request.post('/api/starter/tenants/alpha/attachments', { headers: auth, multipart: { file: { name: 'Stale original.txt', mimeType: 'text/plain', buffer: Buffer.from('stale version bytes') } } })
   expect(prepared.status()).toBe(200)
   const original = (await prepared.json()).data
-  await page.getByRole('button', { name: '刷新权限', exact: true }).click()
+  await page.getByRole('button', { name: '刷新数据', exact: true }).click()
   await row(page, original.name).getByRole('button', { name: '重命名', exact: true }).click()
   const newer = await page.request.patch(`/api/starter/tenants/alpha/attachments/${original.id}`, { headers: auth, data: { name: 'Newer name.txt', version: original.version } })
   expect(newer.status()).toBe(200)
   await page.getByRole('dialog').getByRole('textbox', { name: '文件名称' }).fill('Must not overwrite.txt')
   await page.getByRole('dialog').getByRole('button', { name: '保存', exact: true }).click()
-  await expect(page.getByRole('dialog')).not.toBeVisible()
-  await expect(page.getByText('附件已变化，请刷新后重新操作。')).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: '文件名称' })).toHaveValue('Must not overwrite.txt')
+  await expect(page.getByRole('dialog').getByText('版本已变化。输入已保留，请刷新并重新确认后操作。')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click()
+  await page.getByRole('button', { name: '刷新数据', exact: true }).click()
   await expect(row(page, 'Newer name.txt')).toBeVisible()
   const latest = (await (await page.request.get(`/api/starter/tenants/alpha/attachments/${original.id}`, { headers: auth })).json()).data
   expect(latest).toMatchObject({ name: 'Newer name.txt', version: original.version + 1 })
