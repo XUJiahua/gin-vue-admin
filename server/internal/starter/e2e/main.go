@@ -176,11 +176,18 @@ func main() {
 	if issuer := os.Getenv("STARTER_E2E_KEYCLOAK_ISSUER"); issuer != "" {
 		must(os.Setenv("STARTER_E2E_OIDC_KEY", base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef"))))
 		must(os.Setenv("STARTER_E2E_OIDC_SECRET", "starter-e2e-client-secret"))
-		global.GVA_CONFIG.Starter.OIDC = config.StarterOIDC{PublicBaseURL: "http://127.0.0.1:18080/api", SessionKeyEnv: "STARTER_E2E_OIDC_KEY", Providers: []config.StarterOIDCProvider{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecretEnv: "STARTER_E2E_OIDC_SECRET"}}}
+		global.GVA_CONFIG.Starter.OIDC = config.StarterOIDC{PublicBaseURL: "http://127.0.0.1:" + webPort() + "/api", SessionKeyEnv: "STARTER_E2E_OIDC_KEY", Providers: []config.StarterOIDCProvider{{ID: "keycloak", Label: "Keycloak", Issuer: issuer, ClientID: "starter-web", ClientSecretEnv: "STARTER_E2E_OIDC_SECRET"}}}
 		must(externalauth.Bind(context.Background(), db, issuer, "00000000-0000-0000-0000-000000000001", "gva:"+aliceUUID, false))
 	}
 	must(global.GVA_CONFIG.ValidateStarter())
 	gin.SetMode(gin.TestMode)
 	engine := initialize.Routers()
 	log.Fatal(http.ListenAndServe("127.0.0.1:18888", engine))
+}
+
+func webPort() string {
+	if p := os.Getenv("STARTER_E2E_WEB_PORT"); p != "" {
+		return p
+	}
+	return "18080"
 }

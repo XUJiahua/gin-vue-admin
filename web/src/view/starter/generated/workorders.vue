@@ -13,6 +13,7 @@
         <el-table-column prop="status" label="状态" min-width="120" />
         <el-table-column prop="priority" label="优先级" min-width="120" />
         <el-table-column prop="urgent" label="紧急" min-width="120" />
+        <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link :disabled="loading || !canWrite(row)" @click="open(row)">编辑</el-button>
@@ -51,10 +52,11 @@
 </template>
 
 <script setup>
+import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
-import { usePageContext, useDirty, errorText } from '@/starter/page'
+import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal: subject, tenant, available } = usePageContext()
 import * as api from '@/api/starter/generated/workorders'
 
@@ -69,7 +71,7 @@ const canCreate = computed(() => ['own', 'tenant'].includes(member.value?.writeS
 const canWrite = (row) => member.value?.writeScope === 'tenant' || (member.value?.writeScope === 'own' && row.ownerId === subject.value)
 async function load() {
   const current = ++requestId
-  if (!tenant.value || !['own', 'tenant'].includes(member.value?.readScope)) return
+  if (!available.value || !tenant.value || !['own', 'tenant'].includes(member.value?.readScope)) return
   loading.value = true
   error.value = ''
   try {
@@ -109,6 +111,7 @@ async function destroy(row) {
     await mutate(() => api.remove(target, row), target)
   } catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }
+usePageLoader(load)
 onMounted(load)
 
 </script>

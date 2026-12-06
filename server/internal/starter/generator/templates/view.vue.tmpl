@@ -10,7 +10,8 @@
       </div>
       <el-table v-loading="loading" :data="rows" empty-text="暂无可访问的{{html .Label}}">
 {{range .Fields}}        <el-table-column prop="{{.Name}}" label="{{html .Label}}" min-width="120" />
-{{end}}        <el-table-column label="操作" width="180">
+{{end}}        <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
+        <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link :disabled="loading || !canWrite(row)" @click="open(row)">编辑</el-button>
             <el-button link type="danger" :disabled="loading || !canWrite(row)" @click="destroy(row)">删除</el-button>
@@ -40,10 +41,11 @@
 </template>
 
 <script setup>
+import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { computed, onMounted, ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
-import { usePageContext, useDirty, errorText } from '@/starter/page'
+import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal: subject, tenant, available } = usePageContext()
 import * as api from '@/api/starter/generated/{{.Name}}'
 
@@ -58,7 +60,7 @@ const canCreate = computed(() => ['own', 'tenant'].includes(member.value?.writeS
 const canWrite = (row) => member.value?.writeScope === 'tenant' || (member.value?.writeScope === 'own' && row.ownerId === subject.value)
 async function load() {
   const current = ++requestId
-  if (!tenant.value || !['own', 'tenant'].includes(member.value?.readScope)) return
+  if (!available.value || !tenant.value || !['own', 'tenant'].includes(member.value?.readScope)) return
   loading.value = true
   error.value = ''
   try {
@@ -95,6 +97,7 @@ async function destroy(row) {
     await mutate(() => api.remove(target, row), target)
   } catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }
+usePageLoader(load)
 onMounted(load)
 
 </script>

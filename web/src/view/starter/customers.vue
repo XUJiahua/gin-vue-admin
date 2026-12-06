@@ -13,6 +13,7 @@
         <el-table-column prop="name" label="客户名称" min-width="220" />
         <el-table-column prop="phone" label="联系方式" min-width="200" />
         <el-table-column prop="updatedAt" label="更新时间" min-width="220" />
+        <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180"><template #default="{ row }">
           <el-button link :disabled="loading || !canWrite(row)" @click="edit(row)">编辑</el-button>
           <el-button link type="danger" :disabled="loading || !canWrite(row)" @click="remove(row)">删除</el-button>
@@ -31,8 +32,9 @@
   </PageContainer>
 </template>
 <script setup>
+import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { usePageContext, useDirty, errorText } from '@/starter/page'
+import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal, tenant, capabilities, available } = usePageContext()
 const subject = principal
 
@@ -49,7 +51,7 @@ const canCreate = computed(() => ['own', 'tenant'].includes(member.value?.writeS
 const canWrite = (row) => member.value?.writeScope === 'tenant' || (member.value?.writeScope === 'own' && row.ownerId === subject.value)
 async function load() {
   const current = ++requestId
-  if (!tenant.value || !canRead.value) return
+  if (!available.value || !tenant.value || !canRead.value) return
   loading.value = true; error.value = ''
   try { const response = await listCustomers(tenant.value, offset.value); if (current === requestId) rows.value = response.data || [] }
   catch (err) { if (current === requestId) error.value = errorText(err) }
@@ -75,6 +77,7 @@ async function remove(row) {
   try { await ElMessageBox.confirm(`确认删除客户“${row.name}”？`, '删除客户'); await mutate(() => deleteCustomer(target, row), target) }
   catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }
+usePageLoader(load)
 onMounted(refresh)
 </script>
 <style scoped>

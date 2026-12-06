@@ -16,6 +16,7 @@
         <el-table-column prop="name" label="文件名称" min-width="240" />
         <el-table-column label="大小" width="130"><template #default="{ row }">{{ row.sizeBytes }} bytes</template></el-table-column>
         <el-table-column prop="createdAt" label="创建时间" min-width="220" />
+        <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="240">
           <template #default="{ row }">
             <el-button link :disabled="loading" @click="download(row)">下载</el-button>
@@ -40,8 +41,9 @@
   </PageContainer>
 </template>
 <script setup>
+import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { usePageContext, useDirty, errorText } from '@/starter/page'
+import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal, tenant, capabilities, available } = usePageContext()
 const subject = principal
 
@@ -66,7 +68,7 @@ function pickFile(event) {
 }
 async function load() {
   const current = ++requestId
-  if (!tenant.value || !canRead.value) return
+  if (!available.value || !tenant.value || !canRead.value) return
   loading.value = true
   error.value = ''
   try { const response = await listAttachments(tenant.value, offset.value); if (current === requestId) rows.value = response.data || [] }
@@ -111,6 +113,7 @@ async function download(row) {
     } else error.value = errorText(err)
   } finally { loading.value = false }
 }
+usePageLoader(load)
 onMounted(refresh)
 </script>
 <style scoped>

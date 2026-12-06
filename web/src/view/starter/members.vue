@@ -54,7 +54,7 @@
 
 <script setup>
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { usePageContext, useDirty, errorText } from '@/starter/page'
+import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { tenant, capabilities, available } = usePageContext()
 const tenants = computed(() => capabilities.value.managedTenants || [])
 
@@ -75,7 +75,7 @@ function handleError(err) {
 }
 async function load() {
   const current = ++requestId
-  if (!tenant.value) return
+  if (!available.value || !tenant.value) return
   loading.value = true
   error.value = ''
   try {
@@ -113,6 +113,7 @@ async function save() {
     handleError(err)
   } finally { loading.value = false }
 }
+usePageLoader(load)
 onMounted(refresh)
 </script>
 

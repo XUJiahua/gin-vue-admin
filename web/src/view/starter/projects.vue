@@ -10,6 +10,7 @@
       <el-table v-loading="loading" :data="rows" empty-text="暂无可访问的项目">
         <el-table-column prop="title" label="项目名称" min-width="200" />
         <el-table-column prop="updatedAt" label="更新时间" min-width="220" />
+        <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link type="primary" :disabled="!canWrite(row) || loading" @click="edit(row)">编辑</el-button>
@@ -33,8 +34,9 @@
 </template>
 
 <script setup>
+import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { usePageContext, useDirty, errorText } from '@/starter/page'
+import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal, tenant, available } = usePageContext()
 const subject = principal
 
@@ -54,7 +56,7 @@ const canWrite = (row) => membership.value?.writeScope === 'tenant' ||
 
 async function load() {
   const current = ++requestId
-  if (!tenant.value || !['own', 'tenant'].includes(membership.value?.readScope)) return
+  if (!available.value || !tenant.value || !['own', 'tenant'].includes(membership.value?.readScope)) return
   loading.value = true
   error.value = ''
   try {
@@ -91,6 +93,7 @@ async function remove(row) {
     await mutate(() => deleteProject(target, row), target)
   } catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }
+usePageLoader(load)
 onMounted(load)
 
 </script>

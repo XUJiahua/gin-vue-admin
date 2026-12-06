@@ -4,22 +4,28 @@ import { application, chooseTenant, commitNavigation, refreshContext } from './c
 import { pages } from './modules'
 import { canEnter } from './modules/registry'
 let navigationSeq = 0
+let confirmation = null
 const proposals = new WeakMap()
 export const requestNavigation = (router, location) => router.push(location)
 export function installApplicationNavigation(router) {
   router.beforeEach(async (to) => {
     if (!to.meta.starterBusiness && !application.location) return true
     const seq = ++navigationSeq
+    if (to.meta.starterBusiness && !application.context) {
+      try { await refreshContext() }
+      catch { return session.state.status === 'expired' ? { name: 'Login', query: { redirect: to.fullPath } } : true }
+    }
+    const tenant = to.meta.starterBusiness ? chooseTenant(to) : ''
+    const page = pages.find((p) => p.name === to.name)
+    if (page && application.location && tenant !== application.tenant && !canEnter(page, application.context, tenant)) {
+      return { path: '/starter', query: { tenant } }
+    }
     if (application.dirty && to.fullPath !== application.location) {
-      try { await ElMessageBox.confirm('尚有未保存修改，离开将丢失输入。', '离开页面', { confirmButtonText: '离开', cancelButtonText: '继续编辑', closeOnHashChange: false, type: 'warning' }) }
+      try { await (confirmation ||= ElMessageBox.confirm('尚有未保存修改，离开将丢失输入。', '离开页面', { confirmButtonText: '离开', cancelButtonText: '继续编辑', closeOnHashChange: false, type: 'warning' }).finally(() => { confirmation = null })) }
       catch { return false }
     }
     if (seq !== navigationSeq) return false
     if (!to.meta.starterBusiness) return true
-    try { if (!application.context) await refreshContext() }
-    catch { return session.state.status === 'expired' ? { name: 'Login', query: { redirect: to.fullPath } } : true } // Frame presents unavailable/retry, never half context.
-    if (seq !== navigationSeq) return false
-    const tenant = chooseTenant(to)
     proposals.set(to, tenant)
     return true
   })
