@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Two disposable applications upgrade from exact P3 to P4 Git SHAs, no remote writes."""
 import argparse
+import io
+import tarfile
 import hashlib
 import importlib.util
 import json
@@ -180,8 +182,14 @@ def main():
     with tempfile.TemporaryDirectory(prefix='starter-two-apps-') as directory:
         tmp=Path(directory)
         generator=tmp / 'startergen';verifier=tmp / 'starterverify'
+        # Historical seven-file applications keep their baseline verifier. A v1
+        # receipt is not silently relabelled v2; fresh v2 installation is a
+        # separate real starter-app/embedded-PG acceptance path.
+        historical=tmp/'historical-tools';historical.mkdir()
+        with tarfile.open(fileobj=io.BytesIO(run(['git','archive',config['baseCommit']]))) as archive:
+            archive.extractall(historical,filter='data')
         for binary,package in [(generator,'startergen'),(verifier,'starterverify')]:
-            run(['go','build','-o',str(binary),'./cmd/'+package],cwd=ROOT / 'server')
+            run(['go','build','-o',str(binary),'./cmd/'+package],cwd=historical / 'server')
         apps=[application(tmp,reports,generator,verifier,setup,config) for setup in config['applications']]
     (reports / 'report.json').write_text(json.dumps({'format':'starter-evolution-verification/v1','status':'passed','applications':apps,'acceptanceChecks':{'passed':112,'expected':112},'limits':['two synthetic independent local apps','no arbitrary upstream compatibility guarantee','no production deploy or automatic merge','module activation/role ACL explicit per app']},indent=2)+'\n')
     print(json.dumps({'status':'passed','applications':2,'acceptance':'112/112','businessFilesChanged':0}))
