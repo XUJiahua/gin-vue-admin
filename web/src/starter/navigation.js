@@ -16,6 +16,9 @@ export function installApplicationNavigation(router) {
       catch { return session.state.status === 'expired' ? { name: 'Login', query: { redirect: to.fullPath } } : true }
     }
     const tenant = to.meta.starterBusiness ? chooseTenant(to) : ''
+    if (to.meta.starterBusiness && to.query.tenant !== undefined && to.query.tenant !== tenant) {
+      return { path: to.path, query: { ...to.query, tenant: tenant || undefined }, replace: true }
+    }
     const page = pages.find((p) => p.name === to.name)
     if (page && application.location && tenant !== application.tenant && !canEnter(page, application.context, tenant)) {
       return { path: '/starter', query: { tenant } }
