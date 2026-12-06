@@ -208,6 +208,7 @@ def main():
     parser.add_argument('--target-commit',help='explicit full current foundation SHA; defaults to pinned P4 fixture')
     args=parser.parse_args()
     config=json.loads((ROOT / 'contracts/upgrade-fixture.json').read_text())
+    historical_tool_commit=config['targetCommit'] # original P4 seven-file generator, before any target override
     if args.target_commit:
         config['targetCommit']=args.target_commit
     assert config['format']=='starter-upgrade-fixture/v1'
@@ -222,11 +223,11 @@ def main():
         # receipt is not silently relabelled v2; fresh v2 installation is a
         # separate real starter-app/embedded-PG acceptance path.
         historical=tmp/'historical-tools';historical.mkdir()
-        with tarfile.open(fileobj=io.BytesIO(run(['git','archive',config['baseCommit']]))) as archive:
+        with tarfile.open(fileobj=io.BytesIO(run(['git','archive',historical_tool_commit]))) as archive:
             archive.extractall(historical,filter='data')
         for binary,package in [(generator,'startergen'),(verifier,'starterverify')]:
             run(['go','build','-o',str(binary),'./cmd/'+package],cwd=historical / 'server')
         apps=[application(tmp,reports,generator,verifier,historical/'scripts/verify-generated-web.mjs',setup,config) for setup in config['applications']]
-    (reports / 'report.json').write_text(json.dumps({'format':'starter-evolution-verification/v1','status':'passed','applications':apps,'acceptanceChecks':{'passed':112,'expected':112},'limits':['two synthetic independent local apps','no arbitrary upstream compatibility guarantee','no production deploy or automatic merge','module activation/role ACL explicit per app']},indent=2)+'\n')
+    (reports / 'report.json').write_text(json.dumps({'format':'starter-evolution-verification/v1','status':'passed','historicalToolCommit':historical_tool_commit,'applications':apps,'acceptanceChecks':{'passed':112,'expected':112},'limits':['two synthetic independent local apps','no arbitrary upstream compatibility guarantee','no production deploy or automatic merge','module activation/role ACL explicit per app']},indent=2)+'\n')
     print(json.dumps({'status':'passed','applications':2,'acceptance':'112/112','businessFilesChanged':0}))
 if __name__=='__main__':main()
