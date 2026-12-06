@@ -119,3 +119,6 @@
 已形成plans/003-starter-roles-and-oidc.md和纯术语CONTEXT.md；执行契约当前scope/12项AC/权限矩阵/schema/验证与PR顺序已改为003，002原文保留历史。
 具体推荐包括逐key scope并集再与membership相交、独立operator审阅委派模板/受限runtime分配、完整role/holder影响、自我提升与最后管理员、membership enabled+generation、旧tenant显式兼容/新tenant强制roles、生成策略与receipt版本、两lineage追加迁移，以及OIDC同本地角色的真实管理测试。没有RBAC源码或自动外部role grant。
 独立本地evolution已通过：target4c011c643291b249116ae5877eedfc49c8cef745，两应用112/112、businessFilesChanged=0；报告只证明兼容快照，不把它当作003角色接入完成。
+
+- 设计自洽核对补齐：一份独立模板必须完整覆盖整次写入，避免多模板操作/范围拼接；管理动作前置read、Namespace admin ceiling、enabled权限项、账号选择器、SQLite写意图锁和membership DTO兼容语义明确。旧CLI grant/SetManager也纳入最后管理员写后检查；离线operator权限与HTTP自我提升边界分开说明。设计未执行DDL/新增Role测试或修改RBAC源码。
+- 已直接查询GitHub：`gh run list -R XUJiahua/gin-vue-admin-v2 --commit ade7466220a0a1b91d49766b15c727cee8c49095 --json databaseId,workflowName,status,conclusion,url,headSha`，Starter CI run47628454074 completed/success：https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074 。它只对应该cleanup快照，不覆盖003新scope，也不覆盖之后d247d644收尾。

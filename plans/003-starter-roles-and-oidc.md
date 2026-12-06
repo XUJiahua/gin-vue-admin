@@ -30,7 +30,7 @@ Namespace为`platform`或精确`tenant:<tenantID>`。角色及binding只属于�
 对单个业务key p：
 
 ```
-R(p) = max(roleGrant[p].range for enabled, current-generation bindings in this exact namespace)
+R(p) = max(enabledRoleGrant[p].range for enabled roles and current-generation bindings in this exact namespace)
 M(p) = membership.readScope  (read/list/get/download)
      = membership.writeScope (create/update/delete/domain mutation)
 E(p) = min(R(p), M(p))
@@ -38,7 +38,7 @@ E(p) = min(R(p), M(p))
 
 先验证Principal/live account与有效membership；没有允许项或E=none返回403。
 SQL先固定tenant，E=own再固定owner=Principal.subject，之后才分页/查单条。范围外单条仍404。
-角色只能缩小membership上限；platform角色完全不参与tenant业务R(p)。
+角色只能缩小membership上限；platform角色完全不参与tenant业务R(p)。管理write动作还要求对应read；binding.write同时要求roles.read和bindings.read，members.manage要求members.read。依赖逐key求交，不自动向角色补权限。
 
 | 当前角色允许项 | Membership上限 | 结果 |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ HTTP角色矩阵不能创建/修改/复制这些模板。模板生效须其附�
 
 模板包含精确Namespace、可授予key逐项max range、可编辑角色/可分配binding两个独立操作标志、目标subject选择规则、
 允许再次分配的行政角色UUID白名单，以及membership read/write上限（若具备成员委派）。不允许未来keys通配、tenant通配或跨Namespace扩大。
+同一actor可能持有多份模板；首版要求存在**一份**启用模板完整覆盖一次写入的key/range、操作标志、目标条件和行政角色白名单，不能把A模板的操作资格与B模板的宽范围拼接。多角色业务允许项仍按第2节并集；委派模板是独立约束，不适用业务并集。若要分开执行，逐次验证整项post-image，不能用分批写绕过完整覆盖。
 行政binding的额外覆盖算法为：候选完整data grants、模板key×max range/操作标志、membership ceilings和可再分配行政role IDs，逐项都是actor模板的子集；目标选择条件不能更宽。允许白名单引用自身行政role UUID以便管理员增补其他管理员，但不给自己新增binding，也不引入角色继承。
 platform模板的目标是明确允许的live本地账号；tenant模板只能指向同tenant的有效member。
 新持有人获得行政角色属于显式授权分配，必须覆盖该角色的完整委派模板；不是“拥有一个permission即可授权”。
@@ -107,11 +108,15 @@ operator的既有`grant`仍是明确离线操作，只改membership，不暗中�
 
 ### 最后管理员
 
-platform激活后至少保留一个**本地启用账号 + 有效平台行政binding + 完整平台管理keys + 可再次分配行政角色的模板**。
-tenant激活要求至少一个同tenant的授权管理员；成员管理启用时，还须至少一个可实际执行members.manage的Manager。
+每个初始化计划记录有限的Namespace admin ceiling（keys/ranges、可再分配行政role IDs及成员委派上限），不是未来keys通配。platform ceiling只有platform管理keys，不含tenant数据。
+platform激活后至少保留一个**本地启用账号 + 有效平台行政binding + 完整平台管理keys + 覆盖admin ceiling且可再次分配行政角色的模板**。
+tenant激活要求至少一个同tenant、具有完整tenant管理keys且覆盖该tenant admin ceiling的授权管理员；成员管理启用时，还须至少一个具有有效membership、members.read/manage、Manager grant及成员委派上限的可用Manager。新Module/key不自动扩展该ceiling；启用前由operator审阅更新目录快照与模板。
 角色/绑定/模板/成员撤销及将来的账号停用入口，都在同一Namespace锁下检验写后集合，不能并发删光。失败409并回滚审计和变更。
 未初始化Namespace为零管理员，仅operator bootstrap可创建首位；没有默认管理员或HTTP兜底bootstrap。
 profile由角色承载，撤销行政role/binding会立即撤销该持有人的委派资格；已经合法授给其他人的业务binding不因授予者离任自动消失，须显式撤销目标binding/role。profile在所有持有人间共享，operator变更也执行影响预览/自我提升/最后管理员检查，不能用模板更新间接绕过。
+
+现有`members.SetManager`与CLI `grant`必须进入相同Namespace写事务/锁及写后管理员检查，不能保留绕过保护的旧upsert路径；离线身份不豁免最后管理员保护。operator恢复先增加合格替代管理员再撤销旧者，或以精确SHA计划把Namespace显式设为拒绝访问的uninitialized，不能生成无管理员但仍开放的roles-v1。尚无HTTP账号停用入口；本轮不新建账号后台。直接operator SQL或IdP全员停用属于受信任运维/外部故障边界，不能宣称被应用事务防住。
+HTTP自我提升规则使用当前本地Principal；operator独立身份为`operator:starterctl`，bootstrap/profile/adopt计划必须显式列出全部本地受益subject并审计，不假装离线root authority是普通用户委派。用户自助HTTP没有operator冒充入口；operator计划也不能绕过最后管理员、目录、Namespace和数据不自动授权约束。
 
 该保护保证本地授权配置可管理，不声称能事务化保证外部IdP可用性。IdP停用所有外部管理员时，由显式离线恢复计划处理；不回退认证。
 
@@ -124,6 +129,7 @@ profile由角色承载，撤销行政role/binding会立即撤销该持有人的�
 - 管理型零数据member：enabled=true，read/write均none，只能由明确计划/受限成员管理动作创建；不授予业务数据。
 - 撤销：enabled=false、scopes=none/none、generation递增；相关binding必须匹配当前generation。
 - 重新`grant`会启用membership，但旧generation的role绑定不自动复活；必须显式重绑。仅调整启用member的scope不换generation。
+- membership新DTO可明确enabled=true配合none/none表达零数据成员；enabled=false只允许none/none。旧调用省略enabled时保留原规则：任一scope非none为启用，none/none为撤销。新版UI区分“收回数据scope”和“停用租户关系”；原Revoke始终停用并换generation，不因普通role分配而启用。
 - 迁移不自动把旧manager变member。manager-only在membership-v1兼容模式维持原行为；切换roles-v1前，
   审阅计划可明确创建零数据membership、分配members keys与受限模板，保留原Manager grant，保证无数据访问提升。
 
@@ -142,11 +148,12 @@ Namespace模式为`uninitialized`、`membership-v1`、`roles-v1`，mode只能ope
   新tenant必须经过显式tenant bootstrap计划进入roles-v1，不能默认落到兼容模式以绕过角色。
 - `grant -tenant/-subject/-read/-write`参数保留，始终只改membership。roles-v1下grant不是角色分配；README/开户验证增加明确role计划步骤。
   legacy模式的旧grant回归仍保留；新模式另验证“只有membership仍403，显式role后才成功”。
-- platform始终使用本地角色管理，没有membership-v1管理后门。首位平台授权必须`access-bootstrap-check/apply`的精确SHA计划和事务审计。
+- platform与新Access管理动作始终使用本地角色管理，没有membership-v1管理后门。首位平台授权必须`access-bootstrap-check/apply`的精确SHA计划和事务审计。
 - `access-adopt-check/apply`先输出每个subject的前后允许项、membership版本/generation、管理型零数据member变更及catalog hash。
   审阅者显式指定角色和绑定；可生成基于membership的**提案**，但绝不在migration/startup自动apply。
 - 默认采用“不丢失现有业务能力”的切换检查：每个启用member在所有已启用Module上，原允许项都被新role覆盖，且不超过membership。
-  有意收权必须逐subject列出并显式ack；没有覆盖不能激活。旧Casbin/平台grant不参与推导。保留能力的默认提案把原read范围映射到各read key、write范围映射到update/delete、create固定own；自定义命令必须在代码Spec声明legacy read/write或复合等价，没有等价定义时阻止激活而非猜测。提案按原scope给raw范围，不偷偷存更宽tenant潜在范围。
+  有意收权必须逐subject列出并显式ack；没有覆盖不能激活。首位平台计划引用已存在的精确本地subject，只赋予明确列出的平台管理keys与有限模板；不创建账号、不授予tenant数据或默认Manager。tenant初始化另列角色、bindings、必要零数据membership及Manager，不与平台bootstrap捆绑暗授。
+旧Casbin/平台grant不参与推导。保留能力的默认提案把原read范围映射到各read key、write范围映射到update/delete、create固定own；自定义命令必须在代码Spec声明legacy read/write或复合等价，没有等价定义时阻止激活而非猜测。提案按原scope给raw范围，不偷偷存更宽tenant潜在范围。
 - 激活前验证所有启用Module已经接入服务端Guard并注册keys。历史v1生成Module不能伪称已接入；需要显式、可审查的服务升级diff后才允许roles-v1。
   未升级Module在roles-v1下拒绝注册/请求，不降级回membership。历史业务文件零变化的evolution只证明兼容模式的数据/源码保留，不假称它已支持新RBAC。混有未接入的旧Module时，不能激活任何tenant的roles-v1；已存在roles-v1的应用启动发现此类Module则拒绝装配。新旧Module声明必须通过独立真实请求测试与review，声明本身不是安全证明。
 
@@ -179,14 +186,15 @@ Role policy suite确定14项：无role的read/create/update/delete；role无memb
   身份/live account、membership、binding generation、role/profile有效性在此集中查询；业务服务仍负责领域输入与version。相同subject若在旧账号表匹配多于一个live账号，Guard拒绝，不用用户名/邮箱挑选。
 - 管理Interface：`New(db, compiledCatalog)`提供ReadRoles/ChangeRole、ReadBindings/ChangeBindings、PreviewImpact；
   operator计划使用同一锁/校验/审计implementation，但只有CLI Adapter能建立operator身份，不能HTTP传body切换。
+  拟新增access-bootstrap-check/apply、access-adopt-check/apply、access-profile-check/apply，apply都要求精确plan SHA和状态前提；GET/POST HTTP没有bootstrap/profile写入口。
 - `runtime`组装完整只读Catalog，检测重复/非法keys和Module authorization revision；Access HTTP Adapter显式注册精确路由。
-  access不import projects等业务Module形成环；共用审计存储可从projects提取窄audit Module，保持原表/审计语义，不顺便改全仓业务模型。
+  access不import projects等业务Module形成环；将现有AuditEvent及requestmeta hook移到窄`internal/starter/audit` Module，`projects.AuditEvent`保留type alias供真实历史生成消费者使用。原表/JSON/事务语义不变，不顺便改其他业务模型。
 - 业务：projects、customers、attachments、members和modules/workorders的service方法接Guard；列表/单条/写入都使用Decision。
   生成模板与独立acceptance/verifier同时更新，不给服务增加“未注入则allow”的可选路径。
 - 前端：`web/src/api/starter/access.js`、`view/starter/access/{index,roles,bindings}.vue`、`starter/modules/access/index.js`。
   一套代码声明导航“授权管理”，内部platform/tenant分区；可访问项来自实时投影，不加载DB菜单或提供active-role selector。
 - 精确路由：`/starter/access/platform/{roles,bindings,permissions}`与
-  `/starter/tenants/:tenantID/access/{roles,bindings,permissions}`。旧`/authority`、`/casbin`管理产品不自动恢复。
+  `/starter/tenants/:tenantID/access/{roles,bindings,permissions}`。另提供各Namespace下只读`assignable-subjects`，要求binding读写keys、模板及所选role完整覆盖后，才按live account/有效member过滤并分页返回subject/显示名/状态；不提供全局手机号/邮箱目录或自动姓名绑定。旧`/authority`、`/casbin`管理产品不自动恢复。
   Role CRUD与允许项更改、binding集合替换使用真实HTTP 400/401/403/404/409/503和既有envelope。
 
 业务Guard以单一SQL快照读取该key的membership/role/binding，避免跨查询混合不同版本的action和range。
@@ -194,8 +202,8 @@ Role policy suite确定14项：无role的read/create/update/delete；role无memb
 
 ### 事务、预览与并发
 
-所有授权状态写先锁Namespace行（PG FOR UPDATE；SQLite即时写事务），多Namespace按platform→tenant排序锁；
-角色、binding、membership版本仍条件更新。角色影响预览含Namespace revision、角色/绑定版本、membership generations、catalog hash；
+所有授权状态写先做只读资格预检，再在事务内重新授权并锁Namespace行；PG FOR UPDATE，SQLite以条件更新Namespace revision先获得数据库写意图锁，不能只依赖进程mutex。失败回滚revision，busy/版本冲突拒绝而不放行。多Namespace按platform→tenant排序锁；
+角色、binding、membership版本仍条件更新。Role create使用Namespace内唯一的服务端canonical name key避免未知结果重试重复创建；UUID仍由服务赋值，删除后以新UUID重建且不继承模板/绑定。角色影响预览含Namespace revision、角色/绑定版本、membership generations、catalog hash；
 提交时锁内重算，预览过期409，不把预览token当授权。批量binding替换要求binding-set hash防丢更新。
 单次HTTP允许项最多256，受影响holder最多1000；超过时拒绝并要求显式operator批量计划，不后台悄悄分批半成功。
 撤权不强制重新登录：下一次实际DB授权读取生效；请求内通过检查后完成的情况必须在测试/文档区分。
@@ -207,15 +215,16 @@ Role policy suite确定14项：无role的read/create/update/delete；role无memb
 
 | 追加对象 | 关键字段/约束 |
 | --- | --- |
-| starter_access_namespaces | kind(platform/tenant)、tenant_id、mode、legacy_compat_eligible/source snapshot、version、authz_revision；platform固定空tenant，tenant非空 |
-| starter_access_roles | UUID、namespace、name/description、enabled、version/timestamps、deleted_at；Namespace不可update |
-| starter_access_role_permissions | role_id、permission_key、range，复合唯一；role的Namespace决定key类型合法性 |
+| starter_access_namespaces | kind(platform/tenant)、tenant_id、mode、legacy_compat_eligible/source snapshot、admin_ceiling/catalog快照、version、authz_revision；platform固定空tenant，tenant非空 |
+| starter_access_roles | UUID、namespace、name/canonical_name_key/description、enabled、version/timestamps、deleted_at；Namespace内未删除名称唯一，Namespace不可update |
+| starter_access_role_permissions | role_id、permission_key、range、enabled，复合唯一；矩阵移除禁用该项，Role整体version保护允许项集合，不依赖runtime DELETE；role的Namespace决定key类型合法性 |
 | starter_access_bindings | namespace、subject、role_id、enabled、membership_generation、version/timestamps；同Namespace composite FK和唯一键 |
 | starter_access_delegation_profiles + grants + administrative-role白名单 | role UUID、精确Namespace、key×max range、operation flags、subject条件、membership ceilings、可分配行政role IDs、version/catalog hash；operator-only写 |
 | starter_access_change_details | audit_event_id、before/after权限/绑定/模板差异、impact/catalog hash；不含password/token/IdP payload |
 | starter_memberships新增 | enabled、generation；原read/write/version保留；scope从none变为非none可启用member但不会改旧binding的generation；旧非none行启用、旧none/none行停用；兼容模式仍维持原manager语义 |
 
 首次迁移只登记既有tenant兼容模式及membership状态，零role/零平台授权seed。
+Namespace(kind,tenant_id)唯一；role引用Namespace，binding以(namespace,role_id)复合FK拒绝跨域；binding唯一(namespace,subject,role_id)，非零generation仅适用于tenant，platform固定不读取tenant membership。role/profile许可key必须在代码Catalog合法，DB另约束range枚举、正version及generation；不得只靠浏览器验证。无账号UUID外键自动级联删除历史授权：解析成唯一live Principal并在服务拒绝歧义，保留审计/历史数据。
 Role/binding/权限/profile与关联AuditEvent同事务；role/binding删除为版本化tombstone，不自动drop旧平台表。
 旧Role→新Role/key的显式导入计划输出未映射URL/通配/跨租户项，必须人工映射或明确排除，不能自动展开`/*`。
 
@@ -328,6 +337,7 @@ python3 scripts/verify-dependencies.py --report-dir /absolute/disposable/depende
 | --- | --- | --- | --- |
 | action与scope | role级宽scope跨动作套用 | 每key独立range并集再与membership相交 | B；A有明确交叉提权反例，不采用 |
 | 委派资格 | operator配置独立行政角色模板，runtime只受限分配 | runtime管理逐subject可再委派链/深度/撤销传播 | A首版；满足运行时角色管理，避免引入完整IAM；B另行扩展 |
+| 多份委派模板 | 跨模板拼接操作/范围/目标资格 | 一份模板完整覆盖整次写后状态 | B首版；业务角色仍逐key并集，委派避免跨模板放大 |
 | 零数据管理者/撤销 | none/none行只要存在就可绑定 | 显式enabled+generation，区分零数据active与revoked | B；不让撤销记录承载权限，不自动把manager变member |
 | 新旧启用 | 所有tenant默认兼容，角色可长期不参与业务 | 旧tenant显式兼容，新tenant初始化后强制roles | B；既兼容原用户又避免CRUD管理壳 |
 | 最后管理员与IdP可用性 | 强制始终有本地密码break-glass管理员 | 保护本地授权配置，外部可用性由离线恢复处理 | B；不擅自强制密码账号，明确非线性可用性保证 |
