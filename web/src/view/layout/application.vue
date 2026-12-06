@@ -42,7 +42,7 @@ import ApplicationTabs from './tabs/applicationTabs.vue'
 import ApplicationNav from './aside/applicationNav.vue'
 import { application, clearContext, refreshContext, tenantRange } from '@/starter/context'
 import { pageStatus, requestNavigation, closeApplicationTab } from '@/starter/navigation'
-import { canEnter } from '@/starter/modules/registry'
+import { navigationPages } from '@/starter/modules/registry'
 import { pages } from '@/starter/modules'
 import { epochs, session } from '@/starter/session'
 import { endStarterSession } from '@/api/starter/auth'
@@ -51,7 +51,7 @@ const appStore = useAppStore()
 const route = useRoute(); const router = useRouter()
 const collapsed = ref(false)
 const drawer = ref(false); const menuButton = ref(); const main = ref(); const error = ref(''); const authBusy = ref(false)
-const visiblePages = computed(() => pages.filter((p) => canEnter(p, application.context, application.tenant)))
+const visiblePages = computed(() => navigationPages(pages, application.context, application.tenant))
 const blocked = computed(() => pageStatus(route))
 async function restoreNavigationFocus(event) {
   event?.preventDefault()

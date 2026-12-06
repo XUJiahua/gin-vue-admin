@@ -8,7 +8,7 @@
 import { computed } from 'vue'
 import { pages } from '@/starter/modules'
 import { application } from '@/starter/context'
-import { canEnter } from '@/starter/modules/registry'
-const available = computed(() => pages.filter((p) => canEnter(p, application.context, application.tenant)))
+import { navigationPages } from '@/starter/modules/registry'
+const available = computed(() => navigationPages(pages, application.context, application.tenant))
 </script>
 <style scoped>.starter-home-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin-block: 1rem; }</style>

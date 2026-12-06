@@ -1,9 +1,10 @@
 const entries = new Set(['dataReadable', 'dataCreatable', 'dataAccessible', 'manager'])
+const validPath = (path) => typeof path === 'string' && /^[a-z][a-z0-9-]*$/.test(path.split('/')[0]) && path.split('/').every((part) => /^[a-z][a-z0-9-]*$/.test(part) || /^:[a-z][A-Za-z0-9]*$/.test(part))
 const icons = new Set(['Folder', 'Tickets', 'User', 'Paperclip', 'UserFilled', 'Box'])
 export function defineModule(module) {
   if (!/^[a-z][a-z0-9]*$/.test(module.id) || !Array.isArray(module.pages)) throw Error('非法模块声明')
   for (const page of module.pages) {
-    if (!/^[a-z][a-z0-9-]*$/.test(page.path) || !/^Starter[A-Za-z][A-Za-z0-9]*$/.test(page.name) || !page.title || !entries.has(page.entry) || !icons.has(page.icon) || typeof page.component !== 'function') throw Error('非法页面声明')
+    if (!validPath(page.path) || (page.hidden !== undefined && typeof page.hidden !== 'boolean') || !/^Starter[A-Za-z][A-Za-z0-9]*$/.test(page.name) || !page.title || !entries.has(page.entry) || !icons.has(page.icon) || typeof page.component !== 'function') throw Error('非法页面声明')
   }
   return module
 }
@@ -13,8 +14,9 @@ export function collectPages(modules) {
     defineModule(m)
     if (ids.has(m.id)) throw Error('重复模块 ID'); ids.add(m.id)
     return m.pages.map((p) => {
-      if (names.has(p.name) || paths.has(p.path)) throw Error('重复页面 name/path')
-      names.add(p.name); paths.add(p.path)
+      const pathKey = p.path.replace(/:[a-z][A-Za-z0-9]*/g, ':param')
+      if (names.has(p.name) || paths.has(pathKey)) throw Error('重复页面 name/path')
+      names.add(p.name); paths.add(pathKey)
       return { ...p, module: m.id }
     })
   }).sort((a, b) => a.order - b.order)
@@ -27,3 +29,5 @@ export function canEnter(page, context, tenant) {
   return ({ dataReadable: readable, dataCreatable: creatable, dataAccessible: readable || creatable,
     manager: context.capabilities.managedTenants.includes(tenant) })[page.entry] === true
 }
+
+export const navigationPages = (pages, context, tenant) => pages.filter((page) => !page.hidden && canEnter(page, context, tenant))
