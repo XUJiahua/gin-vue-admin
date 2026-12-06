@@ -29,7 +29,7 @@ func Render(m modulecontract.Manifest) (map[string][]byte, error) {
 	if err := m.Validate(); err != nil {
 		return nil, err
 	}
-	funcs := template.FuncMap{"quote": strconv.Quote, "html": html.EscapeString, "defaultValue": func(f modulecontract.Field) string {
+	funcs := template.FuncMap{"pageName": func(s string) string { return "Starter" + strings.ToUpper(s[:1]) + s[1:] }, "quote": strconv.Quote, "html": html.EscapeString, "defaultValue": func(f modulecontract.Field) string {
 		switch f.Type {
 		case "integer":
 			return strconv.FormatInt(*f.Minimum, 10)
@@ -47,6 +47,7 @@ func Render(m modulecontract.Manifest) (map[string][]byte, error) {
 		"http.go":       "server/internal/starter/modules/" + m.Name + "/http.go",
 		"migration.sql": "server/internal/starter/migrate/sql/" + m.Migration + ".sql",
 		"api.js":        "web/src/api/starter/generated/" + m.Name + ".js",
+		"descriptor.js": "web/src/starter/modules/" + m.Name + "/index.js",
 		"view.vue":      "web/src/view/starter/generated/" + m.Name + ".vue",
 	}
 	files := map[string][]byte{}
@@ -109,7 +110,7 @@ func Generate(m modulecontract.Manifest, out string) (err error) {
 			_ = os.RemoveAll(absolute)
 		}
 	}()
-	receipt := modulecontract.Bundle{Format: "starter-bundle/v1", Generator: "startergen/v1", ManifestSHA256: digest(m.Canonical()), Files: map[string]string{}}
+	receipt := modulecontract.Bundle{Format: "starter-bundle/v2", Generator: "startergen/v2", ManifestSHA256: digest(m.Canonical()), Files: map[string]string{}}
 	write := func(path string, data []byte) error {
 		target := filepath.Join(absolute, path)
 		if e := os.MkdirAll(filepath.Dir(target), 0700); e != nil {

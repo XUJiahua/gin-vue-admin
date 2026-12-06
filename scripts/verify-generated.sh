@@ -19,7 +19,7 @@ for path in candidate.rglob('*'):
         target = repo / path.relative_to(candidate)
         if not target.is_file() or path.read_bytes() != target.read_bytes():
             raise SystemExit(f'generated file differs from committed source: {target}')
-print('all 7 generated files replay exactly; manual edits: 0')
+print('all 8 generated files replay exactly; manual edits: 0')
 PY
 "$task_tmp/starterverify" -repo "$repo" -candidate "$task_tmp/workorders" -report "$report_dir/workorders.json"
 # Second uninstalled shape proves overlay/append behavior and zero/false DTO values.

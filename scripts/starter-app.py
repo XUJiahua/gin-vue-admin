@@ -16,7 +16,7 @@ REPOSITORY = 'https://github.com/XUJiahua/gin-vue-admin.git'
 UPSTREAM = 'dcac232afb56d17c167840f69864d2765c2ca512'
 LOCK = 'starter.base.json'
 MIGRATIONS = 'server/internal/starter/migrate/sql/'
-SHARED = ['server/config/starter.go', 'server/internal/starter/modules/registry.go', 'server/initialize/starter.go', 'server/cmd/starterd/config.go', 'web/src/router/index.js', 'deploy/starter/runtime-grants.sql', '.github/workflows/ci.yaml']
+SHARED = ['server/config/starter.go', 'server/internal/starter/modules/registry.go', 'server/initialize/starter.go', 'server/cmd/starterd/config.go', 'web/src/router/index.js', 'web/src/starter/modules/index.js', 'deploy/starter/runtime-grants.sql', '.github/workflows/ci.yaml']
 
 class Invalid(ValueError):
     pass

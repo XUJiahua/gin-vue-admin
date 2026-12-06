@@ -9,7 +9,7 @@ const { loadESLint } = require('eslint')
 const ESLint = await loadESLint({ useFlatConfig: true })
 const { parse, compileScript, compileTemplate } = require('@vue/compiler-sfc')
 const eslint = new ESLint({ cwd: path.join(source, 'web') })
-for (const relative of [`src/api/starter/generated/${name}.js`, `src/view/starter/generated/${name}.vue`]) {
+for (const relative of [`src/api/starter/generated/${name}.js`, `src/view/starter/generated/${name}.vue`, `src/starter/modules/${name}/index.js`]) {
   const text = await readFile(path.join(candidate, 'web', relative), 'utf8')
   const results = await eslint.lintText(text, { filePath: path.join(source, 'web', relative) })
   if (results.some((r) => r.errorCount || r.warningCount || r.fatalErrorCount)) throw new Error(JSON.stringify(results.map((r) => r.messages)))

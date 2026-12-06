@@ -35,3 +35,12 @@ tenant/owner 或 manager 权限、Cookie 写操作 Origin、版本冲突、大�
 上述文档和 manifest 不是 OpenAPI schema，不能声称已能自动生成客户端。
 机器可读取的 OpenAPI 定义仍是后续独立交付：需覆盖真实 DTO、认证、错误码与前缀，并增加 schema/HTTP 一致性检查；
 生产不开放 Swagger UI 不影响将来离线发布定义。
+
+
+## Starter application v2
+
+`/starter/me` 与 `/starter/capabilities` 返回 `Cache-Control: no-store`。后者追加
+`enabledModules: string[]`（实际静态启用的模块 ID）；保留 memberManagement/managedTenants/
+attachments/customers 字段。两条请求均成功后才提交上下文；它们不是权限凭证或线性一致快照。
+Starter 客户端独立于 legacy Axios 副作用；sessionEpoch 裁决凭据/401，viewEpoch 裁决业务视图。
+静态 descriptor 和模块显式安装不改变服务实时 tenant/owner/manager 授权。
