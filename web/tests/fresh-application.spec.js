@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test'
+async function login(page, username = 'alice') {
+  await page.goto('/'); await expect(page).toHaveURL(/#\/login/)
+  await page.getByPlaceholder('请输入用户名').fill(`shell.${username}`)
+  await page.getByPlaceholder('请输入密码', { exact: true }).fill('shell-fixture-password')
+  await page.getByRole('button', { name: /登\s*录/ }).click()
+  await expect(page.getByRole('heading', { name: '工作台' })).toBeVisible()
+}
+test('fresh embedded application discovers generated module and performs domain command', async ({ page }) => {
+  const admin = []; page.on('request', (r) => { if (/getMenu|getUserInfo/.test(r.url())) admin.push(r.url()) })
+  await login(page)
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '库存任务管理' }).click()
+  await page.getByRole('button', { name: '新建库存任务' }).click()
+  await page.getByRole('dialog').getByRole('spinbutton', { name: '库存量' }).fill('3')
+  await page.getByRole('dialog').getByRole('button', { name: '保存' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: '3', exact: true }) })
+  await row.getByRole('button', { name: '启用库存任务', exact: true }).click()
+  await expect(row.getByRole('cell', { name: 'true', exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: '当前租户' }).press('Enter')
+  await page.getByRole('option', { name: 'beta', exact: true }).click()
+  await expect(row).toHaveCount(0); expect(admin).toEqual([])
+  await page.reload(); await expect(page.getByRole('heading', { name: '库存任务管理' })).toBeVisible()
+})
+test('fresh read-only account sees disabled mutation controls', async ({ page }) => {
+  await login(page, 'reader')
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '库存任务管理' }).click()
+  await expect(page.getByRole('button', { name: '新建库存任务' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '启用库存任务', exact: true }).first()).toBeDisabled()
+})
+test('fresh write-only account can create project without list request', async ({ page }) => {
+  await login(page, 'writer'); let lists = 0
+  page.on('request', (r) => { if (r.method() === 'GET' && /\/projects(?:\?|$)/.test(r.url())) lists++ })
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '项目管理' }).click()
+  await page.getByRole('button', { name: '新建项目' }).click()
+  await page.getByRole('dialog').getByRole('textbox', { name: '项目名称' }).fill('嵌入应用只写项目')
+  await page.getByRole('dialog').getByRole('button', { name: '确定' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden(); expect(lists).toBe(0)
+  await expect(page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '库存任务管理' })).toHaveCount(0)
+})
