@@ -247,3 +247,13 @@ test('320px business form remains usable with 200 percent text', async ({ page }
   await expect(page.getByRole('dialog')).toBeHidden()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('foreign URL tenant hint is canonicalized without a foreign data request', async ({ page }) => {
+  await context(page); const requests = []
+  page.on('request', (request) => { if (request.url().includes('/api/starter/tenants/')) requests.push(request.url()) })
+  await page.goto('/#/starter/projects?tenant=foreign')
+  await expect(page).toHaveURL(/tenant=alpha/)
+  await expect(page.getByRole('heading', { name: '项目管理' })).toBeVisible()
+  expect(requests.some((url) => url.includes('/tenants/foreign/'))).toBe(false)
+  expect(await page.evaluate(() => sessionStorage.getItem('starter.tenant.gva:alice'))).toBe('alpha')
+})

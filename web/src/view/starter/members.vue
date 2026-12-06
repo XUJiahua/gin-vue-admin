@@ -72,7 +72,6 @@ let targetTenant = '', requestId = 0
 const revoked = (row) => row.readScope === 'none' && row.writeScope === 'none'
 function handleError(err) {
   error.value = errorText(err)
-  if (err.response?.status === 403) { rows.value = []; tenants.value = []; dialog.value = false }
 }
 async function load() {
   const current = ++requestId
