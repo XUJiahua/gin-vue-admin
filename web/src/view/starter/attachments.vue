@@ -5,11 +5,11 @@
     <el-empty v-else-if="!loading && !memberships.length" description="你还没有附件访问权限，请联系管理员。" />
     <section v-else>
       <div class="toolbar">
-        <el-button :disabled="loading" @click="refresh">刷新数据</el-button>
+        <el-button :disabled="!available || (loading)" @click="refresh">刷新数据</el-button>
       </div>
       <div class="toolbar">
-        <input ref="fileInput" type="file" aria-label="选择附件" :disabled="loading || !canUpload" @change="pickFile">
-        <el-button type="primary" :disabled="loading || !canUpload || !file" @click="upload">上传附件</el-button>
+        <input ref="fileInput" type="file" aria-label="选择附件" :disabled="!available || (loading || !canUpload)" @change="pickFile">
+        <el-button type="primary" :disabled="!available || (loading || !canUpload || !file)" @click="upload">上传附件</el-button>
       </div>
       <el-alert v-if="!canRead" title="当前授权不允许读取附件列表。" type="info" :closable="false" />
       <el-table v-else v-loading="loading" :data="rows" empty-text="暂无可访问的附件">
@@ -19,23 +19,23 @@
         <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="240">
           <template #default="{ row }">
-            <el-button link :disabled="loading" @click="download(row)">下载</el-button>
-            <el-button link :disabled="loading || !canWrite(row)" @click="edit(row)">重命名</el-button>
-            <el-button link type="danger" :disabled="loading || !canWrite(row)" @click="remove(row)">撤销</el-button>
+            <el-button link :disabled="!available || (loading)" @click="download(row)">下载</el-button>
+            <el-button link :disabled="!available || (loading || !canWrite(row))" @click="edit(row)">重命名</el-button>
+            <el-button link type="danger" :disabled="!available || (loading || !canWrite(row))" @click="remove(row)">撤销</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="toolbar" v-if="canRead">
-        <el-button :disabled="loading || offset === 0" @click="page(-20)">上一页</el-button>
-        <el-button :disabled="loading || rows.length < 20 || offset >= 100000" @click="page(20)">下一页</el-button>
+        <el-button :disabled="!available || (loading || offset === 0)" @click="page(-20)">上一页</el-button>
+        <el-button :disabled="!available || (loading || rows.length < 20 || offset >= 100000)" @click="page(20)">下一页</el-button>
       </div>
     </section>
     <el-dialog v-model="dialog" title="重命名附件" :close-on-click-modal="false" :show-close="!loading">
       <el-alert v-if="error && dialog" :title="error" type="error" :closable="false" />
       <el-form :inert="!available" @submit.prevent="saveName">
-        <el-form-item label="文件名称"><el-input v-model="name" aria-label="文件名称" :maxlength="200" :disabled="loading" /></el-form-item>
-        <el-button :disabled="loading" @click="dialog = false">取消</el-button>
-        <el-button type="primary" native-type="submit" :disabled="loading || !name.trim()">保存</el-button>
+        <el-form-item label="文件名称"><el-input v-model="name" aria-label="文件名称" :maxlength="200" :disabled="!available || (loading)" /></el-form-item>
+        <el-button :disabled="!available || (loading)" @click="dialog = false">取消</el-button>
+        <el-button type="primary" native-type="submit" :disabled="!available || (loading || !name.trim())">保存</el-button>
       </el-form>
     </el-dialog>
   </PageContainer>

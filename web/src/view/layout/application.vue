@@ -1,9 +1,9 @@
 <template>
   <LayoutFrame class="application-frame">
     <template #header>
-    <a href="#starter-main" class="skip-navigation" @click.prevent="focusMain">跳过导航</a>
-    <HeaderFrame class="application-header">
-      <el-button ref="menuButton" class="mobile-menu" aria-label="打开业务导航" :aria-expanded="drawer" @click="drawer = true">导航</el-button>
+    <a href="#starter-main" :inert="drawer" class="skip-navigation" @click.prevent="focusMain">跳过导航</a>
+    <HeaderFrame :inert="drawer" class="application-header">
+      <el-button ref="menuButton" aria-controls="application-drawer" class="mobile-menu" aria-label="打开业务导航" :aria-expanded="drawer" @click="drawer = true">导航</el-button>
       <router-link to="/starter" class="application-brand"><Logo /><span>{{ $GIN_VUE_ADMIN.appName }}</span></router-link>
       <el-breadcrumb class="application-breadcrumb"><el-breadcrumb-item :to="{ path: '/starter' }">工作台</el-breadcrumb-item><el-breadcrumb-item v-if="route.name !== 'StarterHome'">{{ route.meta.title }}</el-breadcrumb-item></el-breadcrumb>
       <label class="tenant-label">当前租户<el-select :model-value="application.tenant" aria-label="当前租户" @change="selectTenant"><el-option v-for="tenant in tenantRange()" :key="tenant" :label="tenant" :value="tenant" /></el-select></label>
@@ -13,11 +13,11 @@
     </HeaderFrame>
     </template>
     <template #aside>
-    <aside class="application-sidebar bg-white dark:bg-slate-900 shadow dark:shadow-gray-700"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" /></aside>
+    <aside :inert="drawer" :class="{ collapsed }" class="application-sidebar bg-white dark:bg-slate-900 shadow dark:shadow-gray-700"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" :collapsed="collapsed" /><el-button class="collapse-navigation" :aria-expanded="!collapsed" aria-label="折叠或展开导航" @click="collapsed = !collapsed">{{ collapsed ? '展开' : '折叠' }}</el-button></aside>
     </template>
-    <template #tabs><ApplicationTabs :items="application.tabs" @close="(tab) => closeApplicationTab(router, tab)" /></template>
-    <el-drawer v-model="drawer" title="业务导航" direction="ltr" size="min(85vw, 280px)" @closed="menuButton?.$el?.focus()"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" @navigate="drawer = false" /></el-drawer>
-    <main id="starter-main" ref="main" tabindex="-1" class="application-main">
+    <template #tabs><ApplicationTabs :inert="drawer" :items="application.tabs" @close="(tab) => closeApplicationTab(router, tab)" /></template>
+    <el-drawer id="application-drawer" v-model="drawer" title="业务导航" direction="ltr" size="min(85vw, 280px)" @closed="menuButton?.$el?.focus()"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" @navigate="drawer = false" /></el-drawer>
+    <main :inert="drawer" id="starter-main" ref="main" tabindex="-1" class="application-main">
       <el-alert v-if="application.error || error" :title="error || application.error" type="error" :closable="false" />
       <template v-if="!application.context">
         <h1>工作台</h1><p>{{ application.status === 'loading' ? '正在确认身份与权限…' : '应用暂不可用，请重试或登录。' }}</p>
@@ -48,6 +48,7 @@ import { endStarterSession } from '@/api/starter/auth'
 import { ElMessageBox } from 'element-plus'
 const appStore = useAppStore()
 const route = useRoute(); const router = useRouter()
+const collapsed = ref(false)
 const drawer = ref(false); const menuButton = ref(); const main = ref(); const error = ref(''); const authBusy = ref(false)
 const visiblePages = computed(() => pages.filter((p) => canEnter(p, application.context, application.tenant)))
 const blocked = computed(() => pageStatus(route))
@@ -72,6 +73,8 @@ onUnmounted(() => { window.removeEventListener('focus', refresh); window.removeE
 <style>
 .application-frame { min-height: 100dvh; }
 .application-sidebar { width: 240px; flex-shrink: 0; }
+.application-sidebar.collapsed { width: 80px; }
+.collapse-navigation { margin: .75rem; }
 .application-header { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding: .75rem; z-index: 10; }
 .application-brand { display: flex; align-items: center; gap: .5rem; font-size: 1.25rem; font-weight: 700; color: inherit; text-decoration: none; }
 .application-breadcrumb { flex: 1; }

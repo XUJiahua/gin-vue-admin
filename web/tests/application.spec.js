@@ -1,3 +1,4 @@
+import { mkdir } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 const me = { principal: { subject: 'gva:alice' }, memberships: ['alpha', 'beta'].map((tenantId) => ({ tenantId, readScope: 'own', writeScope: 'own' })) }
 const caps = { memberManagement: true, attachments: true, customers: true, managedTenants: ['alpha'], enabledModules: ['projects', 'customers', 'attachments', 'members', 'workorders'] }
@@ -62,6 +63,9 @@ for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${widt
     await page.keyboard.press('Escape'); await expect(button).toBeFocused()
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.evaluate(() => document.fonts.ready)
+  const directory = process.env.STARTER_UI_EVIDENCE_DIR
+  if (directory) { await mkdir(directory, { recursive: true }); await page.screenshot({ path: `${directory}/application-${width}.png`, fullPage: true }) }
 })
 
 test('late old-view 401 invalidates the same session after tenant navigation', async ({ page }) => {
@@ -107,4 +111,16 @@ test('A B A rejects first A payload even with identical tenant string', async ({
   await first.fulfill({ json: { code: 0, data: [{ title: '过时A', ownerId: 'gva:alice' }] } })
   await expect(page.getByRole('cell', { name: '最新A', exact: true })).toBeVisible()
   await expect(page.getByText('过时A')).toHaveCount(0)
+})
+
+test('320px with 200 percent text and dark theme retains task access', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 }); await context(page); await page.goto('/#/starter')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.getByRole('button', { name: '切换主题' }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByRole('button', { name: '打开业务导航' }).click()
+  await expect(page.getByRole('dialog', { name: '业务导航' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: '打开业务导航' })).toBeFocused()
 })

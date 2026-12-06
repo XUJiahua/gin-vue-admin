@@ -4,8 +4,8 @@
     <el-empty v-if="!loading && !memberships.length" description="你还没有租户访问权限，请联系管理员。" />
     <section v-else>
       <div class="toolbar">
-        <el-button :disabled="!tenant || loading" @click="load">刷新</el-button>
-        <el-button type="primary" :disabled="!canCreate || loading" @click="create">新建项目</el-button>
+        <el-button :disabled="!available || (!tenant || loading)" @click="load">刷新</el-button>
+        <el-button type="primary" :disabled="!available || (!canCreate || loading)" @click="create">新建项目</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" empty-text="暂无可访问的项目">
         <el-table-column prop="title" label="项目名称" min-width="200" />
@@ -13,21 +13,21 @@
         <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
-            <el-button link type="primary" :disabled="!canWrite(row) || loading" @click="edit(row)">编辑</el-button>
-            <el-button link type="danger" :disabled="!canWrite(row) || loading" @click="remove(row)">删除</el-button>
+            <el-button link type="primary" :disabled="!available || (!canWrite(row) || loading)" @click="edit(row)">编辑</el-button>
+            <el-button link type="danger" :disabled="!available || (!canWrite(row) || loading)" @click="remove(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="toolbar">
-        <el-button :disabled="offset === 0 || loading" @click="page(-20)">上一页</el-button>
+        <el-button :disabled="!available || (offset === 0 || loading)" @click="page(-20)">上一页</el-button>
         <span>第 {{ offset / 20 + 1 }} 页</span>
-        <el-button :disabled="rows.length < 20 || loading || offset >= 100000" @click="page(20)">下一页</el-button>
+        <el-button :disabled="!available || (rows.length < 20 || loading || offset >= 100000)" @click="page(20)">下一页</el-button>
       </div>
     </section>
     <el-dialog v-model="dialog" :title="editing ? '编辑项目' : '新建项目'" :close-on-click-modal="false">
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <el-form :inert="!available" @submit.prevent="save"><el-form-item label="项目名称"><el-input v-model="title" aria-label="项目名称" :maxlength="200" /></el-form-item>
-        <el-button @click="dialog = false">取消</el-button><el-button native-type="submit" type="primary" :disabled="loading || !title.trim()">确定</el-button>
+        <el-button @click="dialog = false">取消</el-button><el-button native-type="submit" type="primary" :disabled="!available || (loading || !title.trim())">确定</el-button>
       </el-form>
     </el-dialog>
   </PageContainer>

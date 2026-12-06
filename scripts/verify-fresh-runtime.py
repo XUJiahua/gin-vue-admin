@@ -64,7 +64,8 @@ def main():
         http(path,token=token,expected=500)
         sql(f'GRANT SELECT,INSERT,UPDATE,DELETE ON starter_stocktasks TO {app}',role=owner,database=db)
         browser={**os.environ,'STARTER_FRESH_URL':base}
-        run(['corepack','pnpm','exec','playwright','test','--config=playwright.application.config.js'],env=browser,cwd=repo/'web')
+        run(['corepack','pnpm','exec','playwright','test','--config=playwright.application.config.js'],env=browser,cwd=Path(__file__).resolve().parents[1]/'web')
+        report.pop('runtimeChecks',None)
         report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command and stale409','foreign tenant404; undeclared404; HEAD404','missing runtime grant500','embedded browser navigation/CRUD/tenant/read-only/write-only']})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(out/'report.json')
     finally:process.terminate();process.wait(timeout=15);log.close()

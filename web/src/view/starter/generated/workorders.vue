@@ -5,8 +5,8 @@
     <el-empty v-if="!loading && !memberships.length" description="你还没有租户访问权限，请联系管理员。" />
     <section v-else>
       <div class="toolbar">
-        <el-button :disabled="loading || !tenant" @click="load">刷新</el-button>
-        <el-button type="primary" :disabled="loading || !canCreate" @click="open()">新建工单</el-button>
+        <el-button :disabled="!available || (loading || !tenant)" @click="load">刷新</el-button>
+        <el-button type="primary" :disabled="!available || (loading || !canCreate)" @click="open()">新建工单</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" empty-text="暂无可访问的工单">
         <el-table-column prop="title" label="标题" min-width="120" />
@@ -16,36 +16,36 @@
         <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
-            <el-button link :disabled="loading || !canWrite(row)" @click="open(row)">编辑</el-button>
-            <el-button link type="danger" :disabled="loading || !canWrite(row)" @click="destroy(row)">删除</el-button>
+            <el-button link :disabled="!available || (loading || !canWrite(row))" @click="open(row)">编辑</el-button>
+            <el-button link type="danger" :disabled="!available || (loading || !canWrite(row))" @click="destroy(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
       <div class="toolbar">
-        <el-button :disabled="loading || offset === 0" @click="page(-20)">上一页</el-button>
-        <el-button :disabled="loading || rows.length < 20 || offset >= 100000" @click="page(20)">下一页</el-button>
+        <el-button :disabled="!available || (loading || offset === 0)" @click="page(-20)">上一页</el-button>
+        <el-button :disabled="!available || (loading || rows.length < 20 || offset >= 100000)" @click="page(20)">下一页</el-button>
       </div>
     </section>
     <el-dialog v-model="dialog" title="工单" :close-on-click-modal="false" :show-close="!loading">
       <el-form :inert="!available" label-width="90px" @submit.prevent="save">
         <el-form-item label="标题">
-          <el-input v-model="form.title" aria-label="标题" :maxlength="160" :disabled="loading" />
+          <el-input v-model="form.title" aria-label="标题" :maxlength="160" :disabled="!available || (loading)" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="form.status" aria-label="状态" :disabled="loading">
+          <el-select v-model="form.status" aria-label="状态" :disabled="!available || (loading)">
             <el-option label="open" value="open" />
             <el-option label="in_progress" value="in_progress" />
             <el-option label="closed" value="closed" />
           </el-select>
         </el-form-item>
         <el-form-item label="优先级">
-          <el-input-number v-model="form.priority" aria-label="优先级" :min="1" :max="5" :precision="0" :disabled="loading" />
+          <el-input-number v-model="form.priority" aria-label="优先级" :min="1" :max="5" :precision="0" :disabled="!available || (loading)" />
         </el-form-item>
         <el-form-item label="紧急">
-          <el-switch v-model="form.urgent" aria-label="紧急" :disabled="loading" @keydown.enter.prevent />
+          <el-switch v-model="form.urgent" aria-label="紧急" :disabled="!available || (loading)" @keydown.enter.prevent />
         </el-form-item>
-        <el-button :disabled="loading" @click="dialog = false">取消</el-button>
-        <el-button type="primary" native-type="submit" :disabled="loading">保存</el-button>
+        <el-button :disabled="!available || (loading)" @click="dialog = false">取消</el-button>
+        <el-button type="primary" native-type="submit" :disabled="!available || (loading)">保存</el-button>
       </el-form>
     </el-dialog>
   </PageContainer>
