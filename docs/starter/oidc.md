@@ -1,6 +1,6 @@
 # OIDC / Keycloak
 
-企业登录使用Starter业务域，精确绑定本地账号与独立租户授权。平台管理域已退役；
+企业登录支持Starter业务与当前access/members管理域，精确绑定本地账号与独立本地角色/租户授权。旧管理产品退役；
 不会信任外部角色或将外部token直接作为业务凭据。密码登录保留作恢复入口，external-only账号禁止密码回退。
 
 ## 身份与权限
@@ -44,8 +44,6 @@ OIDC 会话在 Starter 业务请求中优先于 GVA JWT。所有 Cookie 鉴权�
 starter:
   environment: production
   projects: true
-  development-tools: false
-  bootstrap: false
   oidc:
     public-base-url: https://app.example.com/api
     session-key-env: STARTER_SESSION_KEY

@@ -218,3 +218,6 @@ M4固定源码920eb5b4。其终端原始log含尾空格，现无损gzip存档（
 当前演进实现已替换历史模式：两个当前生成应用各28+14；业务普通diff新增activate Spec/单Decision/新key默认拒绝→显式role授权/追加列/审计与owner负例，当前Git审阅更新与record-base。无历史生成器、lock/receipt读取或零业务diff。当前fresh下游注册Catalog、custom read+activate同快照、role显式授予；delivery计划在最小runtime凭据真实role/binding写和整库23表全行摘要恢复。新脚本尚待实际运行，不能套用旧历史112/112。
 同步operations/schema/legacy存档/members/frontend/generator/evolution/开户/交付手册当前入口。集成发现另两点：members同access统一immutable header-only本地管理组（包括GET，业务Cookie只读不变），原Cookie写安全断言加强为全方法拒绝；开户原允许3字符而密码登录要求5，现开户5..64并加4字符负例，不放宽登录。目标回归通过后仍须最终累计回归。
 此检查点用于clean tracked源码运行生成、README/fresh/evolution/delivery；所有最终AC、依赖测量、完整verify/PG/CI与独立源码review尚未完成。
+
+- 15d1c8aa首次累计verify：Go全vet/race/build通过、state/lint/build及Starter/Application/Role浏览器推进，generated表单Enter触发提前提交导致超时，未记全绿。恢复Element Plus switch的Enter默认阻止（原独立断言不改），当前generated浏览器5/5通过。仅第三方switch保留prevent，符合原生与组件行为区别。配置收尾去除四个旧产品开关/方法；当前schema dialect/离线/标准名检查常开，starterdev显式当前SQLite配置并Validate；定向config/starterd/starterdev race通过。
+- readonly发现28080已有0.0.0.0监听，不结束它。README独立端口改28180，verify-readme在启动前拒绝8888/28180已有监听，避免其他服务HTTP200冒充本副本ready，并记录精确启动/host/port/probe/status。源码及README需clean新提交再实际重验。

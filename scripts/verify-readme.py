@@ -10,6 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
+import socket
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,6 +33,12 @@ def main():
     with (out/'setup.log').open('w') as log:
         subprocess.run(['bash','-euc',setup],cwd=repo,input=password+'\n',text=True,stdout=log,stderr=subprocess.STDOUT,check=True)
     env={**os.environ,**json.loads((repo/'readme-fixture-env.json').read_text())}
+    # Reject occupied ports before starting; a pre-existing HTTP200 must never
+    # masquerade as this fresh copy's own Vite/server readiness.
+    for port in [8888,28180]:
+        with socket.socket() as probe:
+            probe.settimeout(1)
+            if probe.connect_ex(('127.0.0.1',port))==0:raise RuntimeError(f'README fixture port {port} already occupied; no process was stopped')
     serverlog=(out/'server.log').open('w')
     server=subprocess.Popen(['go','run','./cmd/starterdev'],cwd=repo/'server',env=env,stdout=serverlog,stderr=subprocess.STDOUT,start_new_session=True)
     def call(path,method='GET',body=None,token=''):
@@ -55,7 +62,7 @@ def main():
             for _ in range(60):
                 if vite.poll() is not None:raise RuntimeError('documented Vite startup failed; inspect vite.log')
                 try:
-                    with urllib.request.urlopen('http://127.0.0.1:28080',timeout=5) as response:assert response.status==200
+                    with urllib.request.urlopen('http://127.0.0.1:28180',timeout=5) as response:assert response.status==200
                     break
                 except OSError:time.sleep(.5)
             else:raise RuntimeError('Vite readiness timed out')
@@ -65,6 +72,6 @@ def main():
     finally:
         import signal
         os.killpg(server.pid,signal.SIGTERM);server.wait(timeout=15);serverlog.close()
-    (out/'report.json').write_text(json.dumps({'status':'passed','commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'checks':['exact committed fresh copy','README setup blocks and explicit SHA provision','documented starterdev and Vite listeners','password login and versioned project create/read/update/delete'],'limits':['synthetic local SQLite fixture','browser interaction covered separately by cumulative Playwright and embedded delivery']},indent=2)+'\n')
+    (out/'report.json').write_text(json.dumps({'status':'passed','commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'readiness':{'backendCommand':start,'backendHost':'127.0.0.1','backendPort':8888,'backendProbe':'http://127.0.0.1:8888/health','backendStatus':200,'frontendCommand':blocks[2].strip(),'frontendHost':'127.0.0.1','frontendPort':28180,'frontendProbe':'http://127.0.0.1:28180/','frontendStatus':200},'checks':['exact committed fresh copy','README setup blocks and explicit SHA provision','documented starterdev and Vite listeners','password login and versioned project create/read/update/delete'],'limits':['synthetic local SQLite fixture','browser interaction covered separately by cumulative Playwright and embedded delivery']},indent=2)+'\n')
     print(out/'report.json')
 if __name__=='__main__':main()

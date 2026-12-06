@@ -26,7 +26,6 @@ func accountRouter(t *testing.T, mode string) (*adminFixture, *gin.Engine, accou
 	f := newAdminFixture(t, false)
 	suiteConfig.Starter.Projects = true
 	suiteConfig.Starter.MemberManagement = true
-	suiteConfig.Starter.LegacySchemaCheck = true
 	suiteConfig.Captcha = config.Captcha{OpenCaptcha: 99999, OpenCaptchaTimeOut: 60}
 	p := accountprovision.Plan{Format: accountprovision.Format, UUID: uuid.NewString(), Username: "firstuser", Nickname: "First user", Mode: mode}
 	raw, err := json.Marshal(p)

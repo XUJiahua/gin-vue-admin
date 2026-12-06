@@ -35,7 +35,10 @@ func run() error {
 	if err = migrate.Check(context.Background(), db); err != nil {
 		return err
 	}
-	cfg := config.Server{JWT: config.JWT{SigningKey: key, Issuer: "starterdev"}, Captcha: config.Captcha{KeyLong: 6, ImgWidth: 240, ImgHeight: 80, OpenCaptcha: 5, OpenCaptchaTimeOut: 900}, Starter: config.Starter{Environment: "development", Projects: true, HeaderOnly: true, Customers: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}}}
+	cfg := config.Server{System: config.System{DbType: "sqlite", DisableAutoMigrate: true}, JWT: config.JWT{SigningKey: key, Issuer: "starterdev"}, Captcha: config.Captcha{KeyLong: 6, ImgWidth: 240, ImgHeight: 80, OpenCaptcha: 5, OpenCaptchaTimeOut: 900}, Starter: config.Starter{Environment: "development", Projects: true, HeaderOnly: true, Customers: true, Attachments: true, MemberManagement: true, Modules: []string{"workorders"}}}
+	if err = cfg.ValidateStarter(); err != nil {
+		return err
+	}
 	engine, err := runtime.New(db, cfg, zap.NewNop())
 	if err != nil {
 		return err

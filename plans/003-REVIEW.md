@@ -81,3 +81,6 @@ barrier测试必须控制真实两个PG连接的提交/读取次序，不靠slee
 | DROP audit表造成故障 | 当前detail FK不允许合法运行时DROP；真实写错误注入保持表/已有数据/约束，独立断言拒绝无成功审计、业务/绑定/version/revision完整回滚。 |
 
 集成细化：unchanged binding即使持有旧generation也保持原字节；显式reauthorize才表示重新审批并触发资格/完整role委派/self-raise。此为落实已批准的“未改项保持”和“旧binding不复活”，未引入兼容模式/外部role同步。
+
+
+实施收尾：退役Starter的LegacyAdmin/LegacySchemaCheck/DevelopmentTools/HTTP Bootstrap配置及无消费者的utils/request历史alias；明确首位access-plan bootstrap仍保留。原生产schema dialect/disable-auto-migrate/prefix/singular安全断言改为当前schema始终适用，旧工具/初始化安全目的仍由真实路由404/CLI不打开DB证明，未skip。Element Plus第三方switch的Enter默认行为会提交表单，恢复组件边界prevent并保留原Enter断言；原生输入不添加多余键盘处理。

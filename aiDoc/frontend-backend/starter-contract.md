@@ -37,10 +37,15 @@ tenant/owner 或 manager 权限、Cookie 写操作 Origin、版本冲突、大�
 生产不开放 Swagger UI 不影响将来离线发布定义。
 
 
-## Starter application v2
+## 当前 Starter application v3
 
 `/starter/me` 与 `/starter/capabilities` 返回 `Cache-Control: no-store`。后者追加
 `enabledModules: string[]`（实际静态启用的模块 ID）；保留 memberManagement/managedTenants/
 attachments/customers 字段。两条请求均成功后才提交上下文；它们不是权限凭证或线性一致快照。
 Starter 客户端独立于 legacy Axios 副作用；sessionEpoch 裁决凭据/401，viewEpoch 裁决业务视图。
 静态 descriptor 和模块显式安装不改变服务实时 tenant/owner/manager 授权。
+
+capabilities format=starter-capabilities/v3，namespaces包含permissions、动作依赖交集actions、profile、membership与Manager资格。
+客户端按最终E与fingerprint投影，不从membership/旧authority推断role；静态导航不授权。
+role/binding使用版本、Namespace revision、预览hash/集合hash；unchanged项保持，旧代次启用须显式reauthorize。
+管理本地凭据只header，OIDC外Cookie遵循Origin/逐次introspection/live-account，不回退。

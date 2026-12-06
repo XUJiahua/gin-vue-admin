@@ -64,7 +64,7 @@ func main() {
 	if statePath := os.Getenv("STARTER_E2E_PROVISIONING_STATE"); statePath != "" {
 		// Start an empty business DB in the real production profile. Browser tests
 		// invoke the operator CLI as a separate process; no test-only HTTP seed exists.
-		cfg.Starter = config.Starter{Environment: "production", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}}
+		cfg.Starter = config.Starter{Environment: "production", Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}}
 		cfg.System.DbType = "sqlite"
 		cfg.System.DisableAutoMigrate = true
 		must(migrate.Apply(context.Background(), db))
@@ -79,7 +79,7 @@ func main() {
 		return
 	}
 
-	cfg.Starter = config.Starter{Environment: "development", LegacySchemaCheck: true, Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}, LegacyAdmin: os.Getenv("STARTER_E2E_ADMIN_BOUNDARY") == "1"}
+	cfg.Starter = config.Starter{Environment: "development", Projects: true, Attachments: true, Customers: true, MemberManagement: true, Modules: []string{"workorders"}}
 	cfg.System.DbType = "sqlite"
 	cfg.System.DisableAutoMigrate = true
 	must(migrate.Apply(context.Background(), db))

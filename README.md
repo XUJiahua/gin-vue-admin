@@ -53,10 +53,10 @@ done
 
 ```bash
 cd web
-corepack pnpm exec vite --host 127.0.0.1 --port 28080 --strictPort --mode development
+corepack pnpm exec vite --host 127.0.0.1 --port 28180 --strictPort --mode development
 ```
 
-打开 http://127.0.0.1:28080/#/starter，使用 firstuser 和刚设置的密码登录。选择 example 租户，
+打开 http://127.0.0.1:28180/#/starter，使用 firstuser 和刚设置的密码登录。选择 example 租户，
 打开项目管理，新建、修改与删除；客户、工单和私有附件同样限本人数据。
 角色与授权页可创建业务角色、编辑矩阵、预览持有人影响、分配给其他有效成员；成员管理可创建和停用成员。
 此例由显式离线计划同时审批首位行政角色、Manager 与本人业务角色，不存在默认超级管理员。

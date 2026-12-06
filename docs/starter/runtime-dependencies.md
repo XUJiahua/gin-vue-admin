@@ -42,8 +42,6 @@ pnpm 的 advisory/路径计数与历史 npm 的包漏洞计数口径不同，不
 生产存在任何high/critical、registry不可用或audit响应无效均失败；没有忽略清单或例外。
 CI的dependencies job加入starter-gate。完整树moderate/dev计数持续呈现，不通过omit把它们冒充清零。
 
-独立npm ci、Starter/退役页lint与production build验证兼容性；最终以完整CI为准。
-两应用升级演练按各自package-lock独立npm ci，锁变化后重新安装，并记录前后SHA，
-避免此处修复的当前依赖污染历史基线构建。CI显式传入当前PR完整head SHA，实际演练P3→当前底座，
-包含本轮依赖更新与工具退役；不指定--target-commit时继续重放固定P3→P4样例。
-本轮无schema、账户、tenant权限或真实部署变更；PR仍需review后按链条顺序合并。
+当前门禁使用固定pnpm与唯一当前lock，完整install/lint/build及生产/完整audit均实际运行。
+历史npm/P3/P4快照只作历史，不决定当前兼容架构；当前两下游重新生成并显式验证新permission与业务/schema迭代。
+最终依赖/包体测量与审计按具体SHA、工具链、构建flags和锁记录；首次缺vite失败不是成功基线。
