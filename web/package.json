@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node openDocument.js && vite --host --mode development",
     "serve": "node openDocument.js && vite --host --mode development",
-    "build": "vite build --mode production",
+    "build": "node scripts/validate-starter-modules.mjs && vite build --mode production",
     "limit-build": "NODE_OPTIONS=--max-old-space-size=4096 pnpm run build",
     "preview": "vite preview --host --mode development",
     "lint:starter": "eslint src/api/starter src/view/starter src/starter src/components/starter src/view/layout/application.vue src/view/layout/frame.vue src/view/layout/header/frame.vue src/view/layout/tabs/applicationTabs.vue src/view/layout/aside/applicationNav.vue src/view/login/index.vue src/pinia/modules/user.js tests playwright.config.js playwright.delivery.config.js src/view/systemTools/formCreate/index.vue src/view/systemTools/autoCode/picture.vue",

@@ -63,3 +63,48 @@ for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${widt
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test('late old-view 401 invalidates the same session after tenant navigation', async ({ page }) => {
+  await context(page)
+  let delayed
+  await page.route('**/api/starter/tenants/alpha/projects*', (route) => { delayed = route })
+  await page.goto('/#/starter/projects')
+  await expect.poll(() => Boolean(delayed)).toBe(true)
+  await page.getByRole('combobox', { name: '当前租户' }).press('Enter')
+  await page.getByRole('option', { name: 'beta', exact: true }).click()
+  await expect(page).toHaveURL(/tenant=beta/)
+  await delayed.fulfill({ status: 401, json: { code: 401, msg: 'expired' } })
+  await expect(page).toHaveURL(/#\/login/)
+})
+test('old-session token and 401 cannot mutate replacement login', async ({ page }) => {
+  await context(page); await page.goto('/#/starter')
+  let late
+  await page.route('**/api/late-response', (route) => { late = route })
+  await page.evaluate(async () => {
+    const { default: request } = await import('/src/api/starter/client.js')
+    window.pendingResponse = request({ url: '/late-response', method: 'get' }).then(() => 'accepted', (err) => err.stale ? 'stale' : 'error')
+  })
+  await expect.poll(() => Boolean(late)).toBe(true)
+  await page.evaluate(async () => { const { session } = await import('/src/starter/session/index.js'); await session.authenticate(async () => ({ token: 'replacement-session' })) })
+  await late.fulfill({ status: 401, headers: { 'new-token': 'obsolete-token' }, json: { code: 401 } })
+  expect(await page.evaluate(() => window.pendingResponse)).toBe('stale')
+  expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('replacement-session')
+  await expect(page).toHaveURL(/#\/starter/)
+})
+test('A B A rejects first A payload even with identical tenant string', async ({ page }) => {
+  await context(page); let first; let count = 0
+  await page.route('**/api/starter/tenants/alpha/projects*', (route) => {
+    if (++count === 1) { first = route; return }
+    return route.fulfill({ json: { code: 0, data: [{ id: 'new', title: '最新A', ownerId: 'gva:alice' }] } })
+  })
+  await page.goto('/#/starter/projects'); await expect.poll(() => Boolean(first)).toBe(true)
+  for (const tenant of ['beta', 'alpha']) {
+    await page.getByRole('combobox', { name: '当前租户' }).press('Enter')
+    await page.getByRole('option', { name: tenant, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`tenant=${tenant}`))
+  }
+  await expect(page.getByRole('cell', { name: '最新A', exact: true })).toBeVisible()
+  await first.fulfill({ json: { code: 0, data: [{ title: '过时A', ownerId: 'gva:alice' }] } })
+  await expect(page.getByRole('cell', { name: '最新A', exact: true })).toBeVisible()
+  await expect(page.getByText('过时A')).toHaveCount(0)
+})

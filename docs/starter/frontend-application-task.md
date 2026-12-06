@@ -316,3 +316,8 @@ PG/Keycloak/delivery/evolution按operations和CI使用disposable fixture；不�
 - Initial real SQLite browser owner CRUD/tenant switch/read-only/anonymous suite: 3/3 passed (`/tmp/starter-shell-e2e.log`).
 - New application browser suite exposed a test interaction with a modal blocking the background tenant picker. Changed the test to exercise browser hash navigation while dirty; production modal behavior remains enforced. Revised suite pending.
 - No full gate, PostgreSQL, Keycloak, fresh downstream, CI or PR success claimed. All AC remain pending full evidence. Remaining: auth/request race coverage, tabs, permission refresh errors, production custom module fixture and runtime grants, foundation/application gate modes and migration allocation, final audits and independent review.
+
+- Foundation implementation checkpoint committed as `965dbf6e` (not milestone acceptance).
+- New application browser regressions now 8/8 passed (`/tmp/starter-shell-application3.log`): real hash cancellation needed Element Plus `closeOnHashChange:false`; otherwise the confirmation auto-closed on the very history change it was guarding.
+- Generator first local run failed because descriptor referenced nonexistent `Manifest.TypeName`; corrected to explicit `pageName` formatter, generator/verifier unit tests subsequently passed in `/tmp/starter-shell-go2.log`.
+- Entry `dataAccessible` names the finite OR of dataReadable/dataCreatable. No scope semantics change. PageContainer is default; custom Vue content remains supported.
