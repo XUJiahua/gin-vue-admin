@@ -73,8 +73,9 @@ test('fresh production account: reviewed CLI plan, no grants, explicit grant, br
   const oldLogin = await request.post('http://127.0.0.1:18888/base/login', { data: { username: 'firstuser', password } })
   const logged = await oldLogin.json()
   expect(logged.code).toBe(0)
-  expect(logged.data.user.authorityId).toBe(0)
-  expect(logged.data.user.authorities || []).toHaveLength(0)
+  // The independent login contract exposes no platform role fields. Exact shape
+  // also rejects their accidental reintroduction; DB no-grant checks remain separate.
+  expect(logged.data.user).toEqual({ uuid: firstUUID, userName: 'firstuser', nickName: 'firstuser' })
   const wrongLogin = await request.post('http://127.0.0.1:18888/base/login', { data: { username: 'firstuser', password: 'must-not-reset-existing-password' } })
   expect((await wrongLogin.json()).code).not.toBe(0)
 })

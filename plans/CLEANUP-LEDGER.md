@@ -87,3 +87,6 @@
 - tmpfs临时PG最终累计命令：`STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd`，独立TMPDIR/GOTMPDIR/GOCACHE且GOFLAGS=-p=2，全部通过。见cleanup-postgres-final.log。
 
 - 迁移断言核对发现固定28项第17项的旧签名AuthorityId=888需显式保留：先前使用生产Issue默认0，虽runtime完全忽略平台角色，但会削弱该负例。已在独立acceptance/runtime fixture直接签发888 claims，恢复原负例强度；生产Issue不添加角色能力。后续固定生成与PG重测覆盖此修正。
+
+- PR20 Draft：https://github.com/XUJiahua/gin-vue-admin-v2/pull/20；初次CI run47625486578/job146005909639 provisioning独立失败，真实原因是旧测试要求login user.authorityId=0，新契约已不返回平台角色字段（Received undefined），不是本机ENOSPC。已将该断言改为精确新账号响应形状（拒绝任何旧角色字段重新出现）；DB无隐式授权、membership403、manager隐藏、旧路由404、密码不重置等独立断言均保留。原CI日志持久化。
+- tmpfs切换pnpm store后，非交互安装要求CI=true；这是包管理器确认方式，未跳过测试/放宽业务断言。后续累计命令带CI=true。
