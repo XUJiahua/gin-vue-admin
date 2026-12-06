@@ -104,6 +104,7 @@ test('workorder captions and unknown fallback preserve actual API enum values', 
     await expect(dialog.locator('.el-form-item').filter({ hasText: '状态' })).toContainText(caption)
     await expect(dialog.locator('#workorders-status-unknown')).toHaveText(caption)
     await expect(dialog.locator('#workorders-status-unknown')).toBeVisible()
+    await expect(dialog.getByRole('combobox', { name: '状态' })).toHaveAttribute('aria-describedby', 'workorders-status-unknown')
     await page.evaluate(() => document.fonts.ready)
     const screenshot = test.info().outputPath(value === null ? 'empty-status-form.png' : 'unknown-status-form.png')
     await page.screenshot({ path: screenshot, animations: 'disabled' })
@@ -113,6 +114,7 @@ test('workorder captions and unknown fallback preserve actual API enum values', 
     if (value !== null) await expect(page.getByRole('option', { name: caption, exact: true })).toBeDisabled()
     for (const label of ['待处理', '处理中', '已关闭']) await expect(page.getByRole('option', { name: label, exact: true })).toBeVisible()
     await page.getByRole('option', { name: choice, exact: true }).click()
+    await expect(dialog.getByRole('combobox', { name: '状态' })).not.toHaveAttribute('aria-describedby')
     expect(mutations.length).toBe(before) // Choosing a caption never auto-submits.
     inject = false
     const updatedResponse = page.waitForResponse((res) => res.request().method() === 'PATCH' && res.url().endsWith(`/workorders/${record.id}`))

@@ -36,7 +36,7 @@
           <el-input v-model="form.title" aria-label="标题" :maxlength="160" :disabled="!available || (loading)" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="form.status" aria-label="状态" :aria-describedby="!enumFields.status.values.includes(form.status) ? 'workorders-status-unknown' : undefined" :placeholder="enumText('status', form.status)" :disabled="!available || (loading)">
+          <el-select v-model="form.status" v-select-description="!enumFields.status.values.includes(form.status) ? 'workorders-status-unknown' : undefined" aria-label="状态" :placeholder="enumText('status', form.status)" :disabled="!available || (loading)">
             <el-option v-if="form.status != null && form.status !== '' && !enumFields.status.values.includes(form.status)" :label="enumText('status', form.status)" :value="form.status" disabled />
             <el-option :label="enumText('status', 'open')" value="open" />
             <el-option :label="enumText('status', 'in_progress')" value="in_progress" />
@@ -76,6 +76,15 @@ function enumText(field, value) {
   const labels = props.enumLabels[field] || {}
   return Object.hasOwn(labels, value) ? labels[value] : value
 }
+// Select does not forward aria-describedby to its input. Use its public semantic
+// role after rendering, without relying on private refs or CSS class names.
+function describeSelect(el, { value }) {
+  const input = el.matches('[role="combobox"]') ? el : el.querySelector('[role="combobox"]')
+  if (!input) return
+  if (value) input.setAttribute('aria-describedby', value)
+  else input.removeAttribute('aria-describedby')
+}
+const vSelectDescription = { mounted: describeSelect, updated: describeSelect }
 
 const notice = ref('')
 const rows = ref([])

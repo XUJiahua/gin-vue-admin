@@ -63,11 +63,13 @@ test('fresh embedded workorder page uses Chinese captions and identifiable unkno
   await row.getByRole('button', { name: '编辑', exact: true }).click()
   await expect(dialog.locator('#workorders-status-unknown')).toHaveText('未知状态（future_paused）')
   await expect(dialog.locator('#workorders-status-unknown')).toBeVisible()
+  await expect(dialog.getByRole('combobox', { name: '状态' })).toHaveAttribute('aria-describedby', 'workorders-status-unknown')
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: test.info().outputPath('embedded-unknown-status.png'), animations: 'disabled' })
   await dialog.getByRole('combobox', { name: '状态' }).press('Enter')
   for (const label of ['待处理', '处理中', '已关闭']) await expect(page.getByRole('option', { name: label, exact: true })).toBeVisible()
   await page.getByRole('option', { name: '已关闭', exact: true }).click()
+  await expect(dialog.getByRole('combobox', { name: '状态' })).not.toHaveAttribute('aria-describedby')
   inject = false
   const updatedResponse = page.waitForResponse((res) => res.request().method() === 'PATCH' && res.url().endsWith(`/workorders/${record.id}`))
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
