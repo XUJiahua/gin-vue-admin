@@ -62,6 +62,7 @@ for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${widt
     const button = page.getByRole('button', { name: '打开业务导航' })
     await button.click(); await expect(page.getByRole('dialog', { name: '业务导航' })).toBeVisible()
     await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog', { name: '业务导航', includeHidden: true })).toBeHidden()
     await expect(button).toBeFocused()
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -124,6 +125,7 @@ test('320px with 200 percent text and dark theme retains task access', async ({ 
   await page.getByRole('button', { name: '打开业务导航' }).click()
   await expect(page.getByRole('dialog', { name: '业务导航' })).toBeVisible()
   await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: '业务导航', includeHidden: true })).toBeHidden()
   await expect(page.getByRole('button', { name: '打开业务导航' })).toBeFocused()
 })
 
@@ -266,4 +268,68 @@ test('incompatible capabilities never commit a partial application context', asy
   await expect(page.getByText('应用上下文版本不兼容', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '新建项目' })).toHaveCount(0)
   expect(dataRequests).toBe(0)
+})
+
+test('forced session invalidation dismisses an outstanding dirty confirmation', async ({ page }) => {
+  await customerDraft(page)
+  await page.evaluate(() => { window.location.hash = '/starter/projects?tenant=beta' })
+  await expect(page.getByRole('dialog', { name: '离开页面', exact: true })).toBeVisible()
+  await page.route('**/api/force-expire', (route) => route.fulfill({ status: 401, json: { code: 401 } }))
+  await page.evaluate(async () => {
+    const { default: request } = await import('/src/api/starter/client.js')
+    try { await request({ url: '/force-expire', method: 'get' }) } catch { /* Expected confirmed401. */ }
+  })
+  await expect(page).toHaveURL(/#\/login/)
+  await expect(page.getByRole('dialog', { name: '离开页面', exact: true })).toBeHidden()
+})
+
+test('known logout stays committed when a replacement password is rejected', async ({ page }) => {
+  await context(page); await page.addInitScript(() => localStorage.setItem('token', 'old-local'))
+  const logoutHeaders = []; let logins = 0
+  await page.route('**/api/starter/auth/logout', async (route) => { logoutHeaders.push(await route.request().headerValue('x-token') || ''); await route.fulfill({ json: { code: 0 } }) })
+  await page.route('**/api/base/login', (route) => route.fulfill({ json: ++logins === 1 ? { code: 7, msg: 'bad password' } : { code: 0, data: { token: 'replacement-local' } } }))
+  await page.goto('/#/login')
+  await page.getByPlaceholder('请输入用户名').fill('alice')
+  await page.getByPlaceholder('请输入密码', { exact: true }).fill('password')
+  await page.getByRole('button', { name: /^登\s*录$/ }).click()
+  await expect(page.getByText('bad password', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('token') || '')).toBe('')
+  await page.getByRole('button', { name: /^登\s*录$/ }).click()
+  await expect(page).toHaveURL(/#\/starter/)
+  expect(logoutHeaders).toEqual(['old-local', ''])
+  expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('replacement-local')
+})
+
+test('leaving a confirmed-action view cannot start its old mutation', async ({ page }) => {
+  await context(page); let deletes = 0
+  await page.route('**/api/starter/tenants/**', (route) => {
+    if (route.request().method() === 'DELETE') deletes++
+    return route.fulfill({ json: { code: 0, data: [{ id: 'old-row', title: '旧视图项目', ownerId: 'gva:alice', version: 1 }] } })
+  })
+  await page.goto('/#/starter/projects')
+  await page.getByRole('button', { name: '删除', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: '删除项目', exact: true })).toBeVisible()
+  await page.evaluate(() => { window.location.hash = '/starter?tenant=beta' })
+  await expect(page).toHaveURL(/starter\?tenant=beta/)
+  await expect(page.getByRole('dialog', { name: '删除项目', exact: true })).toBeHidden()
+  expect(deletes).toBe(0)
+})
+
+test('late captcha success and token header do not affect the replacement session', async ({ page }) => {
+  await context(page); let captcha; const errors = []; const admin = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/sysError/')) admin.push(request.url()) })
+  await page.route('**/api/base/captcha', (route) => { captcha = route })
+  await page.route('**/api/starter/auth/logout', (route) => route.fulfill({ json: { code: 0 } }))
+  await page.route('**/api/base/login', (route) => route.fulfill({ json: { code: 0, data: { token: 'latest-login' } } }))
+  await page.goto('/#/login')
+  await expect.poll(() => Boolean(captcha)).toBe(true)
+  await page.getByPlaceholder('请输入用户名').fill('alice')
+  await page.getByPlaceholder('请输入密码', { exact: true }).fill('password')
+  await page.getByRole('button', { name: /^登\s*录$/ }).click()
+  await expect(page).toHaveURL(/#\/starter/)
+  await captcha.fulfill({ headers: { 'new-token': 'obsolete-captcha-token' }, json: { code: 0, data: { openCaptcha: true, captchaId: 'obsolete' } } })
+  await expect(page.getByText('当前账号：gva:alice', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('latest-login')
+  expect(errors).toEqual([]); expect(admin).toEqual([])
 })

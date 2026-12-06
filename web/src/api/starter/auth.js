@@ -3,8 +3,9 @@ import { session } from '@/starter/session'
 export const getStarterProviders = () => request({ url: '/starter/auth/providers', method: 'get', publicRequest: true, sessionOnly: true })
 export const getStarterSession = () => request({ url: '/starter/auth/session', method: 'get', sessionOnly: true })
 export const endStarterSession = () => request({ url: '/starter/auth/logout', method: 'post', sessionOnly: true, publicRequest: true })
-export const passwordLogin = (data) => session.authenticate(async () => {
+export const passwordLogin = (data) => session.authenticate(async ({ logoutConfirmed }) => {
   await endStarterSession()
+  logoutConfirmed()
   const result = await request({ url: '/base/login', method: 'post', data, publicRequest: true, sessionOnly: true })
   return { token: result.data.token }
 })

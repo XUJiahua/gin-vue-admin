@@ -33,13 +33,19 @@ export function createSessionController({ readToken, writeToken, changed = () =>
   async function authenticate(operation) {
     if (authentication || ['auth-unknown', 'redirecting'].includes(state.status)) throw new Error('认证变更结果未知或仍在进行，请先重试退出')
     isolate('auth-changing')
-    const stamp = capture()
-    authentication = Promise.resolve().then(operation)
+    let stamp = capture()
+    authentication = Promise.resolve().then(() => operation({
+      logoutConfirmed() {
+        if (!sameSession(stamp)) throw new Error('认证操作已过时')
+        saveToken(''); state.mode = 'cookie'; state.sessionEpoch++; stamp = capture(); changed(state)
+      }
+    }))
     try {
       const result = await authentication
       if (!sameSession(stamp)) throw new Error('认证操作已过时')
       if (result?.token) { saveToken(result.token); state.mode = 'local' }
       else { saveToken(''); state.mode = 'cookie' }
+      state.sessionEpoch++
       state.status = result?.external ? 'redirecting' : 'unconfirmed'
       return result
     } catch (err) { if (sameSession(stamp)) state.status = err.response ? 'unconfirmed' : 'auth-unknown'; throw err }

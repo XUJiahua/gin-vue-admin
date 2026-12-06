@@ -1,7 +1,7 @@
 import request from '@/api/starter/client'
 import { projectsPath } from './paths'
 
-export const getMemberships = () => request({ url: '/starter/me', method: 'get' })
+export const getMemberships = () => request({ url: '/starter/me', method: 'get', sessionOnly: true })
 export const listProjects = (tenant, offset = 0) => request({
   url: projectsPath(tenant), method: 'get', params: { limit: 20, offset }
 })

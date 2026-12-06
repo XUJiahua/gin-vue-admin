@@ -43,12 +43,12 @@
 <script setup>
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
+import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal, tenant, capabilities, available } = usePageContext()
 const subject = principal
 
 import { computed, onMounted, ref } from 'vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { session } from '@/starter/session'
 import { listAttachments, uploadAttachment, downloadAttachment, renameAttachment, deleteAttachment } from '@/api/starter/attachments'
 const notice = ref('')
@@ -97,7 +97,7 @@ function edit(row) { editing = { ...row }; targetTenant = tenant.value; name.val
 async function saveName() { const row = editing, target = targetTenant, value = name.value.trim(); await mutate(() => renameAttachment(target, row, value), target) }
 async function remove(row) {
   const target = tenant.value
-  try { await ElMessageBox.confirm(`确认撤销附件“${row.name}”？内容将被删除。`, '撤销附件'); await mutate(() => deleteAttachment(target, row), target) }
+  try { await confirmAction(`确认撤销附件“${row.name}”？内容将被删除。`, '撤销附件'); await mutate(() => deleteAttachment(target, row), target) }
   catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }
 async function download(row) {

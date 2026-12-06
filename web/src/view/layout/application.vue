@@ -17,7 +17,7 @@
     <aside :inert="drawer" :class="{ collapsed }" class="application-sidebar bg-white dark:bg-slate-900 shadow dark:shadow-gray-700"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" :collapsed="collapsed" /><el-button class="collapse-navigation" :aria-expanded="!collapsed" aria-label="折叠或展开导航" @click="collapsed = !collapsed">{{ collapsed ? '展开' : '折叠' }}</el-button></aside>
     </template>
     <template #tabs><ApplicationTabs :inert="drawer" :items="application.tabs" @close="(tab) => closeApplicationTab(router, tab)" /></template>
-    <el-drawer id="application-drawer" v-model="drawer" title="业务导航" direction="ltr" size="85%" class="application-drawer" @closed="restoreNavigationFocus" @close-auto-focus="restoreNavigationFocus"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" @navigate="drawer = false" /></el-drawer>
+    <el-drawer id="application-drawer" v-model="drawer" title="业务导航" direction="ltr" size="85%" class="application-drawer" @closed="restoreNavigationFocus"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" @navigate="drawer = false" /></el-drawer>
     <main :inert="drawer" id="starter-main" ref="main" tabindex="-1" class="application-main">
       <el-alert v-if="application.error || error" :title="error || application.error" type="error" :closable="false" />
       <template v-if="!application.context">
@@ -41,12 +41,12 @@ import BottomInfo from '@/components/bottomInfo/bottomInfo.vue'
 import ApplicationTabs from './tabs/applicationTabs.vue'
 import ApplicationNav from './aside/applicationNav.vue'
 import { application, clearContext, refreshContext, tenantRange } from '@/starter/context'
-import { pageStatus, requestNavigation, closeApplicationTab } from '@/starter/navigation'
+import { pageStatus, requestNavigation, closeApplicationTab, cancelNavigationConfirmation } from '@/starter/navigation'
 import { navigationPages } from '@/starter/modules/registry'
 import { pages } from '@/starter/modules'
 import { epochs, session } from '@/starter/session'
 import { endStarterSession } from '@/api/starter/auth'
-import { ElMessageBox } from 'element-plus'
+import { confirmAction } from '@/starter/page'
 const appStore = useAppStore()
 const route = useRoute(); const router = useRouter()
 const collapsed = ref(false)
@@ -63,7 +63,7 @@ const focusMain = () => main.value?.focus()
 async function refresh() { try { await refreshContext() } catch { /* Store presents retry. */ } }
 const selectTenant = (tenant) => requestNavigation(router, { path: route.path, query: { ...route.query, tenant } })
 async function logout() {
-  if (application.dirty) { try { await ElMessageBox.confirm('退出将丢失未保存修改。', '退出登录') } catch { return } }
+  if (application.dirty) { try { await confirmAction('退出将丢失未保存修改。', '退出登录') } catch { return } }
   authBusy.value = true; error.value = ''
   try {
     session.retryAuthentication()
@@ -72,10 +72,11 @@ async function logout() {
   } catch { error.value = '退出结果未知，已锁定操作，请重试退出。' }
   finally { authBusy.value = false }
 }
-watch(() => epochs.status, (status) => { if (status === 'expired') { clearContext(); router.replace('/login') } })
+watch(() => epochs.status, (status) => { if (status === 'expired') { cancelNavigationConfirmation(); clearContext(); router.replace('/login') } })
+watch(() => epochs.viewEpoch, cancelNavigationConfirmation)
 const beforeUnload = (event) => { if (application.dirty) { event.preventDefault(); event.returnValue = '' } }
 onMounted(() => { window.addEventListener('focus', refresh); window.addEventListener('beforeunload', beforeUnload) })
-onUnmounted(() => { window.removeEventListener('focus', refresh); window.removeEventListener('beforeunload', beforeUnload) })
+onUnmounted(() => { cancelNavigationConfirmation(); window.removeEventListener('focus', refresh); window.removeEventListener('beforeunload', beforeUnload) })
 </script>
 <style>
 .application-frame { min-height: 100dvh; }

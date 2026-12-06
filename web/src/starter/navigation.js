@@ -5,13 +5,28 @@ import { pages } from './modules'
 import { canEnter } from './modules/registry'
 let navigationSeq = 0
 let confirmation = null
+let cancelConfirmation = null
 const proposals = new WeakMap()
 export const requestNavigation = (router, location) => router.push(location)
+function confirmNavigation() {
+  if (confirmation) return confirmation
+  const pending = Promise.race([
+    ElMessageBox.confirm('尚有未保存修改，离开将丢失输入。', '离开页面', { confirmButtonText: '离开', cancelButtonText: '继续编辑', closeOnHashChange: false, type: 'warning' }),
+    new Promise((_, reject) => { cancelConfirmation = () => reject(new Error('视图已失效')) })
+  ]).finally(() => { if (confirmation === pending) { confirmation = null; cancelConfirmation = null } })
+  confirmation = pending
+  return pending
+}
+export function cancelNavigationConfirmation() {
+  if (cancelConfirmation) { navigationSeq++; cancelConfirmation() }
+  confirmation = null; cancelConfirmation = null
+  ElMessageBox.close()
+}
 export function installApplicationNavigation(router) {
   router.beforeEach(async (to) => {
     if (!to.meta.starterBusiness && !application.location) return true
     const seq = ++navigationSeq
-    if (to.meta.starterBusiness && !application.context) {
+    if (to.meta.starterBusiness && (!application.context || session.state.status !== 'ready')) {
       try { await refreshContext() }
       catch { return session.state.status === 'expired' ? { name: 'Login', query: { redirect: to.fullPath } } : true }
     }
@@ -24,7 +39,7 @@ export function installApplicationNavigation(router) {
       return { path: '/starter', query: { tenant } }
     }
     if (application.dirty && to.fullPath !== application.location) {
-      try { await (confirmation ||= ElMessageBox.confirm('尚有未保存修改，离开将丢失输入。', '离开页面', { confirmButtonText: '离开', cancelButtonText: '继续编辑', closeOnHashChange: false, type: 'warning' }).finally(() => { confirmation = null })) }
+      try { await confirmNavigation() }
       catch { return false }
     }
     if (seq !== navigationSeq) return false

@@ -6,12 +6,12 @@ export class StaleResponse extends Error { constructor() { super('响应所属�
 // Deliberately never imports the legacy request singleton: no toast, redirect,
 // credential writes or global error callbacks can run before epoch adjudication.
 export default async function request(config) {
-  if (!config.publicRequest && !session.allowsRequests()) throw new Error('会话正在变更或结果未知，请先重试退出或登录')
+  if (!config.publicRequest && (!session.allowsRequests() || (!config.sessionOnly && session.state.status !== 'ready'))) throw new Error('会话正在变更或结果未知，请先重试退出或登录')
   const stamp = session.capture()
   try {
     const response = await transport({ ...config, headers: { 'x-token': session.token(), ...config.headers } })
     if (!session.sameSession(stamp) || (!config.sessionOnly && !session.current(stamp))) throw new StaleResponse()
-    session.rotate(stamp, response.headers['new-token'])
+    if (!config.publicRequest && !config.sessionOnly) session.rotate(stamp, response.headers['new-token'])
     if (config.responseType === 'blob') return response
     if (response.data.code !== 0) throw Object.assign(new Error(response.data.msg || '请求失败'), { response })
     return response.data

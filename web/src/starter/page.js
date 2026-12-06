@@ -1,5 +1,6 @@
 import { computed, onUnmounted, watch } from 'vue'
-import { epochs } from './session'
+import { ElMessageBox } from 'element-plus'
+import { epochs, session } from './session'
 import { application } from './context'
 // A page receives only the committed application context; selection is never
 // inferred again from a separate /me request or a private tenant dropdown.
@@ -20,4 +21,12 @@ export const errorText = (err) => err.stale ? '' : err.response?.status === 409 
 
 export function usePageLoader(load) {
   watch(() => application.status, (status, before) => { if (status === 'ready' && before !== 'ready') load() })
+}
+
+// Confirmations are UI actions scoped before the await, not just HTTP requests
+// stamped afterwards. A departed view must never start a new mutation.
+export async function confirmAction(message, title, options) {
+  const stamp = session.capture()
+  await ElMessageBox.confirm(message, title, options)
+  if (!session.current(stamp)) throw Object.assign(new Error('操作所属视图已离开'), { stale: true })
 }

@@ -156,7 +156,7 @@
   })
   const startSSO = async (provider) => {
     try {
-      await session.authenticate(async () => { await endStarterSession(); return { external: true } })
+      await session.authenticate(async ({ logoutConfirmed }) => { await endStarterSession(); logoutConfirmed(); return { external: true } })
       clearContext()
       window.location.assign(provider.loginUrl)
     }
@@ -200,13 +200,18 @@
     callback()
   }
 
-  // 获取验证码
+  // Captcha replies belong to the current auth attempt and latest refresh only.
+  let captchaSeq = 0
   const loginVerify = async () => {
+    const current = ++captchaSeq
+    try {
     const ele = await captcha()
+    if (current !== captchaSeq) return
     captchaRequiredLength.value = Number(ele.data?.captchaLength) || 0
     picPath.value = ele.data?.picPath
     loginFormData.captchaId = ele.data?.captchaId
     loginFormData.openCaptcha = ele.data?.openCaptcha
+    } catch (err) { if (!err.stale && current === captchaSeq) ElMessage.error(err.message || '验证码暂不可用，请重试') }
   }
   loginVerify()
 

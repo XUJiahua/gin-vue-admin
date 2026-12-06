@@ -41,3 +41,11 @@ test('confirmed external transition clears local credential and blocks competing
  assert.equal(token(),'');assert.equal(s.state.mode,'cookie');assert.equal(s.state.status,'redirecting')
  await assert.rejects(s.authenticate(async()=>({token:'unexpected'})))
 })
+
+test('confirmed logout persists when replacement login is rejected; old confirmation cannot clear new login', async () => {
+ const { s, token }=fixture();let retained
+ await assert.rejects(s.authenticate(async(signal)=>{retained=signal.logoutConfirmed;signal.logoutConfirmed();throw Object.assign(Error('bad password'),{response:{status:400}})}))
+ assert.equal(token(),'');assert.equal(s.state.status,'unconfirmed')
+ await s.authenticate(async()=>({token:'replacement'}))
+ assert.throws(()=>retained());assert.equal(token(),'replacement')
+})

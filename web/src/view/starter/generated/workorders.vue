@@ -55,8 +55,7 @@
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
 import { computed, onMounted, ref } from 'vue'
-import { ElMessageBox } from 'element-plus'
-import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
+import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal: subject, tenant, available } = usePageContext()
 import * as api from '@/api/starter/generated/workorders'
 
@@ -110,7 +109,7 @@ async function save() {
 async function destroy(row) {
   const target = tenant.value
   try {
-    await ElMessageBox.confirm("确认删除这条工单？", "删除工单")
+    await confirmAction("确认删除这条工单？", "删除工单")
     await mutate(() => api.remove(target, row), target)
   } catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }

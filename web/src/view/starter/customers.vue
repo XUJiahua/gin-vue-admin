@@ -34,12 +34,11 @@
 <script setup>
 import EntityId from '@/components/starter/EntityId.vue'
 import PageContainer from '@/components/starter/PageContainer.vue'
-import { usePageContext, useDirty, usePageLoader, errorText } from '@/starter/page'
+import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal, tenant, capabilities, available } = usePageContext()
 const subject = principal
 
 import { computed, onMounted, ref } from 'vue'
-import { ElMessageBox } from 'element-plus'
 import { listCustomers, createCustomer, updateCustomer, deleteCustomer } from '@/api/starter/customers'
 const notice = ref('')
 const rows = ref([]), enabled = computed(() => capabilities.value.customers)
@@ -77,7 +76,7 @@ async function save() {
 }
 async function remove(row) {
   const target = tenant.value
-  try { await ElMessageBox.confirm(`确认删除客户“${row.name}”？`, '删除客户'); await mutate(() => deleteCustomer(target, row), target) }
+  try { await confirmAction(`确认删除客户“${row.name}”？`, '删除客户'); await mutate(() => deleteCustomer(target, row), target) }
   catch (err) { if (err !== 'cancel' && err !== 'close') error.value = errorText(err) }
 }
 usePageLoader(load)
