@@ -21,17 +21,23 @@ test('generated typed form CRUD, ownership and tenant switch', async ({ page }) 
   await expect(dialog.getByRole('button', { name: '保存' })).toBeEnabled()
   const createdResponse = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/starter/tenants/alpha/workorders'))
   await dialog.getByRole('button', { name: '保存' }).click()
-  expect((await (await createdResponse).json()).data).toMatchObject({ title: 'Browser workorder', priority: 3, urgent: true })
+  expect((await (await createdResponse).json()).data).toMatchObject({ title: 'Browser workorder', status: 'open', priority: 3, urgent: true })
   await expect(dialog).not.toBeVisible()
   await expect(page.getByRole('cell', { name: 'Browser workorder', exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: '待处理', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '编辑', exact: true }).click()
   await dialog.getByRole('textbox', { name: '标题' }).fill('Browser revised order')
   await dialog.getByRole('combobox', { name: '状态' }).press('Enter')
-  await page.getByRole('option', { name: 'closed', exact: true }).click()
+  for (const label of ['待处理', '处理中', '已关闭']) await expect(page.getByRole('option', { name: label, exact: true })).toBeVisible()
+  await page.getByRole('option', { name: '已关闭', exact: true }).click()
+  const updatedResponse = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes('/starter/tenants/alpha/workorders/'))
   await dialog.getByRole('button', { name: '保存' }).click()
+  const updated = await updatedResponse
+  expect(updated.request().postDataJSON().status).toBe('closed')
+  expect((await updated.json()).data.status).toBe('closed')
   await expect(dialog).not.toBeVisible()
   await expect(page.getByRole('cell', { name: 'Browser revised order', exact: true })).toBeVisible()
-  await expect(page.getByRole('cell', { name: 'closed', exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: '已关闭', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '删除', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: /OK|确定|确认/i }).click()
   await expect(page.getByText('暂无可访问的工单')).toBeVisible()
@@ -59,4 +65,64 @@ test('generated read-only page and denied API writes', async ({ page, request })
 test('anonymous generated route requires login', async ({ page }) => {
   await page.goto('/#/starter/workorders')
   await expect(page).toHaveURL(/#\/login/)
+})
+
+test('workorder captions and unknown fallback preserve actual API enum values', async ({ page, request }) => {
+  await signIn(page)
+  const token = await page.evaluate(() => localStorage.getItem('token'))
+  const created = await request.post('http://127.0.0.1:18888/starter/tenants/alpha/workorders', {
+    headers: { 'x-token': token }, data: { title: '中文状态验证工单', status: 'in_progress', priority: 2, urgent: false }
+  })
+  expect(created.ok()).toBe(true)
+  const record = (await created.json()).data
+  expect(record.status).toBe('in_progress')
+  await page.getByRole('button', { name: '刷新', exact: true }).click()
+  const row = page.getByRole('row').filter({ hasText: '中文状态验证工单' })
+  await expect(row.getByRole('cell', { name: '处理中', exact: true })).toBeVisible()
+  await expect(row.locator('code')).toHaveText(record.id)
+  await expect(row.getByRole('button', { name: `复制标识 ${record.id}`, exact: true })).toBeVisible()
+
+  let inject = false; let unknown
+  await page.route('**/api/starter/tenants/alpha/workorders*', async (route) => {
+    if (!inject || route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch()
+    const body = await response.json()
+    body.data = body.data.map((item) => item.id === record.id ? { ...item, status: unknown } : item)
+    await route.fulfill({ response, json: body })
+  })
+  const mutations = []
+  page.on('request', (req) => { if (req.method() === 'PATCH' && req.url().endsWith(`/workorders/${record.id}`)) mutations.push(req.postDataJSON().status) })
+  for (const [value, caption, choice, expected] of [
+    ['future_paused', '未知状态（future_paused）', '已关闭', 'closed'],
+    [null, '未知状态（空值）', '处理中', 'in_progress']
+  ]) {
+    inject = true; unknown = value
+    await page.getByRole('button', { name: '刷新', exact: true }).click()
+    await expect(row.getByRole('cell', { name: caption, exact: true })).toBeVisible()
+    await row.getByRole('button', { name: '编辑', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.locator('.el-form-item').filter({ hasText: '状态' })).toContainText(caption)
+    await expect(dialog.locator('#workorders-status-unknown')).toHaveText(caption)
+    await expect(dialog.locator('#workorders-status-unknown')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const screenshot = test.info().outputPath(value === null ? 'empty-status-form.png' : 'unknown-status-form.png')
+    await page.screenshot({ path: screenshot, animations: 'disabled' })
+    await test.info().attach('status-form', { path: screenshot, contentType: 'image/png' })
+    const before = mutations.length
+    await dialog.getByRole('combobox', { name: '状态' }).press('Enter')
+    if (value !== null) await expect(page.getByRole('option', { name: caption, exact: true })).toBeDisabled()
+    for (const label of ['待处理', '处理中', '已关闭']) await expect(page.getByRole('option', { name: label, exact: true })).toBeVisible()
+    await page.getByRole('option', { name: choice, exact: true }).click()
+    expect(mutations.length).toBe(before) // Choosing a caption never auto-submits.
+    inject = false
+    const updatedResponse = page.waitForResponse((res) => res.request().method() === 'PATCH' && res.url().endsWith(`/workorders/${record.id}`))
+    await dialog.getByRole('button', { name: '保存', exact: true }).click()
+    const updated = await updatedResponse
+    expect(updated.ok()).toBe(true)
+    expect(updated.request().postDataJSON().status).toBe(expected)
+    expect((await updated.json()).data.status).toBe(expected)
+    await expect(dialog).toBeHidden()
+    await expect(row.getByRole('cell', { name: choice, exact: true })).toBeVisible()
+  }
+  expect(mutations).toEqual(['closed', 'in_progress'])
 })

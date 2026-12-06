@@ -10,9 +10,13 @@
       </div>
       <el-table v-loading="loading" :data="rows" empty-text="暂无可访问的工单">
         <el-table-column prop="title" label="标题" min-width="120" />
-        <el-table-column prop="status" label="状态" min-width="120" />
+
+        <el-table-column prop="status" label="状态" min-width="120"><template #default="{ row }"><span v-text="enumText('status', row.status)" /></template></el-table-column>
+
         <el-table-column prop="priority" label="优先级" min-width="120" />
+
         <el-table-column prop="urgent" label="紧急" min-width="120" />
+
         <el-table-column label="完整标识" min-width="220"><template #default="{ row }"><EntityId :value="row.id" /></template></el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
@@ -32,11 +36,13 @@
           <el-input v-model="form.title" aria-label="标题" :maxlength="160" :disabled="!available || (loading)" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="form.status" aria-label="状态" :disabled="!available || (loading)">
-            <el-option label="open" value="open" />
-            <el-option label="in_progress" value="in_progress" />
-            <el-option label="closed" value="closed" />
+          <el-select v-model="form.status" aria-label="状态" :aria-describedby="!enumFields.status.values.includes(form.status) ? 'workorders-status-unknown' : undefined" :placeholder="enumText('status', form.status)" :disabled="!available || (loading)">
+            <el-option v-if="form.status != null && form.status !== '' && !enumFields.status.values.includes(form.status)" :label="enumText('status', form.status)" :value="form.status" disabled />
+            <el-option :label="enumText('status', 'open')" value="open" />
+            <el-option :label="enumText('status', 'in_progress')" value="in_progress" />
+            <el-option :label="enumText('status', 'closed')" value="closed" />
           </el-select>
+          <p v-if="!enumFields.status.values.includes(form.status)" id="workorders-status-unknown" class="enum-hint" v-text="enumText('status', form.status)" />
         </el-form-item>
         <el-form-item label="优先级">
           <el-input-number v-model="form.priority" aria-label="优先级" :min="1" :max="5" :precision="0" :disabled="!available || (loading)" />
@@ -58,6 +64,18 @@ import { computed, onMounted, ref } from 'vue'
 import { usePageContext, confirmAction, useDirty, usePageLoader, errorText } from '@/starter/page'
 const { memberships, principal: subject, tenant, available } = usePageContext()
 import * as api from '@/api/starter/generated/workorders'
+
+// Optional, page-local captions; manifest/API enum values stay unchanged.
+const props = defineProps({ enumLabels: { type: Object, default: () => ({}) } })
+const enumFields = {
+  status: { label: "状态", values: ["open", "in_progress", "closed"] },
+}
+function enumText(field, value) {
+  const { label, values } = enumFields[field]
+  if (!values.includes(value)) return `未知${label}（${value == null || value === '' ? '空值' : String(value)}）`
+  const labels = props.enumLabels[field] || {}
+  return Object.hasOwn(labels, value) ? labels[value] : value
+}
 
 const notice = ref('')
 const rows = ref([])
@@ -86,7 +104,7 @@ function open(row = null) {
   targetTenant = tenant.value
   form.value = {
     title: row?.title ?? "",
-    status: row?.status ?? "open",
+    status: row ? row.status : "open",
     priority: row?.priority ?? 1,
     urgent: row?.urgent ?? false,
   }
@@ -121,4 +139,6 @@ onMounted(load)
 <style scoped>
 .toolbar { display: flex; gap: 12px; margin: 20px 0; }
 .el-select { width: 220px; }
+.enum-hint { width: 100%; margin: .25rem 0 0; overflow-wrap: anywhere; }
+
 </style>

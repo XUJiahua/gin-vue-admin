@@ -38,3 +38,42 @@ test('fresh write-only account can create project without list request', async (
   await expect(page.getByRole('dialog')).toBeHidden(); expect(lists).toBe(0)
   await expect(page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '库存任务管理' })).toHaveCount(0)
 })
+
+test('fresh embedded workorder page uses Chinese captions and identifiable unknown status', async ({ page }) => {
+  await login(page)
+  await page.getByRole('navigation', { name: '业务导航' }).getByRole('link', { name: '工单管理', exact: true }).click()
+  await page.getByRole('button', { name: '新建工单' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: '标题' }).fill('嵌入应用中文状态工单')
+  const createdResponse = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith('/workorders'))
+  await dialog.getByRole('button', { name: '保存', exact: true }).click()
+  const record = (await (await createdResponse).json()).data
+  expect(record.status).toBe('open')
+  const row = page.getByRole('row').filter({ hasText: '嵌入应用中文状态工单' })
+  await expect(row.getByRole('cell', { name: '待处理', exact: true })).toBeVisible()
+  let inject = true
+  await page.route('**/api/starter/tenants/alpha/workorders*', async (route) => {
+    if (!inject || route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch(); const body = await response.json()
+    body.data = body.data.map((item) => item.id === record.id ? { ...item, status: 'future_paused' } : item)
+    await route.fulfill({ response, json: body })
+  })
+  await page.getByRole('button', { name: '刷新', exact: true }).click()
+  await expect(row.getByRole('cell', { name: '未知状态（future_paused）', exact: true })).toBeVisible()
+  await row.getByRole('button', { name: '编辑', exact: true }).click()
+  await expect(dialog.locator('#workorders-status-unknown')).toHaveText('未知状态（future_paused）')
+  await expect(dialog.locator('#workorders-status-unknown')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: test.info().outputPath('embedded-unknown-status.png'), animations: 'disabled' })
+  await dialog.getByRole('combobox', { name: '状态' }).press('Enter')
+  for (const label of ['待处理', '处理中', '已关闭']) await expect(page.getByRole('option', { name: label, exact: true })).toBeVisible()
+  await page.getByRole('option', { name: '已关闭', exact: true }).click()
+  inject = false
+  const updatedResponse = page.waitForResponse((res) => res.request().method() === 'PATCH' && res.url().endsWith(`/workorders/${record.id}`))
+  await dialog.getByRole('button', { name: '保存', exact: true }).click()
+  const updated = await updatedResponse
+  expect(updated.ok()).toBe(true); expect(updated.request().postDataJSON().status).toBe('closed')
+  expect((await updated.json()).data.status).toBe('closed')
+  await expect(dialog).toBeHidden()
+  await expect(row.getByRole('cell', { name: '已关闭', exact: true })).toBeVisible()
+})

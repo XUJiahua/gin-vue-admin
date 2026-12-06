@@ -56,6 +56,7 @@
   "/src/view/starter/home.vue": "Home",
   "/src/view/starter/members.vue": "Members",
   "/src/view/starter/projects.vue": "Projects",
+  "/src/view/starter/workorders.vue": "Workorders",
   "/src/view/superAdmin/api/api.vue": "Api",
   "/src/view/superAdmin/authority/authority.vue": "Authority",
   "/src/view/superAdmin/authority/components/apis.vue": "Apis",
