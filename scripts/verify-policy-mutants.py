@@ -45,6 +45,7 @@ func(d membershipOnlyDecision)Constrain(db *gorm.DB)*gorm.DB {
 }
 func access(ctx context.Context,db *gorm.DB,tenant,action string)(identity.Principal,membershipOnlyDecision,error){
  p,err:=identity.FromContext(ctx);if err!=nil{return p,membershipOnlyDecision{},err}
+ if !ValidTenant(tenant){return p,membershipOnlyDecision{},ErrInvalid}
  var count int64
  if err=db.WithContext(ctx).Table("sys_users").Where("uuid=? AND enable=1 AND deleted_at IS NULL",strings.TrimPrefix(p.Subject,"gva:")).Count(&count).Error;err!=nil{return p,membershipOnlyDecision{},err}
  if count!=1{return p,membershipOnlyDecision{},identity.ErrUnauthenticated}

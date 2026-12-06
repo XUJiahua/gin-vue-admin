@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"testing"
@@ -70,6 +71,7 @@ func RunRolePolicy(t *testing.T, spec modulecontract.Manifest, register Register
 	for i, name := range RoleChecks {
 		t.Run(name, func(t *testing.T) {
 			f := setup(t, spec, register)
+			f.grant(0, "tenant", "tenant") // Make role ranges independently observable above the membership hard floor.
 			prefix := spec.Name + "."
 			full := map[string]string{prefix + "read": "tenant", prefix + "create": "own", prefix + "update": "tenant", prefix + "delete": "tenant"}
 			switch i + 1 {
@@ -146,7 +148,7 @@ func RunRolePolicy(t *testing.T, spec modulecontract.Manifest, register Register
 				delete(full, prefix+"read")
 				f.role(full)
 				ctx := identity.WithPrincipal(context.Background(), identity.Principal{Subject: f.subjects[0]})
-				if err := directError(t, newService(f.db), "Delete", ctx, "alpha", f.bob, int64(1)); err == nil {
+				if err := directError(t, newService(f.db), "Delete", ctx, "alpha", f.bob, int64(1)); !errors.Is(err, access.ErrForbidden) {
 					t.Fatal("service delete leaked existing record without read dependency")
 				}
 			}

@@ -176,3 +176,5 @@
 这是便于clean tracked源码运行独立verifier的检查点；有效receipt owner/缺role/漏read mutants与PG混合快照mutant仍须实际运行。旧runtime/e2e/其他历史fixtures和完整CI尚待切换，未宣称里程碑2或10AC全部完成。
 
 - 独立verifier首次启动被starter-app元数据的旧固定tenant-membership/v1拦住，未执行候选，不能记作安全suite失败或通过。已将foundation/base-lock收敛为唯一当前v3/tenant-permissions-v1、删除v1/v2仓库/格式选择支路；无兼容reader。当前元数据与固定contract一并提交后按clean HEAD重跑。
+
+- 两形状新receipt独立verifier实际28/28+roles12/12通过；owner与漏read变异体实际被拒绝。缺role变异体最初额外缺失tenant格式验证，导致硬上限27/28而非设计的28/28；未放宽断言，已补回变异体原有输入校验，只移除role，重新验其28通过但role suite失败。另将独立role suite membership显式设为tenant/tenant，避免membership own遮住角色own范围反例；service无read直调改明确ErrForbidden，避免404误当通过。
