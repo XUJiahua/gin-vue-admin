@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$PWD"
-python3 scripts/verification-context.py
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/verification-context.py
 task_tmp=$(mktemp -d)
 trap 'rm -rf "$task_tmp"' EXIT
 report_dir="${STARTER_VERIFICATION_REPORT_DIR:-$task_tmp/reports}"

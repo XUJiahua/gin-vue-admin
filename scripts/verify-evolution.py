@@ -13,6 +13,8 @@ import sqlite3
 import subprocess
 import tempfile
 import uuid
+import sys
+sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('starter_app', ROOT / 'scripts/starter-app.py')
