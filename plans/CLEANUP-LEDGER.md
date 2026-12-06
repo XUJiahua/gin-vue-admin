@@ -94,3 +94,7 @@
 - 首轮CI evolution真实失败：历史stockitems.js仍导入@/utils/request。该路径现为受限单行re-export新Starter client，旧singleton/凭据写入/动态菜单不恢复；这是实际历史Starter下游消费者，不是假设兼容。业务文件hash不变仍须通过两应用升级测试，major2不替代证明。
 - provisioning除精确无角色DTO外，额外通过真实API断言me.memberships为空、capabilities.managedTenants为空、成员列表403、授权前项目POST403；原DB no-grant/transactional audit及签名888负例在Go独立断言中保留。delivery失败同为旧provisioning断言，不误归因于部署或ENOSPC。
 - 请求桥接前再次调用modern-web-guidance搜索authenticated fetch requests；隔离cache网络下载过慢中止并尝试offline。桥接不引入新Web API，仅转发现有已验证client，不应用无关导航指南。
+
+- `CI=true STARTER_E2E_WEB_PORT=28081 bash scripts/verify.sh` 在专属tmpfs环境完整通过：Go vet/race/build、state/lint/build、全部八组浏览器、两形状28/28和有效receipt的owner mutant22/28拒绝。生成阶段HEAD99c5b47c，完整日志cleanup-verify-passed.log。
+- Vite虚拟uno.css警告定位为只做SSR声明验证的configFile:false服务错误触发HTML依赖扫描，并非实际UI无法构建。按Vite官方dep-optimization-options设置该验证器optimizeDeps.noDiscovery=true/include=[]，只关闭无关客户端预扫描；ssrLoadModule验证不变，真实Vite build和浏览器仍完整执行。官方依据：https://vite.dev/config/dep-optimization-options 。
+- README全新副本执行加入frontend CI，保持对真实开户、版本CRUD与两个实际监听地址的验证。

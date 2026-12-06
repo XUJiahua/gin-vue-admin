@@ -74,6 +74,8 @@ jobs:
         working-directory: web
       - run: pnpm run build
         working-directory: web
+      - name: Replay README setup in a fresh copy
+        run: python3 scripts/verify-readme.py --out "$RUNNER_TEMP/starter-readme"
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: web
       - run: pnpm run test:e2e
