@@ -19,7 +19,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--fixture',required=True);parser.add_argument('--pg-container',required=True);parser.add_argument('--pg-port',type=int,required=True);parser.add_argument('--web-port',type=int,default=18189);args=parser.parse_args()
     out=Path(args.fixture).absolute();report=json.loads((out/'report.json').read_text());repo=Path(report['application']);release=Path(report['release'])
     assert run(['docker','inspect','-f','{{index .Config.Labels "starter.disposable"}}',args.pg_container])=='frontend-application-v2','refusing non-fixture PostgreSQL'
-    owner='shell_v2_owner';app='shell_v2_app';db='shell_v2_fresh'
+    suffix=uuid.uuid4().hex[:8]
+    owner='shell_v2_owner_'+suffix;app='shell_v2_app_'+suffix;db='shell_v2_fresh_'+suffix
     def sql(query,role='starter',database='starter'):
         return run(['docker','exec','-i',args.pg_container,'psql','-U',role,'-d',database,'-v','ON_ERROR_STOP=1','-A','-t','-c',query])
     sql(f"CREATE ROLE {owner} LOGIN PASSWORD 'shell-owner-fixture' NOSUPERUSER NOCREATEDB NOCREATEROLE; CREATE ROLE {app} LOGIN PASSWORD 'shell-app-fixture' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS")

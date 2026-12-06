@@ -3,7 +3,7 @@
     <template #header>
     <a href="#starter-main" :inert="drawer" class="skip-navigation" @click.prevent="focusMain">跳过导航</a>
     <HeaderFrame :inert="drawer" class="application-header">
-      <el-button ref="menuButton" aria-controls="application-drawer" class="mobile-menu" aria-label="打开业务导航" :aria-expanded="drawer" @click="drawer = true">导航</el-button>
+      <el-button id="application-navigation-trigger" ref="menuButton" aria-controls="application-drawer" class="mobile-menu" aria-label="打开业务导航" :aria-expanded="drawer" @click="drawer = true">导航</el-button>
       <router-link to="/starter" class="application-brand"><Logo /><span>{{ $GIN_VUE_ADMIN.appName }}</span></router-link>
       <el-breadcrumb class="application-breadcrumb"><el-breadcrumb-item :to="{ path: '/starter' }">工作台</el-breadcrumb-item><el-breadcrumb-item v-if="route.name !== 'StarterHome'">{{ route.meta.title }}</el-breadcrumb-item></el-breadcrumb>
       <label class="tenant-label">当前租户<el-select :model-value="application.tenant" aria-label="当前租户" @change="selectTenant"><el-option v-for="tenant in tenantRange()" :key="tenant" :label="tenant" :value="tenant" /></el-select></label>
@@ -16,7 +16,7 @@
     <aside :inert="drawer" :class="{ collapsed }" class="application-sidebar bg-white dark:bg-slate-900 shadow dark:shadow-gray-700"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" :collapsed="collapsed" /><el-button class="collapse-navigation" :aria-expanded="!collapsed" aria-label="折叠或展开导航" @click="collapsed = !collapsed">{{ collapsed ? '展开' : '折叠' }}</el-button></aside>
     </template>
     <template #tabs><ApplicationTabs :inert="drawer" :items="application.tabs" @close="(tab) => closeApplicationTab(router, tab)" /></template>
-    <el-drawer id="application-drawer" v-model="drawer" title="业务导航" direction="ltr" size="min(85vw, 280px)" @closed="menuButton?.$el?.focus()"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" @navigate="drawer = false" /></el-drawer>
+    <el-drawer id="application-drawer" v-model="drawer" title="业务导航" direction="ltr" size="85%" class="application-drawer" @closed="restoreNavigationFocus" @close-auto-focus="restoreNavigationFocus"><ApplicationNav :pages="visiblePages" :tenant="application.tenant" @navigate="drawer = false" /></el-drawer>
     <main :inert="drawer" id="starter-main" ref="main" tabindex="-1" class="application-main">
       <el-alert v-if="application.error || error" :title="error || application.error" type="error" :closable="false" />
       <template v-if="!application.context">
@@ -31,7 +31,7 @@
 </template>
 <script setup>
 import { useAppStore } from '@/pinia'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import LayoutFrame from './frame.vue'
 import HeaderFrame from './header/frame.vue'
@@ -52,6 +52,12 @@ const collapsed = ref(false)
 const drawer = ref(false); const menuButton = ref(); const main = ref(); const error = ref(''); const authBusy = ref(false)
 const visiblePages = computed(() => pages.filter((p) => canEnter(p, application.context, application.tenant)))
 const blocked = computed(() => pageStatus(route))
+async function restoreNavigationFocus(event) {
+  event?.preventDefault()
+  drawer.value = false
+  await nextTick()
+  document.getElementById('application-navigation-trigger')?.focus()
+}
 const focusMain = () => main.value?.focus()
 async function refresh() { try { await refreshContext() } catch { /* Store presents retry. */ } }
 const selectTenant = (tenant) => requestNavigation(router, { path: route.path, query: { ...route.query, tenant } })
@@ -90,3 +96,5 @@ onUnmounted(() => { window.removeEventListener('focus', refresh); window.removeE
 .mobile-menu { display: none; }
 @media (max-width: 800px) { .application-frame { grid-template-columns: minmax(0, 1fr); } .application-sidebar, .application-breadcrumb { display: none; } .mobile-menu { display: inline-flex; } .application-brand span { font-size: 1rem; } .application-main { padding: .75rem; } }
 </style>
+
+<style>.application-drawer { max-inline-size: 280px; }</style>

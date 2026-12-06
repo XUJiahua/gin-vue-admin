@@ -33,7 +33,17 @@ export function refreshContext() {
       session.invalidate(stamp); clearContext(); throw Error('账号已变化，请重新确认登录')
     }
     // Confirmed permission changes remove protected state; network errors do not.
-    if (previous && JSON.stringify(previous) !== JSON.stringify(context)) {
+    const rank = { none: 0, own: 1, tenant: 2 }
+    const oldMember = previous?.memberships.find((m) => m.tenantId === application.tenant)
+    const newMember = context.memberships.find((m) => m.tenantId === application.tenant)
+    const activeModule = application.location.split('?')[0].split('/')[2]
+    const reduced = previous && (
+      rank[newMember?.readScope || 'none'] < rank[oldMember?.readScope || 'none'] ||
+      rank[newMember?.writeScope || 'none'] < rank[oldMember?.writeScope || 'none'] ||
+      (previous.capabilities.managedTenants.includes(application.tenant) && !context.capabilities.managedTenants.includes(application.tenant)) ||
+      (previous.capabilities.enabledModules.includes(activeModule) && !context.capabilities.enabledModules.includes(activeModule))
+    )
+    if (reduced) {
       session.changeView(); application.dirty = false
     }
     application.context = context; application.status = 'ready'; application.error = ''; session.confirm()

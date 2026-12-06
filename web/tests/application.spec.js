@@ -14,7 +14,7 @@ async function customerDraft(page) {
   await page.getByRole('textbox', { name: '客户名称' }).fill('未保存客户')
 }
 test('one declaration supplies navigation, home, title and deep links without admin menus', async ({ page }) => {
-  const admin = []; page.on('request', (req) => { if (/getMenu|getUserInfo|asyncMenu/.test(req.url())) admin.push(req.url()) })
+  const admin = []; page.on('request', (req) => { if (/getMenu|getUserInfo|asyncMenu|sysError/.test(req.url())) admin.push(req.url()) })
   await context(page); await page.goto('/#/starter')
   await expect(page.getByRole('main')).toHaveCount(1)
   await expect(page.getByRole('navigation').getByRole('link', { name: '客户管理' })).toBeVisible()
@@ -60,7 +60,8 @@ for (const width of [1440, 1280, 390, 320]) test(`navigation reachable at ${widt
   if (width < 800) {
     const button = page.getByRole('button', { name: '打开业务导航' })
     await button.click(); await expect(page.getByRole('dialog', { name: '业务导航' })).toBeVisible()
-    await page.keyboard.press('Escape'); await expect(button).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(button).toBeFocused()
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.evaluate(() => document.fonts.ready)
