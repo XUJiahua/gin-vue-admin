@@ -98,3 +98,6 @@
 - `CI=true STARTER_E2E_WEB_PORT=28081 bash scripts/verify.sh` 在专属tmpfs环境完整通过：Go vet/race/build、state/lint/build、全部八组浏览器、两形状28/28和有效receipt的owner mutant22/28拒绝。生成阶段HEAD99c5b47c，完整日志cleanup-verify-passed.log。
 - Vite虚拟uno.css警告定位为只做SSR声明验证的configFile:false服务错误触发HTML依赖扫描，并非实际UI无法构建。按Vite官方dep-optimization-options设置该验证器optimizeDeps.noDiscovery=true/include=[]，只关闭无关客户端预扫描；ssrLoadModule验证不变，真实Vite build和浏览器仍完整执行。官方依据：https://vite.dev/config/dep-optimization-options 。
 - README全新副本执行加入frontend CI，保持对真实开户、版本CRUD与两个实际监听地址的验证。
+
+- 静态资产核对：当前所有assets引用/动态构造/扫描器已逐项检查；仅assets/icons受glob消费。删除9个无保留消费者的旧banner/avatar/decorative图片，见cleanup-retired-assets.json；实际login/footer/error资源、public favicon/logo、logo系列/flipped-aurora/qm品牌资产、共享样式及受保护openDocument.js保留。原banner/customPic消费者分别为已退役dashboard/customPic，非仅按文件名猜测。
+- 新下游fresh-final已runtime-passed（foundation4c011c64）：真实install、低权限角色、custom activate/stale409/审计回滚、缺grant/config/registry负例、嵌入浏览器通过。报告中的旧“legacy schema”说明文字改为真实install，不改变测试。

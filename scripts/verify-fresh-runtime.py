@@ -105,7 +105,7 @@ def main():
         process=subprocess.Popen([str(out/'starterd-missing-registry')],env=env,stdout=log,stderr=subprocess.STDOUT)
         assert process.wait(timeout=15)!=0, 'missing registry was not rejected at startup'
         report.pop('runtimeChecks',None)
-        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline legacy schema/migrate/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
+        report.update(status='runtime-passed',runtime={'embeddedUI':True,'databaseRole':app,'ownsSchema':False,'commands':['offline install/account-apply/grant/runtime-grants','starterd embedded release','exact custom activate command, stale409, transactional audit and rollback','foreign tenant404; undeclared404; HEAD404','missing runtime grant500; missing config404/not advertised; missing registry startup rejection','embedded browser navigation/CRUD/tenant/read-only/write-only']})
         (out/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(out/'report.json')
     finally:process.terminate();process.wait(timeout=15);log.close()
 if __name__=='__main__':main()

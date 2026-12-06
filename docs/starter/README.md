@@ -8,7 +8,7 @@
 | 能力 | 维护文档 |
 | --- | --- |
 | 认证、租户/owner与事务审计 | [架构](architecture.md)、[OIDC](oidc.md) |
-| 开户/授权/迁移 | [操作](operations.md)、[账号计划](account-provision.md) |
+| 开户/授权/迁移 | [操作](operations.md)、[账号计划](account-provision.md)、[新旧schema lineage](schema-lineage.md) |
 | 静态应用与五模块 | [前端应用](frontend-application.md)、[成员](members.md)、[客户](customers.md)、[附件](attachments.md) |
 | 离线生成与固定28项验收 | [生成](generator.md) |
 | 历史数据与已有库 | [SQL基线](legacy-schema.md)、[数据归属](legacy-data-inventory.md) |
