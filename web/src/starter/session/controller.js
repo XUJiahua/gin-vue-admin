@@ -30,8 +30,8 @@ export function createSessionController({ readToken, writeToken, changed = () =>
   }
   // A failed/timeout Cookie mutation may have executed remotely. Keep auth locked
   // until an explicit retry resolves it; never queue a replacement login behind it.
-  async function authenticate(operation) {
-    if (authentication || ['auth-unknown', 'redirecting'].includes(state.status)) throw new Error('认证变更结果未知或仍在进行，请先重试退出')
+  async function runAuthentication(operation, recoveringLogout = false) {
+    if (authentication || state.status === 'redirecting' || (state.status === 'auth-unknown' && !recoveringLogout)) throw new Error('认证变更结果未知或仍在进行，请先重试退出')
     isolate('auth-changing')
     let stamp = capture()
     authentication = Promise.resolve().then(() => operation({
@@ -48,11 +48,17 @@ export function createSessionController({ readToken, writeToken, changed = () =>
       state.sessionEpoch++
       state.status = result?.external ? 'redirecting' : 'unconfirmed'
       return result
-    } catch (err) { if (sameSession(stamp)) state.status = err.response ? 'unconfirmed' : 'auth-unknown'; throw err }
+    } catch (err) { if (sameSession(stamp)) state.status = !recoveringLogout && err.response ? 'unconfirmed' : 'auth-unknown'; throw err }
     finally { authentication = null; changed(state) }
   }
+  // Recovery can only end the uncertain session. It cannot accept credentials or
+  // start SSO, and even a known server refusal must leave authentication locked.
+  async function recoverLogout(operation) {
+    if (state.status !== 'auth-unknown') throw new Error('当前没有需要恢复的未知会话')
+    return runAuthentication(async ({ logoutConfirmed }) => { await operation(); logoutConfirmed() }, true)
+  }
   function retryAuthentication() { if (!authentication && state.status === 'auth-unknown') state.status = 'unconfirmed' }
-  return { state, capture, sameSession, current, invalidate, rotate, authenticate, retryAuthentication,
+  return { state, capture, sameSession, current, invalidate, rotate, authenticate: (operation) => runAuthentication(operation), recoverLogout, retryAuthentication,
     changeView() { state.viewEpoch++; changed(state) },
     reconcile() {
       if (readToken() === observedToken) return false

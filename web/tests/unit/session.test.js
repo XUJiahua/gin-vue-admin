@@ -49,3 +49,20 @@ test('confirmed logout persists when replacement login is rejected; old confirma
  await s.authenticate(async()=>({token:'replacement'}))
  assert.throws(()=>retained());assert.equal(token(),'replacement')
 })
+
+test('unknown-session recovery only unlocks after serialized successful logout', async () => {
+ const { s, token }=fixture()
+ await assert.rejects(s.authenticate(async()=>{throw Error('network failure')}))
+ await assert.rejects(s.recoverLogout(async()=>{throw Object.assign(Error('server refused logout'),{response:{status:503}})}))
+ assert.equal(s.state.status,'auth-unknown');assert.equal(s.allowsRequests(),false);assert.equal(token(),'a')
+ let finish;let logouts=0;let replacements=0
+ const recovery=s.recoverLogout(()=>{logouts++;return new Promise(resolve=>{finish=resolve})})
+ await Promise.resolve()
+ await assert.rejects(s.authenticate(async()=>{replacements++;return{token:'too-early'}}))
+ await assert.rejects(s.recoverLogout(async()=>{logouts++}))
+ assert.equal(replacements,0);assert.equal(logouts,1);assert.equal(s.allowsRequests(),false)
+ finish();await recovery
+ assert.equal(s.state.status,'unconfirmed');assert.equal(token(),'');assert.equal(replacements,0)
+ await s.authenticate(async()=>{replacements++;return{token:'explicit'}})
+ assert.equal(replacements,1);assert.equal(token(),'explicit')
+})

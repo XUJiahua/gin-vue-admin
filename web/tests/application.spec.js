@@ -338,3 +338,64 @@ test('late captcha success and token header do not affect the replacement sessio
   expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('latest-login')
   expect(errors).toEqual([]); expect(admin).toEqual([])
 })
+
+for (const failure of ['logout', 'password']) test(`login UI recovers unknown ${failure} without replay or concurrent authentication`, async ({ page }) => {
+  await context(page)
+  await page.route('**/api/base/captcha', (route) => route.fulfill({ json: { code: 0, data: { openCaptcha: false } } }))
+  await page.route('**/api/starter/auth/providers', (route) => route.fulfill({ json: { code: 0, data: [{ id: 'company', label: '企业', loginUrl: '/recovery-sso' }] } }))
+  const calls = []; let logouts = 0; let passwords = 0; let recovery
+  await page.route('**/api/starter/auth/logout', (route) => {
+    calls.push(`logout-${++logouts}`)
+    if (logouts === 1 && failure === 'logout') return route.abort('failed')
+    if (logouts === 2) return failure === 'logout' ? route.abort('failed') : route.fulfill({ status: 503, json: { code: 503, msg: '退出服务暂不可用' } })
+    if (logouts === 3) { recovery = route; return }
+    return route.fulfill({ json: { code: 0 } })
+  })
+  await page.route('**/api/base/login', (route) => {
+    calls.push(`password-${++passwords}`)
+    return failure === 'password' && passwords === 1 ? route.abort('failed') : route.fulfill({ json: { code: 0, data: { token: 'explicit-replacement' } } })
+  })
+  await page.route('**/recovery-sso', (route) => { calls.push('sso-redirect'); return route.fulfill({ contentType: 'text/html', body: '<h1>SSO handoff</h1>' }) })
+  await page.goto('/#/login')
+  await page.getByPlaceholder('请输入用户名').fill('alice')
+  const password = page.getByPlaceholder('请输入密码', { exact: true })
+  await password.fill('password')
+  const login = page.getByRole('button', { name: /^登\s*录$/ })
+  const sso = page.getByRole('button', { name: '使用 企业 登录' })
+  const retry = page.getByRole('button', { name: '重试结束会话', exact: true })
+  await login.click()
+  await expect(retry).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: '认证变更结果未知' })).toBeVisible()
+  await expect(login).toBeDisabled(); await expect(sso).toBeDisabled()
+  const initial = failure === 'logout' ? ['logout-1'] : ['logout-1', 'password-1']
+  expect(calls).toEqual(initial)
+
+  // Recovery failure stays locked for both a lost response and a known HTTP refusal.
+  await retry.click()
+  await expect(page.getByText(failure === 'logout' ? 'Network Error' : 'Request failed with status code 503', { exact: true }).last()).toBeVisible()
+  await expect(retry).toBeEnabled()
+  await expect(login).toBeDisabled(); await expect(sso).toBeDisabled()
+  expect(calls).toEqual([...initial, 'logout-2'])
+
+  await retry.click()
+  await expect.poll(() => Boolean(recovery)).toBe(true)
+  await expect(retry).toBeDisabled()
+  await expect(login).toBeDisabled(); await expect(sso).toBeDisabled()
+  await password.press('Enter')
+  expect(calls).toEqual([...initial, 'logout-2', 'logout-3'])
+  await recovery.fulfill({ json: { code: 0 } })
+  await expect(page.getByRole('status').filter({ hasText: '已结束先前会话，请重新选择登录方式。' })).toBeVisible()
+  await expect(retry).toHaveCount(0)
+  await expect(login).toBeEnabled(); await expect(sso).toBeEnabled()
+  expect(calls).toEqual([...initial, 'logout-2', 'logout-3'])
+
+  if (failure === 'logout') {
+    await login.click()
+    await expect(page).toHaveURL(/#\/starter/)
+    expect(calls).toEqual([...initial, 'logout-2', 'logout-3', 'logout-4', 'password-1'])
+  } else {
+    await sso.click()
+    await expect(page).toHaveURL(/\/recovery-sso$/)
+    expect(calls).toEqual([...initial, 'logout-2', 'logout-3', 'logout-4', 'sso-redirect'])
+  }
+})
