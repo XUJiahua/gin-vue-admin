@@ -48,6 +48,13 @@ test('fresh production account: reviewed CLI plan, no grants, explicit grant, br
   await expect(page.getByRole('link', { name: '成员管理', exact: true })).toHaveCount(0)
   const headers = { 'x-token': await page.evaluate(() => localStorage.getItem('token')) }
   expect((await page.request.get('/api/starter/tenants/alpha/projects', { headers })).status()).toBe(403)
+  const me = await (await page.request.get('/api/starter/me', { headers })).json()
+  expect(me.data).toMatchObject({ principal: { subject }, memberships: [] })
+  const capabilities = await (await page.request.get('/api/starter/capabilities', { headers })).json()
+  expect(capabilities.data.managedTenants).toEqual([])
+  expect((await page.request.get('/api/starter/tenants/alpha/members', { headers })).status()).toBe(403)
+  expect((await page.request.post('/api/starter/tenants/alpha/projects', { headers, data: { title: 'must not create before explicit grant' } })).status()).toBe(403)
+
   for (const route of ['/api/user/admin_register', '/api/init/initdb', '/api/starter/account-apply']) {
     expect((await page.request.post(route, { headers, data: {} })).status()).toBe(404)
   }

@@ -80,7 +80,6 @@
   "web/src/utils/env.js",
   "web/src/utils/event.js",
   "web/src/utils/params.js",
-  "web/src/utils/request.js",
   "web/src/utils/stringFun.js",
   "web/src/view/about/index.vue",
   "web/src/view/dashboard/components/banner.vue",

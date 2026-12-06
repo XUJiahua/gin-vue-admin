@@ -90,3 +90,7 @@
 
 - PR20 Draft：https://github.com/XUJiahua/gin-vue-admin-v2/pull/20；初次CI run47625486578/job146005909639 provisioning独立失败，真实原因是旧测试要求login user.authorityId=0，新契约已不返回平台角色字段（Received undefined），不是本机ENOSPC。已将该断言改为精确新账号响应形状（拒绝任何旧角色字段重新出现）；DB无隐式授权、membership403、manager隐藏、旧路由404、密码不重置等独立断言均保留。原CI日志持久化。
 - tmpfs切换pnpm store后，非交互安装要求CI=true；这是包管理器确认方式，未跳过测试/放宽业务断言。后续累计命令带CI=true。
+
+- 首轮CI evolution真实失败：历史stockitems.js仍导入@/utils/request。该路径现为受限单行re-export新Starter client，旧singleton/凭据写入/动态菜单不恢复；这是实际历史Starter下游消费者，不是假设兼容。业务文件hash不变仍须通过两应用升级测试，major2不替代证明。
+- provisioning除精确无角色DTO外，额外通过真实API断言me.memberships为空、capabilities.managedTenants为空、成员列表403、授权前项目POST403；原DB no-grant/transactional audit及签名888负例在Go独立断言中保留。delivery失败同为旧provisioning断言，不误归因于部署或ENOSPC。
+- 请求桥接前再次调用modern-web-guidance搜索authenticated fetch requests；隔离cache网络下载过慢中止并尝试offline。桥接不引入新Web API，仅转发现有已验证client，不应用无关导航指南。

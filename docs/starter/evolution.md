@@ -79,3 +79,12 @@ upgrade-fixture.json固定P3与P4完整SHA。两个本地独立Git应用分别�
 负例覆盖脏树/篡改lock/错误策略、旧migration改写/新编号冲突/unsafe路径；共享文件真实冲突必须人工处理。
 CI在此之上保留PG、原浏览器与P4真实只读容器恢复演练，全部进入starter-gate。
 任意未来upstream更新、任意业务改动的兼容性均需重新验证，不承诺自动无冲突升级。
+
+
+## 历史生成模块的客户端边界
+
+历史Starter生成器输出的业务API仍可能导入 `@/utils/request`。该路径现在仅re-export
+`@/api/starter/client`，不保留旧request实现、user store、动态菜单或认证singleton。
+历史业务文件可原字节保留，所有请求仍受同一session epoch、unknown-auth锁定及迟到响应判定约束。
+旧管理API没有因该入口重新注册。它只维持真实历史Starter模块的导入接口，不承诺旧管理页面/任意上游插件兼容。
+应用升级仍需显式审阅模块注册、导航和权限语义，major2本身不是升级验证结果。
