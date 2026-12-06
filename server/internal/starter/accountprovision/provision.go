@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"io"
 	"os"
 	"regexp"
@@ -19,7 +20,6 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -309,7 +309,7 @@ func Run(ctx context.Context, db *gorm.DB, planPath, expectedSHA string, secret 
 		if err = tx.Create(&proof{UserUUID: p.UUID, Username: p.Username, UserID: user.ID, EntrySHA256: entrySHA(p), PlanSHA256: planSHA, Mode: p.Mode, CreatedAt: now}).Error; err != nil {
 			return fmt.Errorf("account provision ledger write failed")
 		}
-		if err = tx.Create(&projects.AuditEvent{ID: uuid.NewString(), TenantID: "", Actor: "operator:starterctl", Action: "account.provision", ResourceID: "gva:" + p.UUID, CreatedAt: now}).Error; err != nil {
+		if err = tx.Create(&starteraudit.Event{ID: uuid.NewString(), TenantID: "", Actor: "operator:starterctl", Action: "account.provision", ResourceID: "gva:" + p.UUID, CreatedAt: now}).Error; err != nil {
 			return fmt.Errorf("account provision audit unavailable")
 		}
 		report.Status = "provisioned"

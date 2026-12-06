@@ -1,6 +1,7 @@
 package members
 
 import (
+ "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"context"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil"
@@ -55,7 +56,7 @@ func TestManagerProvisioningIsExplicitAndAtomic(t *testing.T) {
 	if err := db.Exec("UPDATE sys_users SET deleted_at=NULL WHERE id=1").Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := db.Exec("DROP TABLE starter_audit_events").Error; err != nil {
+	if err := testfixture.FailAuditWrites(db); err != nil {
 		t.Fatal(err)
 	}
 	if err := SetManager(ctx, db, "alpha", subject, true); err == nil {

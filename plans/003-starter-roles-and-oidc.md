@@ -1,6 +1,6 @@
 # 003 — 单一 Starter RBAC 与 OIDC 设计（第2轮定点修订）
 
-状态：**待父安排接替 Reviewer e843e0da 定点复审；只改设计，不实施 RBAC 源码或 DDL。**
+状态：**独立设计APPROVE（固定7809df56，全部设计问题closed）；父已授权实施，源码/运行验收尚未完成。**
 用户已明确当前代码未投入使用，**无需兼容旧产品/旧授权/旧生成格式**。本版取代固定提交
 `7c85ed3035dbc07ccb480fd811f267c42fefe0e5` 中的复杂版；旧稿仅作为 Git 历史，不是实施要求。
 审查发现和处置见 [003-REVIEW.md](003-REVIEW.md)。PR20保持 Draft，不合并/部署。
@@ -290,5 +290,5 @@ legacy/v2互通/回填、旧receipt/lock读取、旧Module零diff升级、历史
 
 设计复审通过后再实施：①当前schema/Guard+AuthorizeAll/基础计划；②五模块/生成器与读取依赖独立断言；
 ③固定行政profile、委派/影响/last-admin和并发；④静态UI/capabilities/OIDC真实交互；⑤README/当前下游/恢复/CI证据。
-建议角色实现叠加Draft PR以PR20为base，保留PR19最终head依赖说明；或父决定累计入PR20。
+父已决定当前独立worktree/分支累计同一个Draft PR20，保留PR19最终head依赖说明，不另建叠加PR/workspace。
 无论拆分，PR20不能在用户需要的角色功能缺失时先合并；旧CI绿色不代表本设计验收。

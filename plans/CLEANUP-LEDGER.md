@@ -164,3 +164,13 @@
 - 指定临时PG集群上真实新库install并应用runtime-grants：9项越权SQL拒绝（namespace创建/bootstrap/version/profile写、role硬删除、ledger/DDL/TEMP），catalog读与revision条件写允许。精确本任务DB/role已删除，报告003-m1-minimum-grants.json；未触碰其他DB。完整嵌入API/restore证明留里程碑5。
 - 命令：source /tmp/cleanup-env.sh；server下go test -race -count=1 ./internal/starter/access；另设置STARTER_TEST_POSTGRES_DSN=本任务25432临时库同命令（含PG barrier）；当前migrate TestIndependent*；go build starterctl/starterd到任务tmpfs。历史完整CI/fixture尚未切新RBAC，不能宣称最终10AC或CI通过。
 下一步：五Module/生成器用同一Decision前读和写、显式read依赖；重建当前安全fixtures，保留28硬上限并新增泄露与有效receipt mutants，然后完成委派/浏览器与最终累计验收。
+
+### 003里程碑2源码检查点（独立receipt mutants验证前）
+
+五Module业务检查已接入共享access：CRUD/read、自定义动作入口按requiredKeys一次Decision；update/delete的前读和最终写均受同一交集约束。独立audit提取真实消费者/生成模板改import，不留projects历史alias。成员写进入同锁/委派/last-admin核心，runtime注入与CLI共用编译Catalog，避免成员scope影响遗漏生成Module。
+新生成策略tenant-permissions-v1、当前v3 receipt（唯一读取）、显式permissions.go与静态Catalog安装；原workorders0003 SQL逐字未变。固定28断言保留，新增独立12项role/read-dependency/服务直调检查；receipt完整文件清单/hash与独立allowlist继续校验，文件数不是安全结论。
+- SQLite projects与acceptance（28+12）、generator/modulecontract/verifier目标测试race通过。customers/attachments分别对无read、双向own/tenant、双向membership上限、stale、audit failure做真实service+签名JWT HTTP检查，phone/metadata无泄露、拒绝无成功audit、现存记录/blob/version保留，SQLite通过；PG正在同命令覆盖。
+- SQLite连接级FK已统一driver DSN：starterdev/e2e/CLI/testutil全部使用dbopen.SQLite，替换连接也设置foreign_keys；新增连接回收+事务孤儿行拒绝测试通过，PG池未改。migrate单连接PRAGMA另保留明确约束。
+- 新审计detail FK使原DROP audit table夹具成为非法DDL；替换为实际Create callback存储错误注入，保留create/update/delete领域回滚独立断言，未skip或放宽结果。
+- 客户端前置modern-web-guidance search已实际执行并retrieve forms/accessibility/responsive-table，原文保存在任务scratch；当前生成JS仅当前版本说明更新，静态授权UI/有效动作投影留里程碑4。
+这是便于clean tracked源码运行独立verifier的检查点；有效receipt owner/缺role/漏read mutants与PG混合快照mutant仍须实际运行。旧runtime/e2e/其他历史fixtures和完整CI尚待切换，未宣称里程碑2或10AC全部完成。

@@ -1,7 +1,7 @@
 package runtime
 
 import (
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 
 	"gorm.io/gorm"
 	"strings"
@@ -47,7 +47,7 @@ func TestProductionLocalLogoutAndAuditRollback(t *testing.T) {
 				// Drop the local cache to prove revocation is persisted and independent of process cache.
 				// No process cache: next request reads persisted revocation.
 				f.call(t, 0, "GET", "/starter/me", "", 401)
-				var a projects.AuditEvent
+				var a starteraudit.Event
 				mustAdmin(t, f.db.Where("action = ?", "session.logout").Take(&a).Error)
 				if a.RequestID != w.Header().Get("X-Request-ID") || a.TraceID == "" {
 					t.Fatal(a)
@@ -65,7 +65,7 @@ func TestGeneratedWorkorderSharesRequestAuditContext(t *testing.T) {
 	t.Setenv("STARTER_TEST_OBSERVER", strings.Repeat("s", 40))
 	f.engine = Routers()
 	w := f.call(t, 0, "POST", "/starter/tenants/alpha/workorders", `{"title":"Correlation","status":"open","priority":1,"urgent":false}`, 200)
-	var a projects.AuditEvent
+	var a starteraudit.Event
 	mustAdmin(t, f.db.Where("action = ?", "workorders.create").Take(&a).Error)
 	if a.RequestID == "" || a.RequestID != w.Header().Get("X-Request-ID") || a.TraceID == "" || a.SpanID == "" {
 		t.Fatal(a)

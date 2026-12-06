@@ -1,6 +1,7 @@
 package runtime
 
 import (
+ "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -120,7 +121,7 @@ func TestCustomerPolicyMatrix(t *testing.T) {
 					t.Fatal("missing tombstone")
 				}
 			case 11:
-				mustAdmin(t, f.db.Exec("DROP TABLE starter_audit_events").Error)
+				mustAdmin(t, testfixture.FailAuditWrites(f.db))
 				f.call(t, 0, "POST", list, `{"name":"rollback","phone":"private-test"}`, 500)
 				f.call(t, 0, "PATCH", path, `{"name":"rollback","phone":"private-test","version":1}`, 500)
 				f.call(t, 0, "DELETE", path, `{"version":1}`, 500)

@@ -7,6 +7,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
@@ -39,7 +40,7 @@ func (r *Runtime) registerStarter(engine *gin.Engine, businessRoutes []routecont
 	projects.Register(group, projects.New(r.DB))
 	memberEnabled, attachmentEnabled := r.Config.Starter.MemberManagement, r.Config.Starter.Attachments
 	customerEnabled := r.Config.Starter.Customers
-	memberService := members.New(r.DB)
+	memberService := members.New(r.DB, modules.Catalog())
 	group.GET("/capabilities", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		if _, err := identity.FromContext(c.Request.Context()); err != nil {
@@ -83,6 +84,6 @@ func (r *Runtime) registerStarter(engine *gin.Engine, businessRoutes []routecont
 	}
 	memberGroup := group.Group("")
 
-	members.Register(memberGroup, members.New(r.DB), r.Config.Starter.MemberManagement)
+	members.Register(memberGroup, members.New(r.DB, modules.Catalog()), r.Config.Starter.MemberManagement)
 	routecontract.Register(group.Group(""), businessRoutes)
 }

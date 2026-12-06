@@ -5,8 +5,8 @@ package projects
 import (
 	"context"
 	"errors"
-	"fmt"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta"
+	authz "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"regexp"
 	"strings"
 	"time"
@@ -19,7 +19,7 @@ import (
 )
 
 var (
-	ErrForbidden  = errors.New("tenant access denied")
+	ErrForbidden  = authz.ErrForbidden
 	ErrNotFound   = errors.New("project not found")
 	ErrInvalid    = errors.New("invalid request")
 	ErrConflict   = errors.New("project changed; reload and retry")
@@ -27,6 +27,8 @@ var (
 )
 
 type Membership struct {
+	Enabled    bool   `json:"enabled"`
+	Generation int64  `json:"generation"`
 	Version    int64  `json:"version" gorm:"default:1"`
 	TenantID   string `json:"tenantId" gorm:"primaryKey"`
 	Subject    string `json:"-" gorm:"primaryKey"`
@@ -48,28 +50,6 @@ type Project struct {
 
 func (Project) TableName() string { return "starter_projects" }
 
-type AuditEvent struct {
-	RequestID  string    `json:"requestId"`
-	TraceID    string    `json:"traceId"`
-	SpanID     string    `json:"spanId"`
-	ID         string    `json:"id" gorm:"primaryKey"`
-	TenantID   string    `json:"tenantId"`
-	Actor      string    `json:"actor"`
-	Action     string    `json:"action"`
-	ResourceID string    `json:"resourceId"`
-	CreatedAt  time.Time `json:"createdAt"`
-}
-
-func (a *AuditEvent) BeforeCreate(tx *gorm.DB) error {
-	ids := requestmeta.From(tx.Statement.Context)
-	a.RequestID = ids.RequestID
-	a.TraceID = ids.TraceID
-	a.SpanID = ids.SpanID
-	return nil
-}
-
-func (AuditEvent) TableName() string { return "starter_audit_events" }
-
 type Service struct{ db *gorm.DB }
 
 func New(db *gorm.DB) *Service { return &Service{db: db} }
@@ -77,38 +57,20 @@ func New(db *gorm.DB) *Service { return &Service{db: db} }
 func ValidTenant(s string) bool { return tenantPattern.MatchString(s) }
 func ValidScope(s string) bool  { return s == "none" || s == "own" || s == "tenant" }
 
-func access(ctx context.Context, db *gorm.DB, tenant string, write bool) (identity.Principal, string, error) {
-	p, err := identity.FromContext(ctx)
-	if err != nil {
-		return p, "", err
+func access(ctx context.Context, db *gorm.DB, tenant, action string) (identity.Principal, authz.Decision, error) {
+	keys := []string{"projects." + action}
+	if action == "update" || action == "delete" {
+		keys = []string{"projects.read", "projects." + action}
 	}
-	if !ValidTenant(tenant) {
-		return p, "", ErrInvalid
+	decision, err := authz.NewGuard(db, authz.CRUDSpec("projects")).AuthorizeAll(ctx, tenant, keys)
+	if errors.Is(err, authz.ErrInvalid) {
+		err = ErrInvalid
 	}
-	var m Membership
-	err = db.WithContext(ctx).Where("tenant_id = ? AND subject = ?", tenant, p.Subject).Take(&m).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return p, "", ErrForbidden
-	}
-	if err != nil {
-		return p, "", err
-	}
-	scope := m.ReadScope
-	if write {
-		scope = m.WriteScope
-	}
-	if scope != "own" && scope != "tenant" {
-		return p, "", ErrForbidden
-	}
-	return p, scope, nil
+	return decision.Principal(), decision, err
 }
 
-func scoped(db *gorm.DB, tenant string, p identity.Principal, scope string) *gorm.DB {
-	q := db.Where("tenant_id = ?", tenant)
-	if scope == "own" {
-		q = q.Where("owner_id = ?", p.Subject)
-	}
-	return q
+func scoped(db *gorm.DB, tenant string, p identity.Principal, decision authz.Decision) *gorm.DB {
+	return decision.Constrain(db)
 }
 
 func (s *Service) Memberships(ctx context.Context) ([]Membership, error) {
@@ -122,7 +84,7 @@ func (s *Service) Memberships(ctx context.Context) ([]Membership, error) {
 }
 
 func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([]Project, error) {
-	p, scope, err := access(ctx, s.db, tenant, false)
+	p, scope, err := access(ctx, s.db, tenant, "read")
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +97,7 @@ func (s *Service) List(ctx context.Context, tenant string, limit, offset int) ([
 }
 
 func (s *Service) Get(ctx context.Context, tenant, id string) (Project, error) {
-	p, scope, err := access(ctx, s.db, tenant, false)
+	p, scope, err := access(ctx, s.db, tenant, "read")
 	if err != nil {
 		return Project{}, err
 	}
@@ -156,13 +118,13 @@ func titleValue(title string) (string, error) {
 }
 
 func audit(db *gorm.DB, tenant, actor, action, resource string) error {
-	return db.Create(&AuditEvent{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: resource, CreatedAt: time.Now().UTC()}).Error
+	return db.Create(&starteraudit.Event{ID: uuid.NewString(), TenantID: tenant, Actor: actor, Action: action, ResourceID: resource, CreatedAt: time.Now().UTC()}).Error
 }
 
 func (s *Service) Create(ctx context.Context, tenant, title string) (Project, error) {
 	var row Project
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, _, err := access(ctx, tx, tenant, true)
+		p, _, err := access(ctx, tx, tenant, "create")
 		if err != nil {
 			return err
 		}
@@ -182,19 +144,19 @@ func (s *Service) Create(ctx context.Context, tenant, title string) (Project, er
 
 func (s *Service) Update(ctx context.Context, tenant, id, title string, version int64) (Project, error) {
 	var row Project
-	err := s.mutate(ctx, tenant, id, version, func(tx *gorm.DB, current Project) error {
+	err := s.mutate(ctx, tenant, id, version, "update", func(tx *gorm.DB, current Project, decision authz.Decision) error {
 		clean, err := titleValue(title)
 		if err != nil {
 			return err
 		}
-		result := tx.Model(&Project{}).Where("id = ? AND tenant_id = ? AND version = ?", id, tenant, version).Updates(map[string]interface{}{"title": clean, "version": version + 1, "updated_at": time.Now().UTC()})
+		result := decision.Constrain(tx).Model(&Project{}).Where("id = ? AND tenant_id = ? AND version = ?", id, tenant, version).Updates(map[string]interface{}{"title": clean, "version": version + 1, "updated_at": time.Now().UTC()})
 		if result.Error != nil {
 			return result.Error
 		}
 		if result.RowsAffected != 1 {
 			return ErrConflict
 		}
-		if err := tx.Where("id = ? AND tenant_id = ?", id, tenant).Take(&row).Error; err != nil {
+		if err := decision.Constrain(tx).Where("id = ? AND tenant_id = ?", id, tenant).Take(&row).Error; err != nil {
 			return err
 		}
 		return audit(tx, tenant, currentActor(ctx), "project.update", id)
@@ -205,8 +167,8 @@ func (s *Service) Update(ctx context.Context, tenant, id, title string, version 
 func currentActor(ctx context.Context) string { p, _ := identity.FromContext(ctx); return p.Subject }
 
 func (s *Service) Delete(ctx context.Context, tenant, id string, version int64) error {
-	return s.mutate(ctx, tenant, id, version, func(tx *gorm.DB, _ Project) error {
-		result := tx.Where("id = ? AND tenant_id = ? AND version = ?", id, tenant, version).Delete(&Project{})
+	return s.mutate(ctx, tenant, id, version, "delete", func(tx *gorm.DB, _ Project, decision authz.Decision) error {
+		result := decision.Constrain(tx).Where("id = ? AND tenant_id = ? AND version = ?", id, tenant, version).Delete(&Project{})
 		if result.Error != nil {
 			return result.Error
 		}
@@ -217,9 +179,9 @@ func (s *Service) Delete(ctx context.Context, tenant, id string, version int64) 
 	})
 }
 
-func (s *Service) mutate(ctx context.Context, tenant, id string, version int64, run func(*gorm.DB, Project) error) error {
+func (s *Service) mutate(ctx context.Context, tenant, id string, version int64, action string, run func(*gorm.DB, Project, authz.Decision) error) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		p, scope, err := access(ctx, tx, tenant, true)
+		p, scope, err := access(ctx, tx, tenant, action)
 		if err != nil {
 			return err
 		}
@@ -237,25 +199,12 @@ func (s *Service) mutate(ctx context.Context, tenant, id string, version int64, 
 		if row.Version != version {
 			return ErrConflict
 		}
-		return run(tx, row)
+		return run(tx, row, scope)
 	})
 }
 
 // Grant is an operator-only seed operation, deliberately absent from the HTTP API.
 // Use a separate migration/operator credential, never the application database role.
 func Grant(ctx context.Context, db *gorm.DB, m Membership) error {
-	if !ValidTenant(m.TenantID) || !strings.HasPrefix(m.Subject, "gva:") || !ValidScope(m.ReadScope) || !ValidScope(m.WriteScope) {
-		return ErrInvalid
-	}
-	parsed, err := uuid.Parse(strings.TrimPrefix(m.Subject, "gva:"))
-	if err != nil || parsed == uuid.Nil || m.Subject != "gva:"+parsed.String() {
-		return fmt.Errorf("invalid GVA subject")
-	}
-	m.Version = 1
-	return db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "tenant_id"}, {Name: "subject"}}, DoUpdates: clause.Assignments(map[string]interface{}{"read_scope": m.ReadScope, "write_scope": m.WriteScope, "version": gorm.Expr("starter_memberships.version + 1")})}).Create(&m).Error; err != nil {
-			return err
-		}
-		return audit(tx, m.TenantID, "operator:starterctl", "membership.grant", m.Subject)
-	})
+	return authz.New(db, authz.CoreCatalog()).OperatorMember(ctx, m.TenantID, m.Subject, m.ReadScope, m.WriteScope)
 }

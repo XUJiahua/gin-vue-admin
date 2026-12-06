@@ -1,8 +1,8 @@
 package main
 
 import (
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
-	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -23,7 +23,7 @@ func TestAdminCommandsAgainstDisposableDatabase(t *testing.T) {
 	if err := invoke("migrate"); err != nil {
 		t.Fatal(err)
 	}
-	db, err := gorm.Open(sqlite.Open(path), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	db, err := gorm.Open(starterdb.SQLite(path), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	if err != nil {
 		t.Fatal(err)
 	}

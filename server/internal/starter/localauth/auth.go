@@ -4,10 +4,10 @@ package localauth
 import (
 	"context"
 	"fmt"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity"
-	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
@@ -91,7 +91,7 @@ func (s *Service) Logout(c *gin.Context) error {
 		if err := tx.Exec("INSERT INTO jwt_blacklists (jwt,created_at,updated_at) VALUES (?,?,?)", raw, time.Now().UTC(), time.Now().UTC()).Error; err != nil {
 			return err
 		}
-		return tx.Create(&projects.AuditEvent{ID: uuid.NewString(), Actor: "gva:" + claims.UUID.String(), Action: "session.logout", ResourceID: "local-session", CreatedAt: time.Now().UTC()}).Error
+		return tx.Create(&starteraudit.Event{ID: uuid.NewString(), Actor: "gva:" + claims.UUID.String(), Action: "session.logout", ResourceID: "local-session", CreatedAt: time.Now().UTC()}).Error
 	})
 	if err != nil {
 		return fmt.Errorf("local session revocation unavailable")

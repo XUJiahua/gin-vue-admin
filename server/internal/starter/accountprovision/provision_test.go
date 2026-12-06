@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
 	"os"
 	"path/filepath"
 	"strings"
@@ -102,7 +103,7 @@ func TestFreshAccountHasNoImplicitGrantsAndAtomicAudit(t *testing.T) {
 			t.Fatal("implicit grant", table)
 		}
 	}
-	var audit projects.AuditEvent
+	var audit starteraudit.Event
 	must(t, f.db.First(&audit).Error)
 	if audit.Action != "account.provision" || audit.Actor != "operator:starterctl" || audit.ResourceID != r.Subject || audit.TenantID != "" {
 		t.Fatal(audit)

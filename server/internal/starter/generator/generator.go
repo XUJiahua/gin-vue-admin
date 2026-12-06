@@ -43,12 +43,13 @@ func Render(m modulecontract.Manifest) (map[string][]byte, error) {
 		}
 	}}
 	paths := map[string]string{
-		"service.go":    "server/internal/starter/modules/" + m.Name + "/service.go",
-		"http.go":       "server/internal/starter/modules/" + m.Name + "/http.go",
-		"migration.sql": "server/internal/starter/migrate/sql/" + m.Migration + ".sql",
-		"api.js":        "web/src/api/starter/generated/" + m.Name + ".js",
-		"descriptor.js": "web/src/starter/modules/" + m.Name + "/index.js",
-		"view.vue":      "web/src/view/starter/generated/" + m.Name + ".vue",
+		"permissions.go": "server/internal/starter/modules/" + m.Name + "/permissions.go",
+		"service.go":     "server/internal/starter/modules/" + m.Name + "/service.go",
+		"http.go":        "server/internal/starter/modules/" + m.Name + "/http.go",
+		"migration.sql":  "server/internal/starter/migrate/sql/" + m.Migration + ".sql",
+		"api.js":         "web/src/api/starter/generated/" + m.Name + ".js",
+		"descriptor.js":  "web/src/starter/modules/" + m.Name + "/index.js",
+		"view.vue":       "web/src/view/starter/generated/" + m.Name + ".vue",
 	}
 	files := map[string][]byte{}
 	for name, path := range paths {
@@ -110,7 +111,7 @@ func Generate(m modulecontract.Manifest, out string) (err error) {
 			_ = os.RemoveAll(absolute)
 		}
 	}()
-	receipt := modulecontract.Bundle{Format: "starter-bundle/v2", Generator: "startergen/v2", ManifestSHA256: digest(m.Canonical()), Files: map[string]string{}}
+	receipt := modulecontract.Bundle{Format: "starter-bundle/v3", Generator: "startergen/v3", ManifestSHA256: digest(m.Canonical()), Files: map[string]string{}}
 	write := func(path string, data []byte) error {
 		target := filepath.Join(absolute, path)
 		if e := os.MkdirAll(filepath.Dir(target), 0700); e != nil {

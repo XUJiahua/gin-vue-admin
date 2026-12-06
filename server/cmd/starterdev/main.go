@@ -5,9 +5,9 @@ import (
 	"context"
 	"fmt"
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime"
-	"github.com/glebarez/sqlite"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -24,7 +24,7 @@ func run() error {
 	if len(key) < 32 {
 		return fmt.Errorf("STARTER_JWT_KEY requires at least 32 bytes")
 	}
-	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(starterdb.SQLite(dsn), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		return fmt.Errorf("database unavailable")
 	}

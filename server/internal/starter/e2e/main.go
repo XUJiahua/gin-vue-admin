@@ -28,9 +28,9 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
 
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime"
 	"github.com/gin-gonic/gin"
-	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
@@ -47,7 +47,7 @@ func main() {
 	root, err := os.MkdirTemp("", "starter-browser-")
 	must(err)
 	defer os.RemoveAll(root)
-	db, err := gorm.Open(sqlite.Open(filepath.Join(root, "fixture.sqlite")), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	db, err := gorm.Open(starterdb.SQLite(filepath.Join(root, "fixture.sqlite")), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	must(err)
 	cfg := config.Server{}
 	cfg.JWT = config.JWT{SigningKey: "browser-fixture-test-only-key-32-bytes", Issuer: "fixture", ExpiresTime: "1h", BufferTime: "0s"}

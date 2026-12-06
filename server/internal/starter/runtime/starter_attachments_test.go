@@ -1,6 +1,7 @@
 package runtime
 
 import (
+ "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -225,7 +226,7 @@ func TestAttachmentPolicyMatrix(t *testing.T) {
 				mustAdmin(t, projects.Grant(context.Background(), f.db, projects.Membership{TenantID: "alpha", Subject: f.subjects[0], ReadScope: "none", WriteScope: "none"}))
 				f.call(t, 0, "GET", path+"/content", "", 403)
 			case 21:
-				mustAdmin(t, f.db.Exec("DROP TABLE starter_audit_events").Error)
+				mustAdmin(t, testfixture.FailAuditWrites(f.db))
 				f.upload(t, 0, "rollback", []byte("x"), "", 500)
 				f.call(t, 0, "PATCH", path, `{"name":"rollback","version":1}`, 500)
 				f.call(t, 0, "DELETE", path, `{"version":1}`, 500)

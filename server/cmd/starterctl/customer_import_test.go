@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/json"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
-	"github.com/glebarez/sqlite"
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -34,7 +34,7 @@ func TestCustomerImportCommandsUseReviewedHashes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(starterdb.SQLite(dsn), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatal(err)
 	}

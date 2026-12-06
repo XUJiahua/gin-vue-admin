@@ -3,7 +3,7 @@
   "name": "workorders",
   "version": 1,
   "label": "工单",
-  "policy": "tenant-membership-v1",
+  "policy": "tenant-permissions-v1",
   "migration": "0003_workorders",
   "fields": [
     {

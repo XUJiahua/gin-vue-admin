@@ -4,6 +4,7 @@ package modules
 
 import (
 	"fmt"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/access"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract"
 	"github.com/gin-gonic/gin"
@@ -38,4 +39,12 @@ func Routes(db *gorm.DB, names []string) ([]routecontract.Route, error) {
 		}
 	}
 	return routes, routecontract.Validate(routes)
+}
+
+// Catalog is the same compiled directory used by HTTP, CLI and generated-module
+// membership impact checks. Installing a module must explicitly register its Spec.
+func Catalog() access.Catalog {
+	catalog := access.CoreCatalog()
+	catalog.Modules = append(catalog.Modules, workorders.Spec)
+	return catalog
 }

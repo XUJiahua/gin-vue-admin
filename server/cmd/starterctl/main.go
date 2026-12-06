@@ -11,6 +11,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"os"
 	"regexp"
 	"time"
@@ -18,10 +19,10 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
 
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects"
-	"github.com/glebarez/sqlite"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -70,7 +71,7 @@ func run() error {
 	case "pgsql":
 		dialect = postgres.Open(dsn)
 	case "sqlite":
-		dialect = sqlite.Open(dsn)
+		dialect = starterdb.SQLite(dsn)
 	default:
 		return fmt.Errorf("unsupported driver")
 	}
@@ -95,8 +96,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		catalog := access.CoreCatalog()
-		catalog.Modules = append(catalog.Modules, access.CRUDSpec("workorders"))
+		catalog := modules.Catalog()
 		report, err := access.New(db, catalog).RunPlan(ctx, data, *planSHA, command == "access-apply")
 		if err != nil {
 			return err

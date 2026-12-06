@@ -1,10 +1,13 @@
 package runtime
 
 import (
+ "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testfixture"
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	starteraudit "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/audit"
+	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -114,7 +117,7 @@ func TestMembersPolicyMatrix(t *testing.T) {
 				}
 			case 2:
 				naked := gin.New()
-				members.Register(naked.Group("/starter"), members.New(f.db), true)
+				members.Register(naked.Group("/starter"), members.New(f.db, modules.Catalog()), true)
 				f.engine = naked
 				f.call(t, -1, "GET", memberPath("alpha", ""), "", 401)
 			case 3:
@@ -249,14 +252,14 @@ func TestMembersPolicyMatrix(t *testing.T) {
 				f.create(t)
 				f.call(t, 0, "PATCH", path, patch(1), 200)
 				f.call(t, 0, "DELETE", path, revoke(2), 200)
-				var events []projects.AuditEvent
+				var events []starteraudit.Event
 				mustAdmin(t, f.db.Where("tenant_id = ? AND resource_id = ? AND actor = ? AND action IN ?", "alpha", f.subjects[2], f.subjects[0], []string{"membership.create", "membership.update", "membership.revoke"}).Find(&events).Error)
 				if len(events) != 3 {
 					t.Fatalf("missing actor audit: %d", len(events))
 				}
 			case 24:
 				f.create(t)
-				mustAdmin(t, f.db.Exec("DROP TABLE starter_audit_events").Error)
+				mustAdmin(t, testfixture.FailAuditWrites(f.db))
 				f.call(t, 0, "POST", memberPath("alpha", ""), `{"subject":"`+f.subjects[4]+`",`+ownMemberValues+`}`, 500)
 				f.call(t, 0, "PATCH", path, patch(1), 500)
 				f.call(t, 0, "DELETE", path, revoke(1), 500)

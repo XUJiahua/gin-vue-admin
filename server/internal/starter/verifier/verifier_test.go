@@ -100,7 +100,7 @@ func TestRejectV1BundleWithRegenerationMessage(t *testing.T) {
 	if err = os.WriteFile(path, raw, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = load(root); err == nil || !strings.Contains(err.Error(), "regenerate with startergen/v2") {
+	if _, err = load(root); err == nil || !strings.Contains(err.Error(), "regenerate with startergen/v3") {
 		t.Fatal(err)
 	}
 }

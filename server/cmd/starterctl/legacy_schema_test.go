@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	starterdb "github.com/flipped-aurora/gin-vue-admin/server/internal/starter/dbopen"
 	"github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema"
-	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -41,7 +41,7 @@ func TestLegacySchemaCLIIsExplicitAndKeepsJSONReports(t *testing.T) {
 	if err = invoke("legacy-schema-check"); err != nil {
 		t.Fatal(err)
 	}
-	db, err := gorm.Open(sqlite.Open(path), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(starterdb.SQLite(path), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatal(err)
 	}

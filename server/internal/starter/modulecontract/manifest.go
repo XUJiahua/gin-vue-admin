@@ -17,7 +17,7 @@ import (
 )
 
 const Version = "starter-crud/v1"
-const Policy = "tenant-membership-v1"
+const Policy = "tenant-permissions-v1"
 
 type Field struct {
 	Name      string   `json:"name"`
