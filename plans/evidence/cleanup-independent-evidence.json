@@ -1,0 +1,25 @@
+{
+  "evidenceCopies": [
+    {
+      "source": "/dev/shm/starter-cleanup-2fwrkf93/readme-final/report.json",
+      "evidence": "plans/evidence/cleanup-readme-report.json",
+      "sha256": "c09323bf6e09712b77fa486376a02e05e5d53544e1f6214f9f8e01eafc3f07e6"
+    },
+    {
+      "source": "/dev/shm/starter-cleanup-2fwrkf93/fresh-final/report.json",
+      "evidence": "plans/evidence/cleanup-fresh-report.raw.json",
+      "sha256": "7ef6fe65743f0cbf1b5b890fc1deec009d73e7f86812461637274863b7fdf5af"
+    },
+    {
+      "source": "/dev/shm/starter-cleanup-2fwrkf93/evolution-final/report.json",
+      "evidence": "plans/evidence/cleanup-evolution-report.json",
+      "sha256": "f7a310a66244dd5383e0bcb341ab0cd3f08fc574d8f5780ff6988a2958e7b021"
+    }
+  ],
+  "foundationCommit": "4c011c643291b249116ae5877eedfc49c8cef745",
+  "limits": [
+    "Reports are exact original bytes; synthetic local fixtures only.",
+    "fresh raw report text says offline legacy schema/migrate; actual runner at this commit invokes starterctl install. See source and ledger; raw report is retained rather than silently rewritten.",
+    "These are cleanup compatibility evidence, not 003 runtime-role implementation evidence."
+  ]
+}

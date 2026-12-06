@@ -122,3 +122,14 @@
 
 - 设计自洽核对补齐：一份独立模板必须完整覆盖整次写入，避免多模板操作/范围拼接；管理动作前置read、Namespace admin ceiling、enabled权限项、账号选择器、SQLite写意图锁和membership DTO兼容语义明确。旧CLI grant/SetManager也纳入最后管理员写后检查；离线operator权限与HTTP自我提升边界分开说明。设计未执行DDL/新增Role测试或修改RBAC源码。
 - 已直接查询GitHub：`gh run list -R XUJiahua/gin-vue-admin-v2 --commit ade7466220a0a1b91d49766b15c727cee8c49095 --json databaseId,workflowName,status,conclusion,url,headSha`，Starter CI run47628454074 completed/success：https://github.com/XUJiahua/gin-vue-admin-v2/actions/runs/47628454074 。它只对应该cleanup快照，不覆盖003新scope，也不覆盖之后d247d644收尾。
+
+### 独立cleanup证据归档（003设计固定7c85ed30，等待父设计review）
+
+- 父已启动只读设计Reviewer，固定审查7c85ed3035dbc07ccb480fd811f267c42fefe0e5；其后未修改003设计、RBAC源码或DDL，不向Reviewer发实施授权。
+- 本地README/fresh/evolution原始报告逐字归档到plans/evidence，来源及SHA256见cleanup-independent-evidence.json。foundation均为4c011c64；README全新副本成功，fresh runtime-passed，两历史应用演进112/112且业务文件0修改。fresh原报告遗留“offline legacy schema/migrate”描述错误，实际脚本调用install；保留原报告字节并在索引注明，不改证据冒充新运行。均不证明003角色策略完成。
+- GitHub原生查询run47628454074，14/14 jobs success（含provisioning/delivery/evolution/starter-gate），最小摘要cleanup-ci-ade74662.json。head严格为ade7466220a0a1b91d49766b15c727cee8c49095；后续commit不套用该绿灯。
+- 7c85ed30的独立前端收尾验证：在web中source /tmp/cleanup-env.sh后，CI=true corepack pnpm run test:state（11/11，无skip）；CI=true corepack pnpm run lint:starter；CI=true corepack pnpm run build；全部成功。构建保留>500kB chunk提示，不假称消除包体警告。
+- 同source的浏览器命令：`CI=true STARTER_E2E_APPLICATION=1 STARTER_E2E_WEB_PORT=28081 DEBUG=pw:webserver corepack pnpm run test:e2e`，27/27。启动前确认18888/28081没有监听者；Playwright自身管理并停止本次两个子进程。后端精确启动`cd ../server && go run -tags=starter_e2e ./internal/starter/e2e`，实际127.0.0.1:18888；Vite精确启动`corepack pnpm exec vite --host 127.0.0.1 --port 28081 --mode test`，实际127.0.0.1:28081。Playwright探测URL分别http://127.0.0.1:18888/health与http://127.0.0.1:28081/，均200，独立HTTP探测及ss实际监听/PID归档cleanup-orphan-browser-readiness.json；详细pw:webserver日志归档。未结束其他workspace进程、未skip/放宽断言。
+
+- 7c85ed30最终累计PG复验：容器cleanup-pg-11my3o3u（label starter.disposable=frontend-application-v2，data bind本任务tmpfs，127.0.0.1:25432）正常。server内source /tmp/cleanup-env.sh，`STARTER_TEST_POSTGRES_DSN=postgres://starter:starter-ci-only@127.0.0.1:25432/starter?sslmode=disable go test -race -count=1 ./internal/starter/... ./cmd/starterctl ./cmd/starterd` exit0；覆盖全部受影响PG包和签名888 fixture，不只runtime单包。日志cleanup-postgres-7c85ed30.log；不据此声称新RBAC通过。
+- PR20描述更新为003待设计复审/未实现角色，保留PR19最终基线/累计Draft限制。gh pr edit因Projects classic GraphQL弃用报错，改用明确repo的REST PATCH成功；这是工具接口问题，与源码/测试失败分开。
