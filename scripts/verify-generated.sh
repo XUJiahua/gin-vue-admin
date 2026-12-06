@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$PWD"
+python3 scripts/verification-context.py
 task_tmp=$(mktemp -d)
 trap 'rm -rf "$task_tmp"' EXIT
 report_dir="${STARTER_VERIFICATION_REPORT_DIR:-$task_tmp/reports}"
@@ -23,7 +24,16 @@ print('all 8 generated files replay exactly; manual edits: 0')
 PY
 "$task_tmp/starterverify" -repo "$repo" -candidate "$task_tmp/workorders" -report "$report_dir/workorders.json"
 # Second uninstalled shape proves overlay/append behavior and zero/false DTO values.
-"$task_tmp/startergen" -manifest contracts/examples/inventory.json -out "$task_tmp/inventory"
+# Allocate only this uninstalled disposable candidate after the installed inventory.
+# Never renumber an installed migration or edit the canonical manifest.
+python3 - "$task_tmp/inventory.json" <<'PYALLOC'
+import json, pathlib, sys
+m=json.loads(pathlib.Path('contracts/examples/inventory.json').read_text())
+n=max(int(p.name[:4]) for p in pathlib.Path('server/internal/starter/migrate/sql').glob('*.sql'))+1
+m['migration']=f'{n:04d}_inventory'
+pathlib.Path(sys.argv[1]).write_text(json.dumps(m))
+PYALLOC
+"$task_tmp/startergen" -manifest "$task_tmp/inventory.json" -out "$task_tmp/inventory"
 "$task_tmp/starterverify" -repo "$repo" -candidate "$task_tmp/inventory" -report "$report_dir/inventory.json"
 # A self-consistent receipt with a broken owner policy must fail the independent suite.
 python3 - "$task_tmp/inventory" <<'PY'
