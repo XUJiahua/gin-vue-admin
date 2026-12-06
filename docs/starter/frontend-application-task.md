@@ -368,3 +368,26 @@ PG/Keycloak/delivery/evolution按operations和CI使用disposable fixture；不�
 - Immutable application suite19/19 passed (`/tmp/starter-shell-application-immutable.log`); the prior run while shared Vue files were being edited had17/19 and was invalidated by hot reload. Final verification runs freeze client sources. Exact canonical v2 gate passed again (`/tmp/starter-shell-generated-final.log`, persistent reports `/tmp/starter-shell-verifier-final`).
 - Removed the remaining members-page403 shortcut (including assignment to a computed tenant list). A single command refusal now reports error and refreshes context; only confirmed capability reduction clears protected state/draft. Added an actual foreign-URL canonicalization/no-foreign-request regression.
 - Startup audit tightened the module-route guarantee from “same route factory called twice” to one assembled exact slice: Routers creates it before any route, boundary classification and Starter registration consume that slice, and startup checks every declared method/path was registered. No new route exceptions or auth semantics. Local initialize/middleware/routecontract/starterd tests passed (`/tmp/starter-shell-assembly.log`); updated PG/production/CI checks follow.
+- Final20 full verify exited0 (`/tmp/starter-shell-final20-verify.log`), including all20 application cases and persistent v2 reports. Exact-route assembly update also passed its live PostgreSQL race subset (`/tmp/starter-shell-assembly-postgres.log`).
+- Context schema checking now validates subject/module/tenant primitive types and existing boolean capability fields before committing either response; malformed context has a no-partial-context/no-business-request regression. This is presentation compatibility validation, not a new identity/grant mechanism.
+
+### Acceptance evidence map (remote gate and independent visual review still required)
+
+| AC | Implemented/local evidence |
+| --- | --- |
+|01–02|single descriptor/router/sidebar/home/title; zero admin API browser assertion; build validator; real fresh installation15-path allowlist|
+|03|fresh embedded minimum-PG role; real activate; missing config/registry/grant negatives; current route assembly PG subset|
+|04|five migrated browser suites; deep refresh, browser Back,403,404 and canonical tenant hint regression|
+|05|independent backend/PG scope matrix; real reader/writer embedded flows; write-only no GET + success feedback|
+|06–08|epoch unit tests and controlled browser401/old-session/new-token/A-B-A/old-bootstrap; delayed auth, SSO transition, failed logout lock|
+|09–12|focus/503 draft retention; confirmed reduction; Keycloak revocation; dirty query/Back/tab cancellation;409 retained input; unknown mutation not replayed|
+|13|shared PageContainer/feedback; full copyable EntityId with real reuse; arbitrary Vue module content supported|
+|14–15|1440/1280/390/320 screenshots,200% actual form, dark theme, Drawer Escape/focus/inert background; human density/screen-reader review pending|
+|16|v2 exact8 replay; v1 explicit rejection unit; independent28+28; owner mutant expected rejection22/28|
+|17–18|same preassembled method/path slice, post-registration check, real embedded custom command + undeclared/HEAD404|
+|19|local full verify/PG/Keycloak/delivery/evolution/dependencies and fresh build/runtime + application-mode generated/full-Go checks; cumulative remote starter-gate pending|
+|20|no foundation business schema or historical SQL/license/module-name changes; disposable downstream explicit migration/grants; old frontend retirement inventory documented|
+
+Remote CI will be recorded on the single cumulative Draft PR. Branch CI index:
+https://github.com/XUJiahua/gin-vue-admin-v2/actions?query=branch%3Afeat%2Fstarter-application-shell
+No main push, merge, production deployment, external credential fixture or additional implementation worker used.

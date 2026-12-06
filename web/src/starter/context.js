@@ -9,8 +9,13 @@ export function tenantRange(context = application.context) {
   return [...new Set([...context.memberships.filter((m) => [m.readScope, m.writeScope].some((s) => ['own', 'tenant'].includes(s))).map((m) => m.tenantId), ...context.capabilities.managedTenants])]
 }
 function validate(me, capabilities) {
-  if (!me?.principal?.subject || !Array.isArray(me.memberships) || !Array.isArray(capabilities?.enabledModules) || !Array.isArray(capabilities.managedTenants)) throw Error('应用上下文版本不兼容')
-  if (me.memberships.some((m) => typeof m.tenantId !== 'string' || !['none', 'own', 'tenant'].includes(m.readScope) || !['none', 'own', 'tenant'].includes(m.writeScope))) throw Error('应用上下文版本不兼容')
+  const subject = me?.principal?.subject
+  const validTenant = (value) => typeof value === 'string' && value.length > 0 && value.length <= 100
+  if (typeof subject !== 'string' || !subject.trim() || !Array.isArray(me.memberships) ||
+    !Array.isArray(capabilities?.enabledModules) || !capabilities.enabledModules.every((id) => typeof id === 'string' && /^[a-z][a-z0-9]*$/.test(id)) ||
+    !Array.isArray(capabilities.managedTenants) || !capabilities.managedTenants.every(validTenant) ||
+    !['memberManagement', 'attachments', 'customers'].every((key) => typeof capabilities[key] === 'boolean')) throw Error('应用上下文版本不兼容')
+  if (me.memberships.some((m) => !validTenant(m.tenantId) || !['none', 'own', 'tenant'].includes(m.readScope) || !['none', 'own', 'tenant'].includes(m.writeScope))) throw Error('应用上下文版本不兼容')
   return { ...me, capabilities }
 }
 export function clearContext() {

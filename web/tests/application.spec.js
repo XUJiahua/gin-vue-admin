@@ -257,3 +257,13 @@ test('foreign URL tenant hint is canonicalized without a foreign data request', 
   expect(requests.some((url) => url.includes('/tenants/foreign/'))).toBe(false)
   expect(await page.evaluate(() => sessionStorage.getItem('starter.tenant.gva:alice'))).toBe('alpha')
 })
+
+test('incompatible capabilities never commit a partial application context', async ({ page }) => {
+  await context(page); let dataRequests = 0
+  page.on('request', (request) => { if (request.url().includes('/api/starter/tenants/')) dataRequests++ })
+  await page.route('**/api/starter/capabilities', (route) => route.fulfill({ json: { code: 0, data: { ...caps, enabledModules: [{ id: 'projects' }] } } }))
+  await page.goto('/#/starter/projects')
+  await expect(page.getByText('应用上下文版本不兼容', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '新建项目' })).toHaveCount(0)
+  expect(dataRequests).toBe(0)
+})
