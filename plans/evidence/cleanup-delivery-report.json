@@ -1,0 +1,49 @@
+{
+  "format": "starter-delivery-verification/v1",
+  "status": "passed",
+  "checks": [
+    "11 least-privilege SQL denials; no DDL/account/delegation/proof/global audit access",
+    "production HTTP surface and ambient cookie rejection",
+    "low-privilege real CRUD projects/workorders/customers/blob + request/trace audit",
+    "audit permission fault rollback; physical store failure readiness503/liveness200",
+    "built frontend browser: source (3 tests)",
+    "built frontend browser: restored (3 tests)",
+    "pg_dump/restore full-row digests for 13 stores, offline checks, original credentials and exact blob download",
+    "database logout revocation visible to fresh replica"
+  ],
+  "sourceSnapshot": {
+    "starter_v2_schema_migrations": "54d0a583862f6d2f3106310fd10c0acb0adf352bc6ac6ebee6874ae639f4faf1",
+    "starter_account_provisions": "05887c0252b70e8355e3b9ad870219c3f9c7de718aa41bded08c50ad5dd8c3ed",
+    "sys_users": "a5ec59f80f0c281e4bffeb32a5d74aecaa1f88b549be80b2deec7420e7e98785",
+    "starter_identity_bindings": "74536f9e2e53f455c20c236244d9c6a49e15cc305200fa30d655d45fdc63abea",
+    "starter_memberships": "36f8d8cc4045d90065a6c91d822773fef1a792b3a35c2fd6e5f20036bc25dc65",
+    "starter_membership_managers": "1322a57a9545de3ee05db2e4ff524eb3dd01e5db26a2cbae844b136e474a9003",
+    "starter_projects": "e3d4a17771534b0bc101b21ecaeac87b3063bd5fcd5286d88c19ce7c72e02881",
+    "starter_workorders": "67da65ebcc29e6966f772a4fadaf5484acf97fd3e8f1fd71da37c03f41a1f2f9",
+    "starter_customers": "d1b5d012d5c75e5470bd7bbf27b4ef5e965be2e31fe163e3b899a2021e2c6d70",
+    "starter_attachments": "3d8847bc8e3db637f36d7882a77fff0584bdae0de927003398ede2bc561a21dc",
+    "starter_attachment_blobs": "99e469892311c11c728093ced345d7674d466241e26db5e928c974b928a605bd",
+    "starter_audit_events": "b850f2d3741f6bb56c037f55f737a5ba26df2c49aa185e4e447be31b7cbbb127"
+  },
+  "restoredSnapshot": {
+    "starter_v2_schema_migrations": "54d0a583862f6d2f3106310fd10c0acb0adf352bc6ac6ebee6874ae639f4faf1",
+    "starter_account_provisions": "05887c0252b70e8355e3b9ad870219c3f9c7de718aa41bded08c50ad5dd8c3ed",
+    "sys_users": "a5ec59f80f0c281e4bffeb32a5d74aecaa1f88b549be80b2deec7420e7e98785",
+    "starter_identity_bindings": "74536f9e2e53f455c20c236244d9c6a49e15cc305200fa30d655d45fdc63abea",
+    "starter_memberships": "36f8d8cc4045d90065a6c91d822773fef1a792b3a35c2fd6e5f20036bc25dc65",
+    "starter_membership_managers": "1322a57a9545de3ee05db2e4ff524eb3dd01e5db26a2cbae844b136e474a9003",
+    "starter_projects": "e3d4a17771534b0bc101b21ecaeac87b3063bd5fcd5286d88c19ce7c72e02881",
+    "starter_workorders": "67da65ebcc29e6966f772a4fadaf5484acf97fd3e8f1fd71da37c03f41a1f2f9",
+    "starter_customers": "d1b5d012d5c75e5470bd7bbf27b4ef5e965be2e31fe163e3b899a2021e2c6d70",
+    "starter_attachments": "3d8847bc8e3db637f36d7882a77fff0584bdae0de927003398ede2bc561a21dc",
+    "starter_attachment_blobs": "99e469892311c11c728093ced345d7674d466241e26db5e928c974b928a605bd",
+    "starter_audit_events": "b850f2d3741f6bb56c037f55f737a5ba26df2c49aa185e4e447be31b7cbbb127"
+  },
+  "backupSha256": "a760b1567c4f3d880e67cf08916842fa020fd18ef1d27576e8dd1001d85f1fb4",
+  "releaseManifestSha256": "024263249e468dcbabc219585a74d57884914e64fb8849d88d8e8112955d0518",
+  "limitations": [
+    "synthetic isolated CI only",
+    "no real staging/production target",
+    "no capacity/availability guarantee"
+  ]
+}

@@ -1,0 +1,77 @@
+Traceback (most recent call last):
+  File "/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/scripts/verify-fresh-application.py", line 89, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/scripts/verify-fresh-application.py", line 83, in main
+    run(['go','test','./internal/starter/runtime','./internal/starter/localauth','./internal/starter/modules/...','./cmd/starterd','./config'],cwd=repo/'server')
+  File "/home/jiahua/.paseo/worktrees/11my3o3u/starter-only-cleanup/scripts/verify-fresh-application.py", line 18, in run
+    raise RuntimeError(' '.join(map(str, args[:3])) + ':\n' + result.stdout.decode()[-6000:])
+RuntimeError: go test ./internal/starter/runtime:
+stMembersPolicyMatrix/06_capabilities (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix06_capabilities1045574370: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/07_scope_before_pagination (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix07_scope_before_pagination133930643: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/08_create (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix08_create50618858: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/09_live_target (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix09_live_target257098943: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/10_invalid_subject (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix10_invalid_subject2279969325: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/11_duplicate (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix11_duplicate974013464: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/12_strict_DTO (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix12_strict_DTO3275064986: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/13_shared_ack (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix13_shared_ack1429460269: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/14_scope_enum (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix14_scope_enum2088416541: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/15_version_update (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix15_version_update1636022207: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/16_stale_UI_and_CLI (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix16_stale_UI_and_CLI2091272494: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/17_business_revocation (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix17_business_revocation3304928511: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/18_tombstone_ABA (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix18_tombstone_ABA1312925125: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/19_manager_revocation (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix19_manager_revocation2998312030: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/20_disabled_actor (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix20_disabled_actor389872047: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/21_deleted_actor (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix21_deleted_actor711316683: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/22_ambiguous_actor (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix22_ambiguous_actor800154242: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/23_actor_audit (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix23_actor_audit2852937468: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/24_audit_rollback (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix24_audit_rollback718139775: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/25_pagination_bounds (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix25_pagination_bounds244556394: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/26_no_online_delegation (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix26_no_online_delegation984731791: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/27_invalid_input (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix27_invalid_input1728294869: no space left on device
+    --- FAIL: TestMembersPolicyMatrix/28_disabled_target_revoke (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestMembersPolicyMatrix28_disabled_target_revoke2479807337: no space left on device
+--- FAIL: TestMembersDisabledSurfaceAndCookieGuard (0.00s)
+    testing.go:1426: TempDir: mkdir /tmp/TestMembersDisabledSurfaceAndCookieGuard1883364088: no space left on device
+--- FAIL: TestMembersRejectAmbientGVACookieWrites (0.00s)
+    testing.go:1426: TempDir: mkdir /tmp/TestMembersRejectAmbientGVACookieWrites3307397521: no space left on device
+--- FAIL: TestProductionLocalLogoutAndAuditRollback (0.00s)
+    --- FAIL: TestProductionLocalLogoutAndAuditRollback/revoke (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestProductionLocalLogoutAndAuditRollbackrevoke1796056486: no space left on device
+    --- FAIL: TestProductionLocalLogoutAndAuditRollback/audit_rollback (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestProductionLocalLogoutAndAuditRollbackaudit_rollback734425693: no space left on device
+--- FAIL: TestGeneratedWorkorderSharesRequestAuditContext (0.00s)
+    testing.go:1426: TempDir: mkdir /tmp/TestGeneratedWorkorderSharesRequestAuditContext3918641987: no space left on device
+FAIL
+testing: can't write /tmp/go-build3489234960/b384/testlog.txt: write /tmp/go-build3489234960/b384/testlog.txt: no space left on device
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime	7.539s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth	0.205s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules	[no test files]
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/stocktasks [build failed]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd	0.022s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/config	0.008s
+FAIL
+

@@ -1,0 +1,486 @@
+# github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance.test
+/home/jiahua/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/acceptance [build failed]
+# github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth.test
+/home/jiahua/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+# github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui [github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui.test]
+compile: writing output: write $WORK/b442/_pkg_.a: no space left on device
+# github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate.test
+/home/jiahua/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+# github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd.test
+/home/jiahua/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+# github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verifier.test
+/home/jiahua/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/pkg/tool/linux_amd64/link: mapping output file failed: no space left on device
+--- FAIL: TestFreshAccountHasNoImplicitGrantsAndAtomicAudit (0.19s)
+    provision_test.go:86: apply legacy baseline: ERROR: could not extend file "base/16384/1249": No space left on device (SQLSTATE 53100)
+--- FAIL: TestCheckWorksReadOnlyWithoutASecret (0.23s)
+    provision_test.go:121: apply legacy baseline: ERROR: could not extend file "base/16384/95575": No space left on device (SQLSTATE 53100)
+--- FAIL: TestReplayNeverResetsCredentialsProfileOrGrants (3.40s)
+    provision_test.go:138: unexpected EOF
+    db.go:44: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): failed SASL auth: unexpected EOF
+--- FAIL: TestExternalOnlyHasNoLocalCredentialAndCannotBeChangedByReplay (0.05s)
+    provision_test.go:173: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestExactReviewedPlanAndStableMapping (0.01s)
+    provision_test.go:197: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused (0.14s)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/same-identity (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/username (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/uppercase-name (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/uuid (0.02s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/uppercase-uuid (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/compact-uuid (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/braced-uuid (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/urn-uuid (0.00s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/deleted (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/disabled (0.00s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/membership (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/manager (0.00s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/platform (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/binding (0.00s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/role-zero (0.00s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/policy-zero (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestIdentityCollisionsAndOrphanPrivilegesRefused/orphan-local-id (0.01s)
+        provision_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestAuditAndLedgerFailuresRollBackAccount (0.01s)
+    --- FAIL: TestAuditAndLedgerFailuresRollBackAccount/starter_audit_events (0.00s)
+        provision_test.go:286: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAuditAndLedgerFailuresRollBackAccount/starter_account_provisions (0.00s)
+        provision_test.go:286: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestUnreadySchemaAndCancelledWorkDoNotCreateAccounts (0.01s)
+    provision_test.go:381: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/accountprovision	4.101s
+--- FAIL: TestCheckIsReadOnly (0.17s)
+    import_test.go:88: apply sql/0006_attachments.sql: ERROR: could not extend file "base/16384/1249": No space left on device (SQLSTATE 53100)
+--- FAIL: TestApplyReplayRenameAndDeletion (0.22s)
+    import_test.go:117: apply sql/0001_projects.sql: ERROR: could not extend file "base/16384/95576": No space left on device (SQLSTATE 53100)
+--- FAIL: TestImportRejectsUntrustedSourcesAndOwners (1.04s)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/symlink (0.28s)
+        import_test.go:203: unexpected EOF
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/directory (0.06s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/missing-file (0.00s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/changed-key (0.00s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/deleted-source (0.01s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/disabled-owner (0.01s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/ambiguous-owner (0.01s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/no-membership (0.01s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/revoked-read (0.01s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/outside-root (0.00s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/unknown-json (0.00s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/duplicate-json (0.01s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestImportRejectsUntrustedSourcesAndOwners/symlink-plan (0.02s)
+        import_test.go:203: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestWholeBatchRollsBackIncludingAudit (0.01s)
+    --- FAIL: TestWholeBatchRollsBackIncludingAudit/second-ledger (0.01s)
+        import_test.go:271: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestWholeBatchRollsBackIncludingAudit/audit (0.01s)
+        import_test.go:271: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestPlanBounds (0.01s)
+    import_test.go:302: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachmentimport	4.008s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/attachments	[no test files]
+--- FAIL: TestExplicitScopeCursorAndRequestContext (0.15s)
+    read_test.go:18: apply sql/0006_attachments.sql: ERROR: could not extend file "base/16384/1249": No space left on device (SQLSTATE 53100)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/auditread	0.269s
+--- FAIL: TestSourceDriftAndOwnerChecks (2.74s)
+    --- FAIL: TestSourceDriftAndOwnerChecks/no-membership (0.43s)
+        import_test.go:158: unexpected EOF
+        db.go:44: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestSourceDriftAndOwnerChecks/no-read (0.05s)
+        import_test.go:158: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestSourceDriftAndOwnerChecks/disabled-owner (0.00s)
+        import_test.go:158: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestSourceDriftAndOwnerChecks/duplicate-owner (0.01s)
+        import_test.go:158: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestSourceDriftAndOwnerChecks/mapping (0.01s)
+        import_test.go:158: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestSourceDriftAndOwnerChecks/source-id (0.00s)
+        import_test.go:158: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch (0.01s)
+    --- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch/audit (0.01s)
+        import_test.go:202: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAuditAndSecondLedgerFailureRollBackWholeBatch/second-ledger (0.00s)
+        import_test.go:202: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestInvalidRowsAreBoundedNotSilentlyTruncated (0.01s)
+    import_test.go:225: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestPlanStrictnessDigestAndMissingTarget (0.01s)
+    import_test.go:245: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customerimport	3.813s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/customers	[no test files]
+--- FAIL: TestStateNonceSignatureAndClaims (2.72s)
+    --- FAIL: TestStateNonceSignatureAndClaims/signature (0.31s)
+        auth_test.go:244: unexpected EOF
+    --- FAIL: TestStateNonceSignatureAndClaims/unbound (0.05s)
+        auth_test.go:244: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestStateNonceSignatureAndClaims/access-audience (0.01s)
+        auth_test.go:244: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestStateNonceSignatureAndClaims/access-subject (0.01s)
+        auth_test.go:244: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestStateNonceSignatureAndClaims/azp (0.01s)
+        auth_test.go:244: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestStateNonceSignatureAndClaims/multi-audience (0.01s)
+        auth_test.go:244: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestStateNonceSignatureAndClaims/at-hash (0.01s)
+        auth_test.go:244: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    auth_test.go:253: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestBindingReplacementAndAuditRollback (0.01s)
+    testing.go:1426: TempDir: mkdir /tmp/TestBindingReplacementAndAuditRollback1040401191/001: no space left on device
+--- FAIL: TestLogoutExpiryAndCipherIntegrity (0.00s)
+    auth_test.go:309: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestMultipleIssuersDoNotShareBindings (0.01s)
+    auth_test.go:353: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestSessionHTTPOriginAndLogout (0.01s)
+    auth_test.go:377: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestProviderConfigurationFailsClosed (0.01s)
+    auth_test.go:404: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestAuthDatabaseDoesNotLogPKCEOrTokens (0.01s)
+    auth_test.go:422: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/externalauth	3.655s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/generator	1.249s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/httpinput	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/identity	[no test files]
+--- FAIL: TestExistingSchemaRequiresReviewedAdoptionAndPreservesData (1.49s)
+    schema_test.go:109: unexpected EOF
+    db.go:44: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestCheckWorksOnReadOnlyDatabase (0.01s)
+    schema_test.go:131: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair (0.07s)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/partial (0.01s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/missing-column (0.01s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/type (0.01s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/nullability (0.01s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/default (0.00s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/primary-key (0.00s)
+        testing.go:1426: TempDir: mkdir /tmp/TestDriftRefusesAdoptionAndStartupWithoutRepairprimary-key520996763: no space left on device
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/auto-key (0.00s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/index-columns (0.01s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/partial-index (0.00s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/unique-index (0.01s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDriftRefusesAdoptionAndStartupWithoutRepair/view (0.00s)
+        schema_test.go:179: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestSnapshotBindsReviewedExtensionsWithoutDeletingThem (0.00s)
+    schema_test.go:249: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestDDLAndLedgerFailuresRollBack (0.03s)
+    --- FAIL: TestDDLAndLedgerFailuresRollBack/index-collision (0.01s)
+        schema_test.go:272: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDDLAndLedgerFailuresRollBack/create-ledger (0.01s)
+        schema_test.go:272: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestDDLAndLedgerFailuresRollBack/adopt-ledger (0.01s)
+        schema_test.go:272: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestUnknownOrChangedLedgerNeverReapplies (0.03s)
+    --- FAIL: TestUnknownOrChangedLedgerNeverReapplies/checksum (0.01s)
+        schema_test.go:321: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestUnknownOrChangedLedgerNeverReapplies/unknown (0.01s)
+        schema_test.go:321: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestUnknownOrChangedLedgerNeverReapplies/removed (0.01s)
+        schema_test.go:321: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestUnknownOrChangedLedgerNeverReapplies/mode (0.00s)
+        schema_test.go:321: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestBaselineSupportsActualModelsAndJSON (0.00s)
+    schema_test.go:349: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestCatalogInventoryAndCancelledWork (0.01s)
+    schema_test.go:383: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestAdoptionRechecksAfterLedgerWriteAndRollsBackUnexpectedDDL (0.00s)
+    schema_test.go:414: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/legacyschema	3.694s
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/localauth [build failed]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/members	1.521s
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/migrate [build failed]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modulecontract	1.110s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/modules/workorders	[no test files]
+--- FAIL: TestTenantAndOwnerIsolation (0.50s)
+    service_test.go:48: apply sql/0005_membership_management.sql: ERROR: could not extend file "base/16384/98217": No space left on device (SQLSTATE 53100)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/projects	1.347s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/requestmeta	[no test files]
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/routecontract	1.035s
+--- FAIL: TestRecoveryDoesNotDiscloseCredentials (0.01s)
+    redaction_test.go:13: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestOnlyStarterRoutesRegistered (0.00s)
+    runtime_test.go:14: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestProvisionedAccountLogsInWithoutRolesButNeedsExplicitMembership (0.00s)
+    starter_accounts_test.go:59: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestExternalOnlyAccountCannotPasswordLogin (0.00s)
+    starter_accounts_test.go:97: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestAmbiguousPasswordUsernameIsRejected (0.00s)
+    starter_accounts_test.go:117: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestPasswordPolicyStorageFailureDoesNotFallback (0.00s)
+    starter_accounts_test.go:131: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestAttachmentPolicyMatrix (0.17s)
+    --- FAIL: TestAttachmentPolicyMatrix/01_anonymous (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/02_missing_adapter (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/03_owner_scope (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/04_tenant_list (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/05_foreign_tenant (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/06_peer_owner (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/07_readonly_download (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/08_readonly_writes (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/09_platform_no_bypass (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/10_manager_no_bypass (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/11_server_ownership (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/12_multipart_fields (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/13_unsafe_names (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/14_empty (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/15_oversize (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/16_exact_limit (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/17_unicode_name (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/18_rename_version (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/19_delete_content (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/20_live_revoke (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/21_audit_rollback (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/22_corrupt_blob (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/23_ambient_cookie (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/24_live_accounts (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/25_external_no_fallback (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/26_pagination (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/27_strict_DTO (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/28_disabled_feature (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/29_malformed_upload (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/30_metadata_only (0.01s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/31_range_revoke (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestAttachmentPolicyMatrix/32_stale_delete (0.00s)
+        starter_attachments_test.go:129: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestCustomerPolicyMatrix (0.15s)
+    --- FAIL: TestCustomerPolicyMatrix/01_anonymous (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/02_no_adapter (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/03_owner_list (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/04_peer_owner (0.03s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/05_foreign_tenant (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/06_readonly (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/07_no_admin_bypass (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/08_server_identity (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/09_strict_dto (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/10_versions (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/11_soft_delete (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/12_audit_rollback (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/13_pagination (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/14_tenant_write (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/15_live_revoke (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/16_live_account (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/17_ambient_cookie (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/18_disabled_feature (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/19_role_change (0.00s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestCustomerPolicyMatrix/20_unicode_bounds (0.01s)
+        starter_customers_test.go:46: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift (0.02s)
+    --- FAIL: TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift/ready (0.00s)
+        starter_legacy_schema_test.go:16: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift/ready-admin (0.00s)
+        starter_legacy_schema_test.go:16: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift/no-ledger (0.00s)
+        starter_legacy_schema_test.go:16: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift/missing-table (0.00s)
+        starter_legacy_schema_test.go:16: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestLegacySchemaStartupGateIsReadOnlyAndRejectsDrift/wrong-index (0.00s)
+        starter_legacy_schema_test.go:16: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestMembersPolicyMatrix (0.12s)
+    --- FAIL: TestMembersPolicyMatrix/01_anonymous (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/02_missing_adapter (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/03_data_role_not_manager (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/04_platform_not_manager (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/05_foreign_tenant (0.01s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/06_capabilities (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/07_scope_before_pagination (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/08_create (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/09_live_target (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/10_invalid_subject (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/11_duplicate (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/12_strict_DTO (0.01s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/13_shared_ack (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/14_scope_enum (0.01s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/15_version_update (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/16_stale_UI_and_CLI (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/17_business_revocation (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/18_tombstone_ABA (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/19_manager_revocation (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/20_disabled_actor (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/21_deleted_actor (0.01s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/22_ambiguous_actor (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/23_actor_audit (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/24_audit_rollback (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/25_pagination_bounds (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/26_no_online_delegation (0.01s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/27_invalid_input (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestMembersPolicyMatrix/28_disabled_target_revoke (0.00s)
+        starter_members_test.go:103: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestMembersDisabledSurfaceAndCookieGuard (0.00s)
+    starter_members_test.go:300: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestMembersRejectAmbientGVACookieWrites (0.00s)
+    starter_members_test.go:326: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestProductionLocalLogoutAndAuditRollback (0.01s)
+    --- FAIL: TestProductionLocalLogoutAndAuditRollback/revoke (0.00s)
+        starter_operations_test.go:14: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+    --- FAIL: TestProductionLocalLogoutAndAuditRollback/audit_rollback (0.00s)
+        starter_operations_test.go:14: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+--- FAIL: TestGeneratedWorkorderSharesRequestAuditContext (0.00s)
+    starter_operations_test.go:61: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtime	0.559s
+ok  	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/runtimehttp	1.038s
+?   	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/testutil	[no test files]
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/verifier [build failed]
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/internal/starter/webui [build failed]
+{
+  "format": "starter-attachment-import-report/v1",
+  "planSha256": "88339f1bbfa252c2d72dcab0d19672a9668b8b7c0fd3b25ebeea7b8c085f2b3d",
+  "sourceId": "cli-v1",
+  "status": "checked",
+  "items": [
+    {
+      "legacyId": 1,
+      "attachmentId": "d8fa6a32-d8da-5f0e-b54e-59b3039c90ce",
+      "status": "ready"
+    }
+  ]
+}
+{
+  "format": "starter-attachment-import-report/v1",
+  "planSha256": "88339f1bbfa252c2d72dcab0d19672a9668b8b7c0fd3b25ebeea7b8c085f2b3d",
+  "sourceId": "cli-v1",
+  "status": "applied",
+  "items": [
+    {
+      "legacyId": 1,
+      "attachmentId": "d8fa6a32-d8da-5f0e-b54e-59b3039c90ce",
+      "status": "imported"
+    }
+  ]
+}
+{
+  "format": "starter-attachment-import-report/v1",
+  "planSha256": "88339f1bbfa252c2d72dcab0d19672a9668b8b7c0fd3b25ebeea7b8c085f2b3d",
+  "sourceId": "cli-v1",
+  "status": "applied",
+  "items": [
+    {
+      "legacyId": 1,
+      "attachmentId": "d8fa6a32-d8da-5f0e-b54e-59b3039c90ce",
+      "status": "already_imported"
+    }
+  ]
+}
+--- FAIL: TestSeedNeedsAcknowledgementAndLiveAccount (0.00s)
+    seed_test.go:14: failed to connect to `user=starter database=starter`: 127.0.0.1:25432 (127.0.0.1): server error: FATAL: the database system is in recovery mode (SQLSTATE 57P03)
+FAIL
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterctl	7.447s
+FAIL	github.com/flipped-aurora/gin-vue-admin/server/cmd/starterd [build failed]
+FAIL

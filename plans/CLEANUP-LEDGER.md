@@ -73,3 +73,11 @@
 - 历史schema证明分层：固定hash仅保护历史字节；schema_test独立执行实际SQL并查catalog、缺表/索引/约束漂移、精确snapshot接管、数据保留与JSON roundtrip，不把自洽hash当完整schema证明。
 - 新v2迁移子目录触发starter-app严格树校验失败；现显式扩展独立lineage文件规则，保留旧v1 lock读取和旧repo元信息，新v2 lock声明compatibilityMajor2与正确仓库。升级计划明确major变化且要求review，不声称自动兼容。
 - 最终PG将重跑全部受影响包race；首轮成功包与runtime重测不代替最终累计结果。
+
+### 资源阻塞、独立证明与安全映射
+
+- 原安全断言迁移/退役映射见CLEANUP-SECURITY-MAPPING.md；历史hash仅作字节保护，catalog/漂移/adopt证明独立保留。
+- delivery已通过（310a30fc构建）：11种SQL拒绝、真实低权限CRUD/audit、源库与恢复库各3项浏览器、13 store整行摘要/backup hash、跨副本撤销；报告cleanup-delivery-report.json。
+- fd404fce后累计PG/fresh/evolution并行时共享root磁盘耗尽，Go linker ENOSPC、PG SQLSTATE53100、npm TAR_ENTRY_ERROR；精确日志已持久化为*-enospc.log。首次verify应用组26/27，唯一失败是Chromium Target crashed；不据此跳过断言。
+- 自动审批审查拒绝含rm -f清理命令，未执行。随后使用逐个已知本任务文件unlink与受限本任务scratch清理，并正常stop/remove本任务临时PG；不清共享cache或他人workspace。
+- 父核对tmpfs资源后，已建立/dev/shm/starter-cleanup-2fwrkf93专属scratch（32GB tmpfs，无noexec），PG数据改为此scratch bind，新容器同label、同25432。后续TMPDIR/GOTMPDIR/GOCACHE/npm cache与下游均放此根，串行重测并限制占用。
